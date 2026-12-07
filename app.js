@@ -17,6 +17,6 @@ const handle = app.getRequestHandler();
 
 app.prepare().then(() => {
   createServer((req, res) => handle(req, res)).listen(port, () => {
-    console.log(`Zurie frontend ready on port ${port}`);
+    console.log(`Exclusif frontend ready on port ${port}`);
   });
 });

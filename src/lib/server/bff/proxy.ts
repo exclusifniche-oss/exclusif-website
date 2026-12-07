@@ -97,9 +97,12 @@ export const requestContext = (request: NextRequest): RequestContext => {
 
 const statefulOrigin = () =>
   (
+    // This shop's own domain (it has one of its own, the owner 2026-12-07):
+    // never Zuriè's, which the shared BFF used to default to.
     process.env.BFF_STATEFUL_ORIGIN ??
+    process.env.NEXT_PUBLIC_SITE_URL ??
     (process.env.NODE_ENV === "production"
-      ? "https://zurie.co.tz"
+      ? "https://exclusif.co.tz"
       : "http://localhost:3000")
   ).replace(/\/+$/, "");
 
@@ -303,7 +306,7 @@ export const proxyToApi = async (
     }
   }
 
-  const url = `${API_ORIGIN}/api/${pathSegments
+  const url = `${API_ORIGIN}/api/v1/${pathSegments
     .map((segment) => encodeURIComponent(segment))
     .join("/")}${request.nextUrl.search}`;
   const send = () =>
