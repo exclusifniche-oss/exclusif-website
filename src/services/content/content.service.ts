@@ -1,0 +1,126 @@
+import { API_ENDPOINTS } from "@/services/api/endpoints";
+import { apiClient } from "@/services/api/client";
+import type {
+  BrandSettings,
+  ContactSettings,
+  HomepageSettings,
+  LegalSettings,
+  PoliciesSettings,
+  PublicSettings,
+  SiteSettingsBundle,
+  TaxSettings,
+} from "@/types/content";
+
+/**
+ * `GET storefront/settings`. A category the business never saved comes back
+ * as `{}` (or with missing keys), so every getter fills its defaults here and
+ * components can rely on strings being strings and arrays being arrays.
+ */
+
+const normalizeBrand = (data: Partial<BrandSettings> | null | undefined): BrandSettings => ({
+  siteName: data?.siteName ?? "",
+  tagline: data?.tagline ?? "",
+  aboutText: data?.aboutText ?? "",
+  logoUrl: data?.logoUrl ?? "",
+  brandColor: data?.brandColor ?? "",
+});
+
+const normalizeContact = (data: Partial<ContactSettings> | null | undefined): ContactSettings => ({
+  phones: Array.isArray(data?.phones) ? data.phones : [],
+  emails: Array.isArray(data?.emails) ? data.emails : [],
+  socialLinks: Array.isArray(data?.socialLinks) ? data.socialLinks : [],
+});
+
+const normalizeHomepage = (
+  data: Partial<HomepageSettings> | null | undefined,
+): HomepageSettings => ({
+  heroHeading: data?.heroHeading ?? "",
+  heroSubheading: data?.heroSubheading ?? "",
+  heroCtaText: data?.heroCtaText ?? "",
+  heroCtaUrl: data?.heroCtaUrl ?? "",
+  heroImageUrl: data?.heroImageUrl ?? "",
+});
+
+const normalizePolicies = (
+  data: Partial<PoliciesSettings> | null | undefined,
+): PoliciesSettings => ({
+  deliveryPolicy: data?.deliveryPolicy ?? "",
+  returnPolicy: data?.returnPolicy ?? "",
+  privacyPolicy: data?.privacyPolicy ?? "",
+});
+
+export const normalizeTax = (data: Partial<TaxSettings> | null | undefined): TaxSettings => ({
+  vatPercentage: Number.isFinite(Number(data?.vatPercentage)) ? Number(data?.vatPercentage) : 18,
+  vatRegistered: typeof data?.vatRegistered === "boolean" ? data.vatRegistered : true,
+  vrn: data?.vrn ?? "",
+});
+
+export const normalizeLegal = (data: Partial<LegalSettings> | null | undefined): LegalSettings => ({
+  businessName: (data?.businessName ?? "").trim(),
+  tin: (data?.tin ?? "").trim(),
+  address: (data?.address ?? "").trim(),
+  countryCode: (data?.countryCode ?? "TZ").trim() || "TZ",
+});
+
+export type ResolvedSettings = {
+  brand: BrandSettings;
+  contact: ContactSettings;
+  homepage: HomepageSettings;
+  policies: PoliciesSettings;
+  tax: TaxSettings;
+  legal: LegalSettings;
+};
+
+export const normalizeSettings = (data: PublicSettings | null | undefined): ResolvedSettings => ({
+  brand: normalizeBrand(data?.brand),
+  contact: normalizeContact(data?.contact),
+  homepage: normalizeHomepage(data?.homepage),
+  policies: normalizePolicies(data?.policies),
+  tax: normalizeTax(data?.tax),
+  legal: normalizeLegal(data?.legal),
+});
+
+const SETTINGS_CACHE_TTL_MS = 5 * 60 * 1000;
+const SETTINGS_CACHE_MAX_ENTRIES = 200;
+const settingsCache = new Map<string, { data: SiteSettingsBundle; expiresAt: number }>();
+
+const settingsCacheKey = async (): Promise<string> => {
+  if (typeof window !== "undefined") return window.location.host;
+  try {
+    const { headers } = await import("next/headers");
+    const incoming = await headers();
+    return incoming.get("x-forwarded-host") ?? incoming.get("host") ?? "static";
+  } catch {
+    return "static";
+  }
+};
+
+export const contentService = {
+  async getPublicSettings(): Promise<ResolvedSettings> {
+    const response = await apiClient.get<{ data: PublicSettings }>(
+      API_ENDPOINTS.settings.public,
+    );
+    return normalizeSettings(response?.data);
+  },
+
+  /** Settings for this host, cached 5 minutes; `{}` pieces when the API is down. */
+  async getSettingsBundle(): Promise<ResolvedSettings> {
+    const key = await settingsCacheKey();
+    const now = Date.now();
+    const cached = settingsCache.get(key);
+    if (cached && cached.expiresAt > now) return normalizeSettings(cached.data);
+    try {
+      const data = await this.getPublicSettings();
+      settingsCache.delete(key);
+      while (settingsCache.size >= SETTINGS_CACHE_MAX_ENTRIES) {
+        const oldest = settingsCache.keys().next().value;
+        if (oldest === undefined) break;
+        settingsCache.delete(oldest);
+      }
+      settingsCache.set(key, { data, expiresAt: now + SETTINGS_CACHE_TTL_MS });
+      return data;
+    } catch {
+      return normalizeSettings(cached?.data ?? {});
+    }
+  },
+};

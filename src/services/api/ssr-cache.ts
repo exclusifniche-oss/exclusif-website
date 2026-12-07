@@ -1,0 +1,80 @@
+type Entry = { data: unknown; expiresAt: number };
+
+const stores = new Map<string, Map<string, Entry>>();
+
+const MAX_ENTRIES_PER_NAMESPACE = 200;
+
+export const DEFAULT_TTL_MS = 60_000;
+
+export const storefrontTtlMs = (): number => {
+  const configured = Number(process.env.STOREFRONT_CACHE_SECONDS);
+  return Number.isFinite(configured) && configured >= 0
+    ? configured * 1000
+    : DEFAULT_TTL_MS;
+};
+
+const BUILD_KEY = "\u0000build";
+
+const cacheScope = async (): Promise<string | null> => {
+  if (typeof window !== "undefined") return null;
+  try {
+    const { headers } = await import("next/headers");
+    const incoming = await headers();
+    const host = incoming.get("x-forwarded-host") ?? incoming.get("host");
+    return host ? host.split(",")[0].trim().toLowerCase() : null;
+  } catch {
+    return BUILD_KEY;
+  }
+};
+
+const storeFor = (namespace: string): Map<string, Entry> => {
+  const existing = stores.get(namespace);
+  if (existing) return existing;
+  const created = new Map<string, Entry>();
+  stores.set(namespace, created);
+  return created;
+};
+
+export const cachedPublicRead = async <T>(
+  namespace: string,
+  key: string,
+  load: () => Promise<T>,
+  ttlMs: number = storefrontTtlMs(),
+): Promise<T> => {
+  const scope = await cacheScope();
+  if (scope === null || ttlMs <= 0) return load();
+
+  const store = storeFor(namespace);
+  const cacheKey = `${scope}\u0000${key}`;
+  const now = Date.now();
+  const hit = store.get(cacheKey);
+  if (hit && hit.expiresAt > now) return hit.data as T;
+
+  let data: T;
+  try {
+    data = await load();
+  } catch (error) {
+    if (hit) return hit.data as T;
+    throw error;
+  }
+
+  store.delete(cacheKey);
+  while (store.size >= MAX_ENTRIES_PER_NAMESPACE) {
+    const oldest = store.keys().next().value;
+    if (oldest === undefined) break;
+    store.delete(oldest);
+  }
+  store.set(cacheKey, { data, expiresAt: now + ttlMs });
+
+  return data;
+};
+
+export const stableKey = (query: Record<string, unknown>): string =>
+  JSON.stringify(
+    Object.keys(query)
+      .filter((key) => query[key] !== undefined)
+      .sort()
+      .map((key) => [key, query[key]]),
+  );
+
+export const resetPublicReadCache = () => stores.clear();

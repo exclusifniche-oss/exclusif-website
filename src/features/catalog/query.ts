@@ -1,0 +1,235 @@
+import { SCENT_FAMILIES } from "@/features/catalog/families";
+import type { Fragrance, House } from "@/features/catalog/types";
+
+/**
+ * The shop's filters, sort and paging, read from and written to the URL so
+ * every view can be shared and survives a reload. Filtering runs over the
+ * whole catalogue on the server (see services/catalog): a niche shop's
+ * catalogue is small enough that this is instant, and it lets every filter
+ * the design needs work before the API can filter by them itself.
+ */
+
+export const SORTS = [
+  { value: "newest", label: "Newest" },
+  { value: "bestselling", label: "Bestselling" },
+  { value: "price-asc", label: "Price: low to high" },
+  { value: "price-desc", label: "Price: high to low" },
+  { value: "name", label: "Name" },
+] as const;
+
+export type ShopSort = (typeof SORTS)[number]["value"];
+export type ShopCollection = "new" | "bestsellers";
+
+export const PAGE_SIZE = 8;
+
+export type ShopQuery = {
+  houses: string[];
+  families: string[];
+  genders: string[];
+  concentrations: string[];
+  sizes: number[];
+  min: number | null;
+  max: number | null;
+  inStock: boolean;
+  sort: ShopSort;
+  collection: ShopCollection | null;
+  q: string;
+  limit: number;
+};
+
+type SearchParamsLike = Record<string, string | string[] | undefined>;
+
+const list = (value: string | string[] | undefined): string[] =>
+  (Array.isArray(value) ? value.join(",") : (value ?? ""))
+    .split(",")
+    .map((v) => v.trim())
+    .filter(Boolean);
+
+const num = (value: string | string[] | undefined): number | null => {
+  const raw = Array.isArray(value) ? value[0] : value;
+  if (raw === undefined || raw.trim() === "") return null;
+  const n = Number(raw);
+  return Number.isFinite(n) && n >= 0 ? n : null;
+};
+
+const one = (value: string | string[] | undefined) =>
+  (Array.isArray(value) ? value[0] : value) ?? "";
+
+export const parseShopQuery = (params: SearchParamsLike): ShopQuery => {
+  const sort = one(params.sort) as ShopSort;
+  const collection = one(params.collection);
+  const limit = num(params.limit);
+  return {
+    houses: list(params.house),
+    families: list(params.family),
+    genders: list(params.gender),
+    concentrations: list(params.concentration),
+    sizes: list(params.size).map(Number).filter((n) => Number.isFinite(n) && n > 0),
+    min: num(params.min),
+    max: num(params.max),
+    inStock: one(params.instock) === "1",
+    sort: SORTS.some((s) => s.value === sort) ? sort : "newest",
+    collection: collection === "new" || collection === "bestsellers" ? collection : null,
+    q: one(params.q).trim().slice(0, 80),
+    limit: limit && limit > 0 ? Math.min(Math.floor(limit), 500) : PAGE_SIZE,
+  };
+};
+
+/** Back to a query string; defaults are left out so URLs stay short. */
+export const shopQueryString = (query: Partial<ShopQuery>): string => {
+  const params = new URLSearchParams();
+  const put = (key: string, values: Array<string | number> | undefined) => {
+    if (values && values.length) params.set(key, values.join(","));
+  };
+  if (query.collection) params.set("collection", query.collection);
+  if (query.q) params.set("q", query.q);
+  put("house", query.houses);
+  put("family", query.families);
+  put("gender", query.genders);
+  put("concentration", query.concentrations);
+  put("size", query.sizes);
+  if (query.min !== null && query.min !== undefined) params.set("min", String(query.min));
+  if (query.max !== null && query.max !== undefined) params.set("max", String(query.max));
+  if (query.inStock) params.set("instock", "1");
+  if (query.sort && query.sort !== "newest") params.set("sort", query.sort);
+  if (query.limit && query.limit !== PAGE_SIZE) params.set("limit", String(query.limit));
+  const s = params.toString();
+  return s ? `?${s}` : "";
+};
+
+const norm = (value: string | null | undefined) => (value ?? "").trim().toLowerCase();
+
+export const matchesSearch = (fragrance: Fragrance, q: string): boolean => {
+  const needle = norm(q);
+  if (!needle) return true;
+  const haystack = [
+    fragrance.name,
+    fragrance.house?.name,
+    fragrance.familyName,
+    fragrance.concentration,
+    ...fragrance.keyNotes,
+    ...fragrance.notes.top,
+    ...fragrance.notes.heart,
+    ...fragrance.notes.base,
+  ]
+    .map(norm)
+    .join(" | ");
+  return needle.split(/\s+/).every((word) => haystack.includes(word));
+};
+
+export const filterFragrances = (
+  fragrances: Fragrance[],
+  query: ShopQuery,
+  options: { ignore?: keyof ShopQuery } = {},
+): Fragrance[] =>
+  fragrances.filter((f) => {
+    const skip = (key: keyof ShopQuery) => options.ignore === key;
+    if (query.collection === "new" && !f.isNew) return false;
+    if (query.collection === "bestsellers" && !f.isBestseller) return false;
+    if (query.q && !matchesSearch(f, query.q)) return false;
+    if (!skip("houses") && query.houses.length && !query.houses.includes(f.house?.slug ?? "")) return false;
+    if (!skip("families") && query.families.length && !query.families.includes(f.family ?? "")) return false;
+    if (!skip("genders") && query.genders.length && !query.genders.map(norm).includes(norm(f.gender))) return false;
+    if (
+      !skip("concentrations") &&
+      query.concentrations.length &&
+      !query.concentrations.map(norm).includes(norm(f.concentration))
+    )
+      return false;
+    if (!skip("sizes") && query.sizes.length && !f.sizes.some((s) => s.ml !== null && query.sizes.includes(s.ml)))
+      return false;
+    if (query.min !== null || query.max !== null) {
+      const lo = query.min ?? 0;
+      const hi = query.max ?? Infinity;
+      if (!f.sizes.some((s) => s.price >= lo && s.price <= hi)) return false;
+    }
+    if (query.inStock && !f.inStock) return false;
+    return true;
+  });
+
+export const sortFragrances = (fragrances: Fragrance[], sort: ShopSort): Fragrance[] => {
+  const copy = [...fragrances];
+  switch (sort) {
+    case "price-asc":
+      return copy.sort((a, b) => a.priceFrom - b.priceFrom || a.rank - b.rank);
+    case "price-desc":
+      return copy.sort((a, b) => b.priceFrom - a.priceFrom || a.rank - b.rank);
+    case "name":
+      return copy.sort((a, b) => a.name.localeCompare(b.name));
+    case "bestselling":
+      return copy.sort(
+        (a, b) => Number(b.isBestseller) - Number(a.isBestseller) || a.rank - b.rank,
+      );
+    default:
+      return copy.sort((a, b) => a.rank - b.rank);
+  }
+};
+
+export type ShopResult = {
+  items: Fragrance[];
+  total: number;
+  limit: number;
+};
+
+export const runShopQuery = (fragrances: Fragrance[], query: ShopQuery): ShopResult => {
+  const matched = sortFragrances(filterFragrances(fragrances, query), query.sort);
+  return { items: matched.slice(0, query.limit), total: matched.length, limit: query.limit };
+};
+
+export type FacetOption = { value: string; label: string; count: number };
+
+export type ShopFacets = {
+  houses: FacetOption[];
+  families: FacetOption[];
+  genders: FacetOption[];
+  concentrations: FacetOption[];
+  sizes: FacetOption[];
+  priceMin: number;
+  priceMax: number;
+};
+
+const count = <T>(items: T[], keyOf: (item: T) => string[]) => {
+  const map = new Map<string, number>();
+  for (const item of items) for (const key of new Set(keyOf(item))) if (key) map.set(key, (map.get(key) ?? 0) + 1);
+  return map;
+};
+
+const GENDER_ORDER = ["Unisex", "Feminine", "Masculine"];
+
+/** The options each filter offers, from the whole catalogue (stable while filtering). */
+export const shopFacets = (fragrances: Fragrance[], houses: House[]): ShopFacets => {
+  const houseCounts = count(fragrances, (f) => [f.house?.slug ?? ""]);
+  const familyCounts = count(fragrances, (f) => [f.family ?? ""]);
+  const familyNames = new Map(fragrances.map((f) => [f.family ?? "", f.familyName ?? ""]));
+  const genderCounts = count(fragrances, (f) => [f.gender ?? ""]);
+  const concentrationCounts = count(fragrances, (f) => [f.concentration ?? ""]);
+  const sizeCounts = count(fragrances, (f) => f.sizes.map((s) => (s.ml === null ? "" : String(s.ml))));
+  const prices = fragrances.flatMap((f) => f.sizes.map((s) => s.price));
+  const knownFamilyOrder = SCENT_FAMILIES.map((f) => f.slug);
+
+  return {
+    houses: houses
+      .filter((h) => houseCounts.has(h.slug))
+      .map((h) => ({ value: h.slug, label: h.name, count: houseCounts.get(h.slug) ?? 0 })),
+    families: [...familyCounts.entries()]
+      .sort(
+        ([a], [b]) =>
+          (knownFamilyOrder.indexOf(a) + 1 || 99) - (knownFamilyOrder.indexOf(b) + 1 || 99) ||
+          a.localeCompare(b),
+      )
+      .map(([value, n]) => ({ value, label: familyNames.get(value) || value, count: n })),
+    genders: [...genderCounts.entries()]
+      .sort(
+        ([a], [b]) => (GENDER_ORDER.indexOf(a) + 1 || 9) - (GENDER_ORDER.indexOf(b) + 1 || 9),
+      )
+      .map(([value, n]) => ({ value, label: value, count: n })),
+    concentrations: [...concentrationCounts.entries()]
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([value, n]) => ({ value, label: value, count: n })),
+    sizes: [...sizeCounts.entries()]
+      .sort(([a], [b]) => Number(a) - Number(b))
+      .map(([value, n]) => ({ value, label: `${value} ml`, count: n })),
+    priceMin: prices.length ? Math.min(...prices) : 0,
+    priceMax: prices.length ? Math.max(...prices) : 0,
+  };
+};

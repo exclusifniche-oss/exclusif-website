@@ -1,0 +1,226 @@
+"use client";
+
+import Image from "next/image";
+import NextLink from "next/link";
+import { useEffect, useState } from "react";
+import { useMutation } from "@tanstack/react-query";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import TextField from "@mui/material/TextField";
+import Typography from "@mui/material/Typography";
+import { CheckIcon, WhatsAppIcon } from "@/components/ui/icons";
+import { Eyebrow, Frame } from "@/components/ui/primitives";
+import { readLastOrder, type LastOrder } from "@/features/cart/last-order";
+import { useMoney } from "@/hooks/use-currency-store";
+import { useSiteSettings } from "@/providers/settings-provider";
+import { ApiError } from "@/services/api/client";
+import { orderService } from "@/services/orders/order.service";
+import { whatsappLink } from "@/utils/whatsapp";
+import { brand } from "@/theme/tokens";
+
+const serif = "var(--font-cormorant), serif";
+
+const STEPS = [
+  {
+    title: "We confirm by phone or WhatsApp",
+    body: "Usually within an hour during shop hours. We check the address and the bottle you chose.",
+  },
+  {
+    title: "We pack and dispatch",
+    body: "Sealed box, wrapped by hand. Same-day in Dar es Salaam, courier elsewhere in Tanzania.",
+  },
+  {
+    title: "You pay as agreed",
+    body: "We agree how you would like to pay when we confirm. Nothing has been charged online.",
+  },
+];
+
+const Lookup = ({ orderNumber, onFound }: { orderNumber: string; onFound: (o: LastOrder) => void }) => {
+  const [email, setEmail] = useState("");
+  const lookup = useMutation({
+    mutationFn: () => orderService.getConfirmation(orderNumber, email.trim()),
+    onSuccess: (order) =>
+      onFound({
+        order,
+        delivery: { zoneLabel: null, fee: 0, address: "", giftWrap: false, giftMessage: "" },
+        lines: order.items.map((item) => ({
+          productId: String(item.productId),
+          name: item.productName,
+          houseName: null,
+          sizeLabel: item.variantLabel ?? "",
+          imageUrl: null,
+          quantity: item.quantity,
+          unitPrice: item.unitSellingPrice,
+        })),
+      }),
+  });
+  return (
+    <Frame sx={{ py: { xs: 10, md: 14 }, maxWidth: 560 }}>
+      <Eyebrow>Your order</Eyebrow>
+      <Typography variant="h1" sx={{ mt: 2, fontSize: { xs: 36, md: 48 } }}>
+        Order {orderNumber}
+      </Typography>
+      <Typography sx={{ mt: 2, color: brand.muted, fontSize: 15 }}>
+        Enter the email you ordered with to see this order.
+      </Typography>
+      <Box
+        component="form"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (email.trim()) lookup.mutate();
+        }}
+        sx={{ mt: 3, display: "flex", gap: 1 }}
+      >
+        <TextField fullWidth type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" slotProps={{ htmlInput: { "aria-label": "Email" } }} />
+        <Button type="submit" variant="contained" disabled={lookup.isPending}>
+          Find
+        </Button>
+      </Box>
+      {lookup.isError ? (
+        <Typography sx={{ mt: 1.5, fontSize: 13, color: brand.error }}>
+          {lookup.error instanceof ApiError && lookup.error.status === 404
+            ? "We could not find an order with that number and email."
+            : "Something went wrong. Please try again."}
+        </Typography>
+      ) : null}
+    </Frame>
+  );
+};
+
+export const OrderConfirmationClient = ({ orderNumber }: { orderNumber: string }) => {
+  const [state, setState] = useState<LastOrder | null | undefined>(undefined);
+  const { format } = useMoney();
+  const { whatsappNumber } = useSiteSettings();
+
+  useEffect(() => setState(readLastOrder(orderNumber)), [orderNumber]);
+
+  if (state === undefined) return <Frame sx={{ minHeight: "60vh" }} />;
+  if (state === null) return <Lookup orderNumber={orderNumber} onFound={setState} />;
+
+  const { order, delivery, lines } = state;
+  const firstName = order.customerName.trim().split(/\s+/)[0];
+  const subtotal = lines.reduce((sum, l) => sum + l.unitPrice * l.quantity, 0);
+  const total = order.totalAmount + delivery.fee;
+
+  return (
+    <Frame sx={{ py: { xs: 7, md: 10 } }}>
+      <Box sx={{ textAlign: "center", maxWidth: 640, mx: "auto" }}>
+        <Box sx={{ mx: "auto", width: 48, height: 48, display: "grid", placeItems: "center", border: `1px solid ${brand.success}`, color: brand.success }}>
+          <CheckIcon size={18} strokeWidth={1.5} />
+        </Box>
+        <Eyebrow sx={{ mt: 3.5 }}>Order received</Eyebrow>
+        <Typography variant="h1" sx={{ mt: 2, fontSize: { xs: 42, md: 60 } }}>
+          Thank you, {firstName}.
+        </Typography>
+        <Typography sx={{ mt: 2.5, fontSize: 15, color: brand.muted, lineHeight: 1.7 }}>
+          Your order{" "}
+          <Box component="strong" sx={{ color: brand.ink, fontWeight: 500 }}>
+            {order.orderNumber}
+          </Box>{" "}
+          is with us. We will call or WhatsApp you to confirm delivery and payment. Nothing has been charged online.
+        </Typography>
+      </Box>
+
+      <Box sx={{ mt: { xs: 6, md: 8 }, mx: "auto", maxWidth: 976, display: "grid", gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" }, gap: { xs: 6, md: 5 } }}>
+        <Box>
+          <Typography sx={{ fontFamily: serif, fontSize: 13, letterSpacing: "0.18em", textTransform: "uppercase", color: brand.muted, pb: 2, borderBottom: `1px solid ${brand.stone}` }}>
+            Order summary
+          </Typography>
+          {lines.map((line) => (
+            <Box key={line.productId} sx={{ display: "flex", gap: 2, py: 2, borderBottom: `1px solid ${brand.stone}` }}>
+              {line.imageUrl ? (
+                <Box sx={{ position: "relative", width: 72, height: 96, flexShrink: 0, bgcolor: brand.stone }}>
+                  <Image src={line.imageUrl} alt="" fill sizes="72px" style={{ objectFit: "cover" }} />
+                </Box>
+              ) : null}
+              <Box sx={{ flex: 1 }}>
+                {line.houseName ? (
+                  <Eyebrow small tone="muted">
+                    {line.houseName}
+                  </Eyebrow>
+                ) : null}
+                <Typography sx={{ fontFamily: serif, fontSize: 19 }}>{line.name}</Typography>
+                <Typography sx={{ fontSize: 12, color: brand.muted }}>
+                  {[line.sizeLabel, `Qty ${line.quantity}`].filter(Boolean).join(" · ")}
+                </Typography>
+              </Box>
+              <Typography sx={{ fontSize: 14 }}>{format(line.unitPrice * line.quantity)}</Typography>
+            </Box>
+          ))}
+          <Box sx={{ py: 2, borderBottom: `1px solid ${brand.stone}`, fontSize: 14 }}>
+            <Box sx={{ display: "flex", justifyContent: "space-between", py: 0.5 }}>
+              <span>Subtotal</span>
+              <span>{format(subtotal)}</span>
+            </Box>
+            {order.discountAmount ? (
+              <Box sx={{ display: "flex", justifyContent: "space-between", py: 0.5 }}>
+                <span>Discount</span>
+                <span>− {format(order.discountAmount)}</span>
+              </Box>
+            ) : null}
+            {delivery.fee ? (
+              <Box sx={{ display: "flex", justifyContent: "space-between", py: 0.5 }}>
+                <span>Delivery</span>
+                <span>{format(delivery.fee)}</span>
+              </Box>
+            ) : null}
+          </Box>
+          <Box sx={{ pt: 2, display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
+            <Eyebrow small tone="ink">
+              Total
+            </Eyebrow>
+            <Typography sx={{ fontFamily: serif, fontSize: 28 }}>{format(total)}</Typography>
+          </Box>
+          {delivery.address || delivery.zoneLabel ? (
+            <Box sx={{ mt: 4 }}>
+              <Eyebrow small tone="ink">
+                Delivering to
+              </Eyebrow>
+              <Typography sx={{ mt: 1.5, fontSize: 14, color: brand.muted, lineHeight: 1.8, whiteSpace: "pre-line" }}>
+                {[order.customerName, delivery.address, delivery.zoneLabel, order.customerPhone].filter(Boolean).join("\n")}
+              </Typography>
+              {delivery.giftWrap ? (
+                <Typography sx={{ mt: 1, fontSize: 13, color: brand.muted }}>
+                  Gift wrapped{delivery.giftMessage ? ` — “${delivery.giftMessage}”` : ""}
+                </Typography>
+              ) : null}
+            </Box>
+          ) : null}
+        </Box>
+
+        <Box>
+          <Typography sx={{ fontFamily: serif, fontSize: 13, letterSpacing: "0.18em", textTransform: "uppercase", color: brand.muted, pb: 2, borderBottom: `1px solid ${brand.stone}` }}>
+            Next steps
+          </Typography>
+          {STEPS.map((step, i) => (
+            <Box key={step.title} sx={{ py: 2.5, borderBottom: `1px solid ${brand.stone}` }}>
+              <Typography sx={{ fontSize: 10, letterSpacing: "0.18em" }}>0{i + 1}</Typography>
+              <Typography sx={{ mt: 0.5, fontFamily: serif, fontSize: 22 }}>{step.title}</Typography>
+              <Typography sx={{ mt: 1, fontSize: 14, color: brand.muted, lineHeight: 1.7 }}>{step.body}</Typography>
+            </Box>
+          ))}
+          <Box sx={{ mt: 3.5, display: "grid", gap: 1.25 }}>
+            {whatsappNumber ? (
+              <Button
+                variant="contained"
+                component="a"
+                href={whatsappLink(
+                  whatsappNumber,
+                  `Hello Exclusif, I have just placed order ${order.orderNumber}.${delivery.address ? ` Delivery to: ${delivery.address}${delivery.zoneLabel ? ` (${delivery.zoneLabel})` : ""}.` : ""}`,
+                )}
+                target="_blank"
+                rel="noreferrer"
+                startIcon={<WhatsAppIcon size={16} strokeWidth={1.5} />}
+              >
+                Message us on WhatsApp
+              </Button>
+            ) : null}
+            <Button variant="text" component={NextLink} href="/shop" sx={{ mt: 1, mx: "auto", fontSize: 11 }}>
+              Continue shopping
+            </Button>
+          </Box>
+        </Box>
+      </Box>
+    </Frame>
+  );
+};

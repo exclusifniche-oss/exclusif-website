@@ -1,0 +1,3471 @@
+{
+ "settings": {
+  "brand": {
+   "siteName": "Exclusif",
+   "tagline": "A quiet house for rare fragrance, in Dar es Salaam.",
+   "aboutText": "Exclusif began in 2016 as a single shelf in a Dar es Salaam bookshop, stocked with six bottles from two houses we had fallen for in Paris. There was no marketing plan. People smelt, asked questions, and came back.\n\nTen years later the shelf is a small boutique, and the idea has not changed: carry a short list of independent houses, know each fragrance properly, and help people find the one that feels like theirs.\n\nWe do not chase launches. Most of what arrives here has been in the house’s catalogue for years, and some of it is made in batches of a few hundred bottles. When it is gone, it is often gone for a season.\n\nEverything is sold at the house’s suggested price, sealed, with no decants and no testers passed off as retail. If you are in Dar es Salaam, come and smell before you buy — there is always a chair and usually coffee.",
+   "logoUrl": "",
+   "brandColor": "#14110F"
+  },
+  "contact": {
+   "phones": [
+    {
+     "label": "Phone",
+     "value": "+255 754 000 118"
+    },
+    {
+     "label": "WhatsApp",
+     "value": "+255 754 000 118"
+    }
+   ],
+   "emails": [
+    {
+     "label": "Hello",
+     "value": "hello@exclusif.co.tz"
+    }
+   ],
+   "socialLinks": [
+    {
+     "platform": "instagram",
+     "url": "https://instagram.com/"
+    },
+    {
+     "platform": "tiktok",
+     "url": "https://tiktok.com/"
+    }
+   ]
+  },
+  "homepage": {
+   "heroHeading": "The art of rare fragrance",
+   "heroSubheading": "A small, carefully edited collection of independent perfume houses — chosen for character, not for celebrity. Sourced directly, stored properly, delivered across Tanzania.",
+   "heroCtaText": "Explore the collection",
+   "heroCtaUrl": "/shop",
+   "heroImageUrl": "/images/editorial/hero.webp"
+  },
+  "policies": {
+   "deliveryPolicy": "Same-day in Dar es Salaam for orders confirmed before 3pm. Kigamboni next day. Other regions arrive in 2–4 working days by courier.",
+   "returnPolicy": "Unopened bottles may be returned within 7 days of delivery for a full refund. If a bottle arrives damaged or is not what you ordered, we replace it or refund it — no questions.",
+   "privacyPolicy": ""
+  },
+  "tax": {
+   "vatPercentage": 18,
+   "vatRegistered": false,
+   "vrn": ""
+  },
+  "legal": {
+   "businessName": "Exclusif (demo)",
+   "tin": "",
+   "address": "Dar es Salaam, Tanzania",
+   "countryCode": "TZ"
+  }
+ },
+ "categories": [
+  {
+   "id": 1,
+   "name": "Maison Aurel",
+   "slug": "maison-aurel",
+   "description": "Country: France\nFounded: 1998\nSummary: Founded in a small atelier off the Rue de Sèvres, Maison Aurel began with a single cedar composition and a preference for restraint. Three decades later it remains a family house, composing in small batches around woods, iris and quiet resins.\n\nMaison Aurel was founded in 1998 by Camille Aubert, a perfumer who left the commercial circuit to work at a slower pace. Her first release, a cedar and iris accord, sold almost entirely by word of mouth.\n\nThe house still works from the same atelier, blending in small batches and ageing each concentrate for a minimum of six weeks before bottling. Nothing is reformulated for cost, and nothing is released until it has lived on skin for a full season.",
+   "imageUrl": "/images/editorial/atelier.webp",
+   "visible": true,
+   "sortOrder": 0
+  },
+  {
+   "id": 2,
+   "name": "Casa Velaro",
+   "slug": "casa-velaro",
+   "description": "Country: Italy\nFounded: 1974\nSummary: Casa Velaro is a Florentine house built on citrus, fig and warm amber. Its compositions are generous and sunlit, made for long afternoons and open windows.\n\nCasa Velaro opened as a small perfumery near the Arno in 1974, selling oils alongside hand-poured soaps. The family turned to fine fragrance in the eighties, drawing on the citrus groves of the south.\n\nThe house is known for ambrée accords built slowly over labdanum and vanilla, and for a stubborn belief that a fragrance should feel like weather rather than decoration.",
+   "imageUrl": "/images/editorial/store.webp",
+   "visible": true,
+   "sortOrder": 1
+  },
+  {
+   "id": 3,
+   "name": "Atelier Noor",
+   "slug": "atelier-noor",
+   "description": "Country: UAE\nFounded: 2011\nSummary: Atelier Noor works between Dubai and Grasse, pairing Gulf perfumery traditions with French extraction. Oud, rose and saffron are treated with unusual precision.\n\nAtelier Noor was founded in 2011 by a perfumer trained in Grasse and a family of oud traders in Dubai. The house sources its agarwood directly and distils its roses in Taif.\n\nEach composition is built around a single precious material, then pared back until nothing else competes with it. The results are dense, warm and unmistakably of the region.",
+   "imageUrl": "/images/editorial/shelf.webp",
+   "visible": true,
+   "sortOrder": 2
+  },
+  {
+   "id": 4,
+   "name": "Ellery & Vane",
+   "slug": "ellery-vane",
+   "description": "Country: England\nFounded: 2003\nSummary: Ellery & Vane is a London house with an archivist’s temperament. It builds leather, vetiver and moss compositions that feel like old libraries and rain on stone.\n\nEllery & Vane began in a converted printworks in Clerkenwell, founded by two friends with a shared interest in vintage leather and English herbs. Their first fragrance was made for the shop itself.\n\nThe house works with a small number of natural materials and keeps its formulas deliberately sparse. Every release is designed to be worn for years rather than a season.",
+   "imageUrl": "/images/editorial/organ.webp",
+   "visible": true,
+   "sortOrder": 3
+  },
+  {
+   "id": 5,
+   "name": "Nordique Botanique",
+   "slug": "nordique-botanique",
+   "description": "Country: Sweden\nFounded: 2016\nSummary: From a studio outside Stockholm, Nordique Botanique composes cool, transparent fragrances from birch, moss and northern botanicals. Restraint is the house signature.\n\nNordique Botanique was founded in 2016 by a botanist and a perfumer working from a glass studio north of Stockholm. The house forages what it can and sources the rest from Scandinavian growers.\n\nIts fragrances are unusually quiet — close to the skin, built on mosses and milky woods. They are made to be worn in daylight, in cool air, and often.",
+   "imageUrl": "/images/editorial/botanicals.webp",
+   "visible": true,
+   "sortOrder": 4
+  },
+  {
+   "id": 6,
+   "name": "Sora Parfums",
+   "slug": "sora-parfums",
+   "description": "Country: Japan\nFounded: 2009\nSummary: Sora Parfums translates Japanese landscape into scent: hinoki, incense, yuzu and rice powder. Compositions are spare, with long silences between notes.\n\nSora Parfums was founded in Kyoto in 2009, in a studio beside a temple garden. The perfumer trained in Grasse but returned to work almost exclusively with Japanese materials.\n\nThe house favours transparency and negative space. A Sora composition often reads as three or four materials held apart, rather than blended into a single impression.",
+   "imageUrl": "/images/editorial/hands.webp",
+   "visible": true,
+   "sortOrder": 5
+  },
+  {
+   "id": 7,
+   "name": "Kasbah Musc",
+   "slug": "kasbah-musc",
+   "description": "Country: Morocco\nFounded: 1989\nSummary: Kasbah Musc is a Marrakech house of amber, musk and leather. Its fragrances are dense and slow, built from resins traded in the medina for generations.\n\nKasbah Musc was founded in 1989 by a family of resin traders in Marrakech, who began bottling the materials they had long sold by weight. The house still buys at the same souk.\n\nCompositions are aged in leather-lined vessels before bottling, which gives them their characteristic warmth. The house releases rarely, and almost never discontinues.",
+   "imageUrl": "/images/editorial/amber.webp",
+   "visible": true,
+   "sortOrder": 6
+  },
+  {
+   "id": 8,
+   "name": "Lune Sauvage",
+   "slug": "lune-sauvage",
+   "description": "Country: France\nFounded: 2020\nSummary: Lune Sauvage is a young Parisian house working in low light: ambrette, plum, immortelle and smoke. Romantic, but never sweet.\n\nLune Sauvage launched in 2020 from a two-room studio in the eleventh arrondissement. It was founded by a perfumer and a photographer, and the house still shoots every campaign itself.\n\nThe compositions are nocturnal and slightly shadowed, built around ambrette seed and immortelle. Each release is limited to a single annual batch.",
+   "imageUrl": "/images/editorial/darkstone.webp",
+   "visible": true,
+   "sortOrder": 7
+  }
+ ],
+ "products": [
+  {
+   "id": 101,
+   "name": "Bois de Minuit",
+   "slug": "bois-de-minuit-10ml",
+   "description": "Bois de Minuit began as a study of the smell of a Paris courtyard in December — wet stone, cold air, and the resinous warmth of a doorway. The brief was simply to make cedar feel like an emotion.\n\nThe extrait opens sharp and green, then settles into a long, dry wood accord over a whisper of oud. It is the house’s most-worn composition, and the one most often requested by name.",
+   "shortDescription": "Cold cedar, iris and a thread of oud that stays until morning.",
+   "category": {
+    "id": 1,
+    "name": "Maison Aurel",
+    "slug": "maison-aurel",
+    "description": "Country: France\nFounded: 1998\nSummary: Founded in a small atelier off the Rue de Sèvres, Maison Aurel began with a single cedar composition and a preference for restraint. Three decades later it remains a family house, composing in small batches around woods, iris and quiet resins.\n\nMaison Aurel was founded in 1998 by Camille Aubert, a perfumer who left the commercial circuit to work at a slower pace. Her first release, a cedar and iris accord, sold almost entirely by word of mouth.\n\nThe house still works from the same atelier, blending in small batches and ageing each concentrate for a minimum of six weeks before bottling. Nothing is reformulated for cost, and nothing is released until it has lived on skin for a full season.",
+    "imageUrl": "/images/editorial/atelier.webp",
+    "visible": true,
+    "sortOrder": 0
+   },
+   "price": 250000,
+   "salePrice": null,
+   "vatExempted": false,
+   "material": null,
+   "colors": [],
+   "sizes": [
+    "10 ml"
+   ],
+   "specifications": [
+    "Concentration: Extrait de Parfum",
+    "Family: Woody",
+    "Gender: Unisex",
+    "Top notes: Bergamot, Pink Pepper, Cardamom",
+    "Heart notes: Cedar, Iris, Violet Leaf",
+    "Base notes: Oud, Vetiver, Musk",
+    "Key notes: Cedar, Iris, Oud",
+    "Longevity: 5",
+    "Sillage: 4",
+    "Seasons: Autumn, Winter",
+    "Best worn: Night",
+    "Perfumer: Camille Aubert",
+    "Launched: 2021",
+    "Size: 10 ml"
+   ],
+   "imageUrls": [
+    "/images/editorial/obsidian.webp",
+    "/images/editorial/woody.webp",
+    "/images/editorial/sand.webp",
+    "/images/editorial/darkstone.webp"
+   ],
+   "featured": true,
+   "bestSeller": true,
+   "newArrival": false,
+   "stockStatus": "IN_STOCK",
+   "seoTitle": null,
+   "seoDescription": null,
+   "sku": "EX-BOIS-D-10"
+  },
+  {
+   "id": 102,
+   "name": "Bois de Minuit",
+   "slug": "bois-de-minuit-50ml",
+   "description": "Bois de Minuit began as a study of the smell of a Paris courtyard in December — wet stone, cold air, and the resinous warmth of a doorway. The brief was simply to make cedar feel like an emotion.\n\nThe extrait opens sharp and green, then settles into a long, dry wood accord over a whisper of oud. It is the house’s most-worn composition, and the one most often requested by name.",
+   "shortDescription": "Cold cedar, iris and a thread of oud that stays until morning.",
+   "category": {
+    "id": 1,
+    "name": "Maison Aurel",
+    "slug": "maison-aurel",
+    "description": "Country: France\nFounded: 1998\nSummary: Founded in a small atelier off the Rue de Sèvres, Maison Aurel began with a single cedar composition and a preference for restraint. Three decades later it remains a family house, composing in small batches around woods, iris and quiet resins.\n\nMaison Aurel was founded in 1998 by Camille Aubert, a perfumer who left the commercial circuit to work at a slower pace. Her first release, a cedar and iris accord, sold almost entirely by word of mouth.\n\nThe house still works from the same atelier, blending in small batches and ageing each concentrate for a minimum of six weeks before bottling. Nothing is reformulated for cost, and nothing is released until it has lived on skin for a full season.",
+    "imageUrl": "/images/editorial/atelier.webp",
+    "visible": true,
+    "sortOrder": 0
+   },
+   "price": 620000,
+   "salePrice": null,
+   "vatExempted": false,
+   "material": null,
+   "colors": [],
+   "sizes": [
+    "50 ml"
+   ],
+   "specifications": [
+    "Concentration: Extrait de Parfum",
+    "Family: Woody",
+    "Gender: Unisex",
+    "Top notes: Bergamot, Pink Pepper, Cardamom",
+    "Heart notes: Cedar, Iris, Violet Leaf",
+    "Base notes: Oud, Vetiver, Musk",
+    "Key notes: Cedar, Iris, Oud",
+    "Longevity: 5",
+    "Sillage: 4",
+    "Seasons: Autumn, Winter",
+    "Best worn: Night",
+    "Perfumer: Camille Aubert",
+    "Launched: 2021",
+    "Size: 50 ml"
+   ],
+   "imageUrls": [
+    "/images/editorial/obsidian.webp",
+    "/images/editorial/woody.webp",
+    "/images/editorial/sand.webp",
+    "/images/editorial/darkstone.webp"
+   ],
+   "featured": true,
+   "bestSeller": true,
+   "newArrival": false,
+   "stockStatus": "IN_STOCK",
+   "seoTitle": null,
+   "seoDescription": null,
+   "sku": "EX-BOIS-D-50"
+  },
+  {
+   "id": 103,
+   "name": "Bois de Minuit",
+   "slug": "bois-de-minuit-100ml",
+   "description": "Bois de Minuit began as a study of the smell of a Paris courtyard in December — wet stone, cold air, and the resinous warmth of a doorway. The brief was simply to make cedar feel like an emotion.\n\nThe extrait opens sharp and green, then settles into a long, dry wood accord over a whisper of oud. It is the house’s most-worn composition, and the one most often requested by name.",
+   "shortDescription": "Cold cedar, iris and a thread of oud that stays until morning.",
+   "category": {
+    "id": 1,
+    "name": "Maison Aurel",
+    "slug": "maison-aurel",
+    "description": "Country: France\nFounded: 1998\nSummary: Founded in a small atelier off the Rue de Sèvres, Maison Aurel began with a single cedar composition and a preference for restraint. Three decades later it remains a family house, composing in small batches around woods, iris and quiet resins.\n\nMaison Aurel was founded in 1998 by Camille Aubert, a perfumer who left the commercial circuit to work at a slower pace. Her first release, a cedar and iris accord, sold almost entirely by word of mouth.\n\nThe house still works from the same atelier, blending in small batches and ageing each concentrate for a minimum of six weeks before bottling. Nothing is reformulated for cost, and nothing is released until it has lived on skin for a full season.",
+    "imageUrl": "/images/editorial/atelier.webp",
+    "visible": true,
+    "sortOrder": 0
+   },
+   "price": 890000,
+   "salePrice": null,
+   "vatExempted": false,
+   "material": null,
+   "colors": [],
+   "sizes": [
+    "100 ml"
+   ],
+   "specifications": [
+    "Concentration: Extrait de Parfum",
+    "Family: Woody",
+    "Gender: Unisex",
+    "Top notes: Bergamot, Pink Pepper, Cardamom",
+    "Heart notes: Cedar, Iris, Violet Leaf",
+    "Base notes: Oud, Vetiver, Musk",
+    "Key notes: Cedar, Iris, Oud",
+    "Longevity: 5",
+    "Sillage: 4",
+    "Seasons: Autumn, Winter",
+    "Best worn: Night",
+    "Perfumer: Camille Aubert",
+    "Launched: 2021",
+    "Size: 100 ml"
+   ],
+   "imageUrls": [
+    "/images/editorial/obsidian.webp",
+    "/images/editorial/woody.webp",
+    "/images/editorial/sand.webp",
+    "/images/editorial/darkstone.webp"
+   ],
+   "featured": true,
+   "bestSeller": true,
+   "newArrival": false,
+   "stockStatus": "LOW_STOCK",
+   "seoTitle": null,
+   "seoDescription": null,
+   "sku": "EX-BOIS-D-100"
+  },
+  {
+   "id": 104,
+   "name": "Velours d’Ivoire",
+   "slug": "velours-divoire-50ml",
+   "description": "Velours d’Ivoire was made for the hour before a dinner, when the light goes flat and the day is finally over. Orange blossom is the hinge; everything else is texture.\n\nIris keeps the composition cool and slightly powdery, while sandalwood gives it a warm hand. It wears close, and reappears on fabric the following day.",
+   "shortDescription": "Orange blossom laid over cool iris and a soft sandalwood base.",
+   "category": {
+    "id": 1,
+    "name": "Maison Aurel",
+    "slug": "maison-aurel",
+    "description": "Country: France\nFounded: 1998\nSummary: Founded in a small atelier off the Rue de Sèvres, Maison Aurel began with a single cedar composition and a preference for restraint. Three decades later it remains a family house, composing in small batches around woods, iris and quiet resins.\n\nMaison Aurel was founded in 1998 by Camille Aubert, a perfumer who left the commercial circuit to work at a slower pace. Her first release, a cedar and iris accord, sold almost entirely by word of mouth.\n\nThe house still works from the same atelier, blending in small batches and ageing each concentrate for a minimum of six weeks before bottling. Nothing is reformulated for cost, and nothing is released until it has lived on skin for a full season.",
+    "imageUrl": "/images/editorial/atelier.webp",
+    "visible": true,
+    "sortOrder": 0
+   },
+   "price": 385000,
+   "salePrice": null,
+   "vatExempted": false,
+   "material": null,
+   "colors": [],
+   "sizes": [
+    "50 ml"
+   ],
+   "specifications": [
+    "Concentration: Eau de Parfum",
+    "Family: Floral",
+    "Gender: Feminine",
+    "Top notes: Bergamot, Mandarin",
+    "Heart notes: Orange Blossom, Iris, Rose de Mai",
+    "Base notes: Sandalwood, White Musk, Vanilla",
+    "Key notes: Orange Blossom, Iris, Sandalwood",
+    "Longevity: 4",
+    "Sillage: 3",
+    "Seasons: Spring, Summer",
+    "Best worn: Both",
+    "Perfumer: Camille Aubert",
+    "Launched: 2023",
+    "Size: 50 ml"
+   ],
+   "imageUrls": [
+    "/images/editorial/linen.webp",
+    "/images/editorial/floral.webp",
+    "/images/editorial/plaster.webp"
+   ],
+   "featured": false,
+   "bestSeller": false,
+   "newArrival": true,
+   "stockStatus": "IN_STOCK",
+   "seoTitle": null,
+   "seoDescription": null,
+   "sku": "EX-VELOUR-50"
+  },
+  {
+   "id": 105,
+   "name": "Velours d’Ivoire",
+   "slug": "velours-divoire-100ml",
+   "description": "Velours d’Ivoire was made for the hour before a dinner, when the light goes flat and the day is finally over. Orange blossom is the hinge; everything else is texture.\n\nIris keeps the composition cool and slightly powdery, while sandalwood gives it a warm hand. It wears close, and reappears on fabric the following day.",
+   "shortDescription": "Orange blossom laid over cool iris and a soft sandalwood base.",
+   "category": {
+    "id": 1,
+    "name": "Maison Aurel",
+    "slug": "maison-aurel",
+    "description": "Country: France\nFounded: 1998\nSummary: Founded in a small atelier off the Rue de Sèvres, Maison Aurel began with a single cedar composition and a preference for restraint. Three decades later it remains a family house, composing in small batches around woods, iris and quiet resins.\n\nMaison Aurel was founded in 1998 by Camille Aubert, a perfumer who left the commercial circuit to work at a slower pace. Her first release, a cedar and iris accord, sold almost entirely by word of mouth.\n\nThe house still works from the same atelier, blending in small batches and ageing each concentrate for a minimum of six weeks before bottling. Nothing is reformulated for cost, and nothing is released until it has lived on skin for a full season.",
+    "imageUrl": "/images/editorial/atelier.webp",
+    "visible": true,
+    "sortOrder": 0
+   },
+   "price": 520000,
+   "salePrice": null,
+   "vatExempted": false,
+   "material": null,
+   "colors": [],
+   "sizes": [
+    "100 ml"
+   ],
+   "specifications": [
+    "Concentration: Eau de Parfum",
+    "Family: Floral",
+    "Gender: Feminine",
+    "Top notes: Bergamot, Mandarin",
+    "Heart notes: Orange Blossom, Iris, Rose de Mai",
+    "Base notes: Sandalwood, White Musk, Vanilla",
+    "Key notes: Orange Blossom, Iris, Sandalwood",
+    "Longevity: 4",
+    "Sillage: 3",
+    "Seasons: Spring, Summer",
+    "Best worn: Both",
+    "Perfumer: Camille Aubert",
+    "Launched: 2023",
+    "Size: 100 ml"
+   ],
+   "imageUrls": [
+    "/images/editorial/linen.webp",
+    "/images/editorial/floral.webp",
+    "/images/editorial/plaster.webp"
+   ],
+   "featured": false,
+   "bestSeller": false,
+   "newArrival": true,
+   "stockStatus": "IN_STOCK",
+   "seoTitle": null,
+   "seoDescription": null,
+   "sku": "EX-VELOUR-100"
+  },
+  {
+   "id": 106,
+   "name": "Tabac Blanc",
+   "slug": "tabac-blanc-75ml",
+   "description": "Tabac Blanc is the house’s most generous composition, a parfum concentration built on blond tobacco absolute. It was composed for an evening in February and never intended for daylight.\n\nHoney and tonka round the tobacco into something almost edible, while benzoin holds it on the skin for hours. A single application will scent a scarf for a week.",
+   "shortDescription": "Blond tobacco, honey and tonka — warm, dense, unhurried.",
+   "category": {
+    "id": 1,
+    "name": "Maison Aurel",
+    "slug": "maison-aurel",
+    "description": "Country: France\nFounded: 1998\nSummary: Founded in a small atelier off the Rue de Sèvres, Maison Aurel began with a single cedar composition and a preference for restraint. Three decades later it remains a family house, composing in small batches around woods, iris and quiet resins.\n\nMaison Aurel was founded in 1998 by Camille Aubert, a perfumer who left the commercial circuit to work at a slower pace. Her first release, a cedar and iris accord, sold almost entirely by word of mouth.\n\nThe house still works from the same atelier, blending in small batches and ageing each concentrate for a minimum of six weeks before bottling. Nothing is reformulated for cost, and nothing is released until it has lived on skin for a full season.",
+    "imageUrl": "/images/editorial/atelier.webp",
+    "visible": true,
+    "sortOrder": 0
+   },
+   "price": 1050000,
+   "salePrice": null,
+   "vatExempted": false,
+   "material": null,
+   "colors": [],
+   "sizes": [
+    "75 ml"
+   ],
+   "specifications": [
+    "Concentration: Parfum",
+    "Family: Amber",
+    "Gender: Unisex",
+    "Top notes: Tobacco Leaf, Cinnamon",
+    "Heart notes: Tonka Bean, Honey",
+    "Base notes: Vanilla, Benzoin, Amber",
+    "Key notes: Tobacco, Tonka, Vanilla",
+    "Longevity: 5",
+    "Sillage: 5",
+    "Seasons: Autumn, Winter",
+    "Best worn: Night",
+    "Perfumer: Henri Delacour",
+    "Launched: 2019",
+    "Size: 75 ml"
+   ],
+   "imageUrls": [
+    "/images/editorial/darkstone.webp",
+    "/images/editorial/amber.webp",
+    "/images/editorial/obsidian.webp"
+   ],
+   "featured": true,
+   "bestSeller": true,
+   "newArrival": false,
+   "stockStatus": "IN_STOCK",
+   "seoTitle": null,
+   "seoDescription": null,
+   "sku": "EX-TABAC--75"
+  },
+  {
+   "id": 107,
+   "name": "Fico Antico",
+   "slug": "fico-antico-100ml",
+   "description": "Fico Antico is the scent of a fig tree against a warm stone wall: bitter leaf, milky fruit, and the dry air around it. Casa Velaro has made it unchanged since 2018.\n\nIt is intentionally light, an eau de toilette built for heat. Wear it generously, and keep the bottle somewhere cool.",
+   "shortDescription": "Green fig and bitter citrus, like a garden wall in July.",
+   "category": {
+    "id": 2,
+    "name": "Casa Velaro",
+    "slug": "casa-velaro",
+    "description": "Country: Italy\nFounded: 1974\nSummary: Casa Velaro is a Florentine house built on citrus, fig and warm amber. Its compositions are generous and sunlit, made for long afternoons and open windows.\n\nCasa Velaro opened as a small perfumery near the Arno in 1974, selling oils alongside hand-poured soaps. The family turned to fine fragrance in the eighties, drawing on the citrus groves of the south.\n\nThe house is known for ambrée accords built slowly over labdanum and vanilla, and for a stubborn belief that a fragrance should feel like weather rather than decoration.",
+    "imageUrl": "/images/editorial/store.webp",
+    "visible": true,
+    "sortOrder": 1
+   },
+   "price": 295000,
+   "salePrice": null,
+   "vatExempted": false,
+   "material": null,
+   "colors": [],
+   "sizes": [
+    "100 ml"
+   ],
+   "specifications": [
+    "Concentration: Eau de Toilette",
+    "Family: Citrus",
+    "Gender: Unisex",
+    "Top notes: Bergamot, Lemon, Fig Leaf",
+    "Heart notes: Green Fig, Jasmine",
+    "Base notes: Cedar, White Musk",
+    "Key notes: Fig Leaf, Bergamot, Cedar",
+    "Longevity: 3",
+    "Sillage: 2",
+    "Seasons: Spring, Summer",
+    "Best worn: Day",
+    "Perfumer: Lucia Ferraro",
+    "Launched: 2018",
+    "Size: 100 ml"
+   ],
+   "imageUrls": [
+    "/images/editorial/sand.webp",
+    "/images/editorial/citrus.webp",
+    "/images/editorial/plaster.webp"
+   ],
+   "featured": false,
+   "bestSeller": false,
+   "newArrival": false,
+   "stockStatus": "IN_STOCK",
+   "seoTitle": null,
+   "seoDescription": null,
+   "sku": "EX-FICO-A-100"
+  },
+  {
+   "id": 108,
+   "name": "Ambra Velaro",
+   "slug": "ambra-velaro-50ml",
+   "description": "Ambra Velaro is the house signature: an amber composed over six months, then aged in glass before release. Saffron gives it a dry, almost leathery opening.\n\nRose sits just under the surface, and vanilla arrives late. It is warm without being sweet, and unusually legible on skin for a resinous extrait.",
+   "shortDescription": "A slow amber built on labdanum, rose and old vanilla.",
+   "category": {
+    "id": 2,
+    "name": "Casa Velaro",
+    "slug": "casa-velaro",
+    "description": "Country: Italy\nFounded: 1974\nSummary: Casa Velaro is a Florentine house built on citrus, fig and warm amber. Its compositions are generous and sunlit, made for long afternoons and open windows.\n\nCasa Velaro opened as a small perfumery near the Arno in 1974, selling oils alongside hand-poured soaps. The family turned to fine fragrance in the eighties, drawing on the citrus groves of the south.\n\nThe house is known for ambrée accords built slowly over labdanum and vanilla, and for a stubborn belief that a fragrance should feel like weather rather than decoration.",
+    "imageUrl": "/images/editorial/store.webp",
+    "visible": true,
+    "sortOrder": 1
+   },
+   "price": 560000,
+   "salePrice": null,
+   "vatExempted": false,
+   "material": null,
+   "colors": [],
+   "sizes": [
+    "50 ml"
+   ],
+   "specifications": [
+    "Concentration: Extrait de Parfum",
+    "Family: Amber",
+    "Gender: Unisex",
+    "Top notes: Bergamot, Saffron",
+    "Heart notes: Labdanum, Rose",
+    "Base notes: Amber, Vanilla, Patchouli",
+    "Key notes: Labdanum, Rose, Vanilla",
+    "Longevity: 5",
+    "Sillage: 4",
+    "Seasons: Autumn, Winter",
+    "Best worn: Both",
+    "Perfumer: Lucia Ferraro",
+    "Launched: 2015",
+    "Size: 50 ml"
+   ],
+   "imageUrls": [
+    "/images/editorial/amber.webp",
+    "/images/editorial/darkstone.webp",
+    "/images/editorial/plaster.webp"
+   ],
+   "featured": true,
+   "bestSeller": true,
+   "newArrival": false,
+   "stockStatus": "LOW_STOCK",
+   "seoTitle": null,
+   "seoDescription": null,
+   "sku": "EX-AMBRA--50"
+  },
+  {
+   "id": 109,
+   "name": "Ambra Velaro",
+   "slug": "ambra-velaro-100ml",
+   "description": "Ambra Velaro is the house signature: an amber composed over six months, then aged in glass before release. Saffron gives it a dry, almost leathery opening.\n\nRose sits just under the surface, and vanilla arrives late. It is warm without being sweet, and unusually legible on skin for a resinous extrait.",
+   "shortDescription": "A slow amber built on labdanum, rose and old vanilla.",
+   "category": {
+    "id": 2,
+    "name": "Casa Velaro",
+    "slug": "casa-velaro",
+    "description": "Country: Italy\nFounded: 1974\nSummary: Casa Velaro is a Florentine house built on citrus, fig and warm amber. Its compositions are generous and sunlit, made for long afternoons and open windows.\n\nCasa Velaro opened as a small perfumery near the Arno in 1974, selling oils alongside hand-poured soaps. The family turned to fine fragrance in the eighties, drawing on the citrus groves of the south.\n\nThe house is known for ambrée accords built slowly over labdanum and vanilla, and for a stubborn belief that a fragrance should feel like weather rather than decoration.",
+    "imageUrl": "/images/editorial/store.webp",
+    "visible": true,
+    "sortOrder": 1
+   },
+   "price": 780000,
+   "salePrice": null,
+   "vatExempted": false,
+   "material": null,
+   "colors": [],
+   "sizes": [
+    "100 ml"
+   ],
+   "specifications": [
+    "Concentration: Extrait de Parfum",
+    "Family: Amber",
+    "Gender: Unisex",
+    "Top notes: Bergamot, Saffron",
+    "Heart notes: Labdanum, Rose",
+    "Base notes: Amber, Vanilla, Patchouli",
+    "Key notes: Labdanum, Rose, Vanilla",
+    "Longevity: 5",
+    "Sillage: 4",
+    "Seasons: Autumn, Winter",
+    "Best worn: Both",
+    "Perfumer: Lucia Ferraro",
+    "Launched: 2015",
+    "Size: 100 ml"
+   ],
+   "imageUrls": [
+    "/images/editorial/amber.webp",
+    "/images/editorial/darkstone.webp",
+    "/images/editorial/plaster.webp"
+   ],
+   "featured": true,
+   "bestSeller": true,
+   "newArrival": false,
+   "stockStatus": "IN_STOCK",
+   "seoTitle": null,
+   "seoDescription": null,
+   "sku": "EX-AMBRA--100"
+  },
+  {
+   "id": 110,
+   "name": "Cipresso Nero",
+   "slug": "cipresso-nero-100ml",
+   "description": "Cipresso Nero was composed for the road between Florence and Siena, where cypress stands mark the ridges. Green, resinous and slightly bitter.\n\nThe base is vetiver and oakmoss, dry rather than sweet. It is a steady, unshowy fragrance designed for daily wear.",
+   "shortDescription": "Cypress, juniper and cold moss — a hillside in winter.",
+   "category": {
+    "id": 2,
+    "name": "Casa Velaro",
+    "slug": "casa-velaro",
+    "description": "Country: Italy\nFounded: 1974\nSummary: Casa Velaro is a Florentine house built on citrus, fig and warm amber. Its compositions are generous and sunlit, made for long afternoons and open windows.\n\nCasa Velaro opened as a small perfumery near the Arno in 1974, selling oils alongside hand-poured soaps. The family turned to fine fragrance in the eighties, drawing on the citrus groves of the south.\n\nThe house is known for ambrée accords built slowly over labdanum and vanilla, and for a stubborn belief that a fragrance should feel like weather rather than decoration.",
+    "imageUrl": "/images/editorial/store.webp",
+    "visible": true,
+    "sortOrder": 1
+   },
+   "price": 420000,
+   "salePrice": null,
+   "vatExempted": false,
+   "material": null,
+   "colors": [],
+   "sizes": [
+    "100 ml"
+   ],
+   "specifications": [
+    "Concentration: Eau de Parfum",
+    "Family: Woody",
+    "Gender: Masculine",
+    "Top notes: Cypress, Juniper",
+    "Heart notes: Pine, Clary Sage",
+    "Base notes: Cedar, Vetiver, Moss",
+    "Key notes: Cypress, Juniper, Vetiver",
+    "Longevity: 4",
+    "Sillage: 3",
+    "Seasons: Autumn, Winter",
+    "Best worn: Both",
+    "Perfumer: Marco Velaro",
+    "Launched: 2017",
+    "Size: 100 ml"
+   ],
+   "imageUrls": [
+    "/images/editorial/botanicals.webp",
+    "/images/editorial/woody.webp",
+    "/images/editorial/sand.webp"
+   ],
+   "featured": false,
+   "bestSeller": false,
+   "newArrival": false,
+   "stockStatus": "OUT_OF_STOCK",
+   "seoTitle": null,
+   "seoDescription": null,
+   "sku": "EX-CIPRES-100"
+  },
+  {
+   "id": 111,
+   "name": "Oud Noor",
+   "slug": "oud-noor-10ml",
+   "description": "Oud Noor is built around a single distillation of agarwood from the house’s own stock, aged three years before use. Saffron and rose sit above it like light across dark wood.\n\nThis is an extrait in the old manner: dense, slow-moving, and remarkably persistent on fabric. The house recommends two sprays at most.",
+   "shortDescription": "Saffron and damask rose over a deep, resinous oud.",
+   "category": {
+    "id": 3,
+    "name": "Atelier Noor",
+    "slug": "atelier-noor",
+    "description": "Country: UAE\nFounded: 2011\nSummary: Atelier Noor works between Dubai and Grasse, pairing Gulf perfumery traditions with French extraction. Oud, rose and saffron are treated with unusual precision.\n\nAtelier Noor was founded in 2011 by a perfumer trained in Grasse and a family of oud traders in Dubai. The house sources its agarwood directly and distils its roses in Taif.\n\nEach composition is built around a single precious material, then pared back until nothing else competes with it. The results are dense, warm and unmistakably of the region.",
+    "imageUrl": "/images/editorial/shelf.webp",
+    "visible": true,
+    "sortOrder": 2
+   },
+   "price": 280000,
+   "salePrice": null,
+   "vatExempted": false,
+   "material": null,
+   "colors": [],
+   "sizes": [
+    "10 ml"
+   ],
+   "specifications": [
+    "Concentration: Extrait de Parfum",
+    "Family: Woody",
+    "Gender: Unisex",
+    "Top notes: Saffron, Damask Rose",
+    "Heart notes: Oud, Patchouli",
+    "Base notes: Amber, Leather, Musk",
+    "Key notes: Saffron, Oud, Rose",
+    "Longevity: 5",
+    "Sillage: 5",
+    "Seasons: Autumn, Winter",
+    "Best worn: Both",
+    "Perfumer: Noor Al-Rashid",
+    "Launched: 2014",
+    "Size: 10 ml"
+   ],
+   "imageUrls": [
+    "/images/editorial/darkstone.webp",
+    "/images/editorial/obsidian.webp",
+    "/images/editorial/amber.webp",
+    "/images/editorial/woody.webp"
+   ],
+   "featured": true,
+   "bestSeller": true,
+   "newArrival": false,
+   "stockStatus": "IN_STOCK",
+   "seoTitle": null,
+   "seoDescription": null,
+   "sku": "EX-OUD-NO-10"
+  },
+  {
+   "id": 112,
+   "name": "Oud Noor",
+   "slug": "oud-noor-50ml",
+   "description": "Oud Noor is built around a single distillation of agarwood from the house’s own stock, aged three years before use. Saffron and rose sit above it like light across dark wood.\n\nThis is an extrait in the old manner: dense, slow-moving, and remarkably persistent on fabric. The house recommends two sprays at most.",
+   "shortDescription": "Saffron and damask rose over a deep, resinous oud.",
+   "category": {
+    "id": 3,
+    "name": "Atelier Noor",
+    "slug": "atelier-noor",
+    "description": "Country: UAE\nFounded: 2011\nSummary: Atelier Noor works between Dubai and Grasse, pairing Gulf perfumery traditions with French extraction. Oud, rose and saffron are treated with unusual precision.\n\nAtelier Noor was founded in 2011 by a perfumer trained in Grasse and a family of oud traders in Dubai. The house sources its agarwood directly and distils its roses in Taif.\n\nEach composition is built around a single precious material, then pared back until nothing else competes with it. The results are dense, warm and unmistakably of the region.",
+    "imageUrl": "/images/editorial/shelf.webp",
+    "visible": true,
+    "sortOrder": 2
+   },
+   "price": 720000,
+   "salePrice": null,
+   "vatExempted": false,
+   "material": null,
+   "colors": [],
+   "sizes": [
+    "50 ml"
+   ],
+   "specifications": [
+    "Concentration: Extrait de Parfum",
+    "Family: Woody",
+    "Gender: Unisex",
+    "Top notes: Saffron, Damask Rose",
+    "Heart notes: Oud, Patchouli",
+    "Base notes: Amber, Leather, Musk",
+    "Key notes: Saffron, Oud, Rose",
+    "Longevity: 5",
+    "Sillage: 5",
+    "Seasons: Autumn, Winter",
+    "Best worn: Both",
+    "Perfumer: Noor Al-Rashid",
+    "Launched: 2014",
+    "Size: 50 ml"
+   ],
+   "imageUrls": [
+    "/images/editorial/darkstone.webp",
+    "/images/editorial/obsidian.webp",
+    "/images/editorial/amber.webp",
+    "/images/editorial/woody.webp"
+   ],
+   "featured": true,
+   "bestSeller": true,
+   "newArrival": false,
+   "stockStatus": "IN_STOCK",
+   "seoTitle": null,
+   "seoDescription": null,
+   "sku": "EX-OUD-NO-50"
+  },
+  {
+   "id": 113,
+   "name": "Oud Noor",
+   "slug": "oud-noor-100ml",
+   "description": "Oud Noor is built around a single distillation of agarwood from the house’s own stock, aged three years before use. Saffron and rose sit above it like light across dark wood.\n\nThis is an extrait in the old manner: dense, slow-moving, and remarkably persistent on fabric. The house recommends two sprays at most.",
+   "shortDescription": "Saffron and damask rose over a deep, resinous oud.",
+   "category": {
+    "id": 3,
+    "name": "Atelier Noor",
+    "slug": "atelier-noor",
+    "description": "Country: UAE\nFounded: 2011\nSummary: Atelier Noor works between Dubai and Grasse, pairing Gulf perfumery traditions with French extraction. Oud, rose and saffron are treated with unusual precision.\n\nAtelier Noor was founded in 2011 by a perfumer trained in Grasse and a family of oud traders in Dubai. The house sources its agarwood directly and distils its roses in Taif.\n\nEach composition is built around a single precious material, then pared back until nothing else competes with it. The results are dense, warm and unmistakably of the region.",
+    "imageUrl": "/images/editorial/shelf.webp",
+    "visible": true,
+    "sortOrder": 2
+   },
+   "price": 1050000,
+   "salePrice": null,
+   "vatExempted": false,
+   "material": null,
+   "colors": [],
+   "sizes": [
+    "100 ml"
+   ],
+   "specifications": [
+    "Concentration: Extrait de Parfum",
+    "Family: Woody",
+    "Gender: Unisex",
+    "Top notes: Saffron, Damask Rose",
+    "Heart notes: Oud, Patchouli",
+    "Base notes: Amber, Leather, Musk",
+    "Key notes: Saffron, Oud, Rose",
+    "Longevity: 5",
+    "Sillage: 5",
+    "Seasons: Autumn, Winter",
+    "Best worn: Both",
+    "Perfumer: Noor Al-Rashid",
+    "Launched: 2014",
+    "Size: 100 ml"
+   ],
+   "imageUrls": [
+    "/images/editorial/darkstone.webp",
+    "/images/editorial/obsidian.webp",
+    "/images/editorial/amber.webp",
+    "/images/editorial/woody.webp"
+   ],
+   "featured": true,
+   "bestSeller": true,
+   "newArrival": false,
+   "stockStatus": "LOW_STOCK",
+   "seoTitle": null,
+   "seoDescription": null,
+   "sku": "EX-OUD-NO-100"
+  },
+  {
+   "id": 114,
+   "name": "Ivoire de Musc",
+   "slug": "ivoire-de-musc-50ml",
+   "description": "Ivoire de Musc was made as a counterweight to the house’s heavier ouds: a clean, almost weightless musk with a cool iris heart.\n\nIt is the fragrance Atelier Noor recommends to anyone buying their first niche bottle. Wear it alone, or layer it under Oud Noor.",
+   "shortDescription": "Soft musk and iris, close to the skin and endlessly wearable.",
+   "category": {
+    "id": 3,
+    "name": "Atelier Noor",
+    "slug": "atelier-noor",
+    "description": "Country: UAE\nFounded: 2011\nSummary: Atelier Noor works between Dubai and Grasse, pairing Gulf perfumery traditions with French extraction. Oud, rose and saffron are treated with unusual precision.\n\nAtelier Noor was founded in 2011 by a perfumer trained in Grasse and a family of oud traders in Dubai. The house sources its agarwood directly and distils its roses in Taif.\n\nEach composition is built around a single precious material, then pared back until nothing else competes with it. The results are dense, warm and unmistakably of the region.",
+    "imageUrl": "/images/editorial/shelf.webp",
+    "visible": true,
+    "sortOrder": 2
+   },
+   "price": 340000,
+   "salePrice": null,
+   "vatExempted": false,
+   "material": null,
+   "colors": [],
+   "sizes": [
+    "50 ml"
+   ],
+   "specifications": [
+    "Concentration: Eau de Parfum",
+    "Family: Musky",
+    "Gender: Unisex",
+    "Top notes: Bergamot, White Pepper",
+    "Heart notes: Iris, Musk Mallow",
+    "Base notes: White Musk, Sandalwood, Cashmere Wood",
+    "Key notes: White Musk, Iris, Sandalwood",
+    "Longevity: 3",
+    "Sillage: 2",
+    "Seasons: Spring, Autumn",
+    "Best worn: Both",
+    "Perfumer: Noor Al-Rashid",
+    "Launched: 2020",
+    "Size: 50 ml"
+   ],
+   "imageUrls": [
+    "/images/editorial/plaster.webp",
+    "/images/editorial/musky.webp",
+    "/images/editorial/linen.webp"
+   ],
+   "featured": false,
+   "bestSeller": false,
+   "newArrival": false,
+   "stockStatus": "IN_STOCK",
+   "seoTitle": null,
+   "seoDescription": null,
+   "sku": "EX-IVOIRE-50"
+  },
+  {
+   "id": 115,
+   "name": "Ivoire de Musc",
+   "slug": "ivoire-de-musc-100ml",
+   "description": "Ivoire de Musc was made as a counterweight to the house’s heavier ouds: a clean, almost weightless musk with a cool iris heart.\n\nIt is the fragrance Atelier Noor recommends to anyone buying their first niche bottle. Wear it alone, or layer it under Oud Noor.",
+   "shortDescription": "Soft musk and iris, close to the skin and endlessly wearable.",
+   "category": {
+    "id": 3,
+    "name": "Atelier Noor",
+    "slug": "atelier-noor",
+    "description": "Country: UAE\nFounded: 2011\nSummary: Atelier Noor works between Dubai and Grasse, pairing Gulf perfumery traditions with French extraction. Oud, rose and saffron are treated with unusual precision.\n\nAtelier Noor was founded in 2011 by a perfumer trained in Grasse and a family of oud traders in Dubai. The house sources its agarwood directly and distils its roses in Taif.\n\nEach composition is built around a single precious material, then pared back until nothing else competes with it. The results are dense, warm and unmistakably of the region.",
+    "imageUrl": "/images/editorial/shelf.webp",
+    "visible": true,
+    "sortOrder": 2
+   },
+   "price": 465000,
+   "salePrice": null,
+   "vatExempted": false,
+   "material": null,
+   "colors": [],
+   "sizes": [
+    "100 ml"
+   ],
+   "specifications": [
+    "Concentration: Eau de Parfum",
+    "Family: Musky",
+    "Gender: Unisex",
+    "Top notes: Bergamot, White Pepper",
+    "Heart notes: Iris, Musk Mallow",
+    "Base notes: White Musk, Sandalwood, Cashmere Wood",
+    "Key notes: White Musk, Iris, Sandalwood",
+    "Longevity: 3",
+    "Sillage: 2",
+    "Seasons: Spring, Autumn",
+    "Best worn: Both",
+    "Perfumer: Noor Al-Rashid",
+    "Launched: 2020",
+    "Size: 100 ml"
+   ],
+   "imageUrls": [
+    "/images/editorial/plaster.webp",
+    "/images/editorial/musky.webp",
+    "/images/editorial/linen.webp"
+   ],
+   "featured": false,
+   "bestSeller": false,
+   "newArrival": false,
+   "stockStatus": "IN_STOCK",
+   "seoTitle": null,
+   "seoDescription": null,
+   "sku": "EX-IVOIRE-100"
+  },
+  {
+   "id": 116,
+   "name": "Rose de Sable",
+   "slug": "rose-de-sable-50ml",
+   "description": "Rose de Sable uses Taif rose oil, distilled in the highlands of Saudi Arabia in a single April harvest. It is a rose with structure: green at the edges, deep in the centre.\n\nA parfum concentration gives it unusual tenacity for a floral. The amber base keeps it from turning thin at the end of the day.",
+   "shortDescription": "Taif rose, raspberry and warm amber — a rose with weight.",
+   "category": {
+    "id": 3,
+    "name": "Atelier Noor",
+    "slug": "atelier-noor",
+    "description": "Country: UAE\nFounded: 2011\nSummary: Atelier Noor works between Dubai and Grasse, pairing Gulf perfumery traditions with French extraction. Oud, rose and saffron are treated with unusual precision.\n\nAtelier Noor was founded in 2011 by a perfumer trained in Grasse and a family of oud traders in Dubai. The house sources its agarwood directly and distils its roses in Taif.\n\nEach composition is built around a single precious material, then pared back until nothing else competes with it. The results are dense, warm and unmistakably of the region.",
+    "imageUrl": "/images/editorial/shelf.webp",
+    "visible": true,
+    "sortOrder": 2
+   },
+   "price": 640000,
+   "salePrice": null,
+   "vatExempted": false,
+   "material": null,
+   "colors": [],
+   "sizes": [
+    "50 ml"
+   ],
+   "specifications": [
+    "Concentration: Parfum",
+    "Family: Floral",
+    "Gender: Feminine",
+    "Top notes: Taif Rose, Raspberry",
+    "Heart notes: Peony, Geranium",
+    "Base notes: Amber, Sandalwood, Vanilla",
+    "Key notes: Taif Rose, Peony, Amber",
+    "Longevity: 4",
+    "Sillage: 4",
+    "Seasons: Spring, Summer",
+    "Best worn: Both",
+    "Perfumer: Noor Al-Rashid",
+    "Launched: 2022",
+    "Size: 50 ml"
+   ],
+   "imageUrls": [
+    "/images/editorial/floral.webp",
+    "/images/editorial/linen.webp",
+    "/images/editorial/sand.webp"
+   ],
+   "featured": false,
+   "bestSeller": false,
+   "newArrival": true,
+   "stockStatus": "OUT_OF_STOCK",
+   "seoTitle": null,
+   "seoDescription": null,
+   "sku": "EX-ROSE-D-50"
+  },
+  {
+   "id": 117,
+   "name": "Rose de Sable",
+   "slug": "rose-de-sable-75ml",
+   "description": "Rose de Sable uses Taif rose oil, distilled in the highlands of Saudi Arabia in a single April harvest. It is a rose with structure: green at the edges, deep in the centre.\n\nA parfum concentration gives it unusual tenacity for a floral. The amber base keeps it from turning thin at the end of the day.",
+   "shortDescription": "Taif rose, raspberry and warm amber — a rose with weight.",
+   "category": {
+    "id": 3,
+    "name": "Atelier Noor",
+    "slug": "atelier-noor",
+    "description": "Country: UAE\nFounded: 2011\nSummary: Atelier Noor works between Dubai and Grasse, pairing Gulf perfumery traditions with French extraction. Oud, rose and saffron are treated with unusual precision.\n\nAtelier Noor was founded in 2011 by a perfumer trained in Grasse and a family of oud traders in Dubai. The house sources its agarwood directly and distils its roses in Taif.\n\nEach composition is built around a single precious material, then pared back until nothing else competes with it. The results are dense, warm and unmistakably of the region.",
+    "imageUrl": "/images/editorial/shelf.webp",
+    "visible": true,
+    "sortOrder": 2
+   },
+   "price": 820000,
+   "salePrice": null,
+   "vatExempted": false,
+   "material": null,
+   "colors": [],
+   "sizes": [
+    "75 ml"
+   ],
+   "specifications": [
+    "Concentration: Parfum",
+    "Family: Floral",
+    "Gender: Feminine",
+    "Top notes: Taif Rose, Raspberry",
+    "Heart notes: Peony, Geranium",
+    "Base notes: Amber, Sandalwood, Vanilla",
+    "Key notes: Taif Rose, Peony, Amber",
+    "Longevity: 4",
+    "Sillage: 4",
+    "Seasons: Spring, Summer",
+    "Best worn: Both",
+    "Perfumer: Noor Al-Rashid",
+    "Launched: 2022",
+    "Size: 75 ml"
+   ],
+   "imageUrls": [
+    "/images/editorial/floral.webp",
+    "/images/editorial/linen.webp",
+    "/images/editorial/sand.webp"
+   ],
+   "featured": false,
+   "bestSeller": false,
+   "newArrival": true,
+   "stockStatus": "IN_STOCK",
+   "seoTitle": null,
+   "seoDescription": null,
+   "sku": "EX-ROSE-D-75"
+  },
+  {
+   "id": 118,
+   "name": "Grey Vetiver",
+   "slug": "grey-vetiver-50ml",
+   "description": "Grey Vetiver is the house’s first composition and still its bestseller. Haitian vetiver is given room to be earthy rather than soapy.\n\nLavender and bergamot keep the opening bright, while oakmoss and tonka settle it into something quiet and familiar by afternoon.",
+   "shortDescription": "Rooty vetiver, lavender and moss — clean but never sharp.",
+   "category": {
+    "id": 4,
+    "name": "Ellery & Vane",
+    "slug": "ellery-vane",
+    "description": "Country: England\nFounded: 2003\nSummary: Ellery & Vane is a London house with an archivist’s temperament. It builds leather, vetiver and moss compositions that feel like old libraries and rain on stone.\n\nEllery & Vane began in a converted printworks in Clerkenwell, founded by two friends with a shared interest in vintage leather and English herbs. Their first fragrance was made for the shop itself.\n\nThe house works with a small number of natural materials and keeps its formulas deliberately sparse. Every release is designed to be worn for years rather than a season.",
+    "imageUrl": "/images/editorial/organ.webp",
+    "visible": true,
+    "sortOrder": 3
+   },
+   "price": 320000,
+   "salePrice": null,
+   "vatExempted": false,
+   "material": null,
+   "colors": [],
+   "sizes": [
+    "50 ml"
+   ],
+   "specifications": [
+    "Concentration: Eau de Parfum",
+    "Family: Aromatic",
+    "Gender: Masculine",
+    "Top notes: Bergamot, Lavender",
+    "Heart notes: Vetiver, Geranium",
+    "Base notes: Oakmoss, Cedar, Tonka",
+    "Key notes: Vetiver, Lavender, Oakmoss",
+    "Longevity: 4",
+    "Sillage: 3",
+    "Seasons: Spring, Autumn",
+    "Best worn: Day",
+    "Perfumer: Alastair Vane",
+    "Launched: 2016",
+    "Size: 50 ml"
+   ],
+   "imageUrls": [
+    "/images/editorial/plaster.webp",
+    "/images/editorial/aromatic.webp",
+    "/images/editorial/obsidian.webp"
+   ],
+   "featured": true,
+   "bestSeller": true,
+   "newArrival": false,
+   "stockStatus": "IN_STOCK",
+   "seoTitle": null,
+   "seoDescription": null,
+   "sku": "EX-GREY-V-50"
+  },
+  {
+   "id": 119,
+   "name": "Grey Vetiver",
+   "slug": "grey-vetiver-100ml",
+   "description": "Grey Vetiver is the house’s first composition and still its bestseller. Haitian vetiver is given room to be earthy rather than soapy.\n\nLavender and bergamot keep the opening bright, while oakmoss and tonka settle it into something quiet and familiar by afternoon.",
+   "shortDescription": "Rooty vetiver, lavender and moss — clean but never sharp.",
+   "category": {
+    "id": 4,
+    "name": "Ellery & Vane",
+    "slug": "ellery-vane",
+    "description": "Country: England\nFounded: 2003\nSummary: Ellery & Vane is a London house with an archivist’s temperament. It builds leather, vetiver and moss compositions that feel like old libraries and rain on stone.\n\nEllery & Vane began in a converted printworks in Clerkenwell, founded by two friends with a shared interest in vintage leather and English herbs. Their first fragrance was made for the shop itself.\n\nThe house works with a small number of natural materials and keeps its formulas deliberately sparse. Every release is designed to be worn for years rather than a season.",
+    "imageUrl": "/images/editorial/organ.webp",
+    "visible": true,
+    "sortOrder": 3
+   },
+   "price": 535000,
+   "salePrice": 455000,
+   "vatExempted": false,
+   "material": null,
+   "colors": [],
+   "sizes": [
+    "100 ml"
+   ],
+   "specifications": [
+    "Concentration: Eau de Parfum",
+    "Family: Aromatic",
+    "Gender: Masculine",
+    "Top notes: Bergamot, Lavender",
+    "Heart notes: Vetiver, Geranium",
+    "Base notes: Oakmoss, Cedar, Tonka",
+    "Key notes: Vetiver, Lavender, Oakmoss",
+    "Longevity: 4",
+    "Sillage: 3",
+    "Seasons: Spring, Autumn",
+    "Best worn: Day",
+    "Perfumer: Alastair Vane",
+    "Launched: 2016",
+    "Size: 100 ml"
+   ],
+   "imageUrls": [
+    "/images/editorial/plaster.webp",
+    "/images/editorial/aromatic.webp",
+    "/images/editorial/obsidian.webp"
+   ],
+   "featured": true,
+   "bestSeller": true,
+   "newArrival": false,
+   "stockStatus": "LOW_STOCK",
+   "seoTitle": null,
+   "seoDescription": null,
+   "sku": "EX-GREY-V-100"
+  },
+  {
+   "id": 120,
+   "name": "Library Leather",
+   "slug": "library-leather-50ml",
+   "description": "Library Leather was composed after the founders spent a winter in a private library in Suffolk, and smells accordingly: warm bindings, dust, and a fire in the next room.\n\nThe leather is a soft suede rather than a harsh hide, kept in check by iris. It is the house’s most requested fragrance and rarely out of stock.",
+   "shortDescription": "Old leather, saffron and iris in a room full of books.",
+   "category": {
+    "id": 4,
+    "name": "Ellery & Vane",
+    "slug": "ellery-vane",
+    "description": "Country: England\nFounded: 2003\nSummary: Ellery & Vane is a London house with an archivist’s temperament. It builds leather, vetiver and moss compositions that feel like old libraries and rain on stone.\n\nEllery & Vane began in a converted printworks in Clerkenwell, founded by two friends with a shared interest in vintage leather and English herbs. Their first fragrance was made for the shop itself.\n\nThe house works with a small number of natural materials and keeps its formulas deliberately sparse. Every release is designed to be worn for years rather than a season.",
+    "imageUrl": "/images/editorial/organ.webp",
+    "visible": true,
+    "sortOrder": 3
+   },
+   "price": 620000,
+   "salePrice": null,
+   "vatExempted": false,
+   "material": null,
+   "colors": [],
+   "sizes": [
+    "50 ml"
+   ],
+   "specifications": [
+    "Concentration: Extrait de Parfum",
+    "Family: Leather",
+    "Gender: Unisex",
+    "Top notes: Saffron, Cardamom",
+    "Heart notes: Leather, Iris",
+    "Base notes: Oud, Tobacco, Vetiver",
+    "Key notes: Leather, Iris, Tobacco",
+    "Longevity: 5",
+    "Sillage: 4",
+    "Seasons: Autumn, Winter",
+    "Best worn: Night",
+    "Perfumer: Marian Ellery",
+    "Launched: 2013",
+    "Size: 50 ml"
+   ],
+   "imageUrls": [
+    "/images/editorial/leather.webp",
+    "/images/editorial/darkstone.webp",
+    "/images/editorial/organ.webp"
+   ],
+   "featured": false,
+   "bestSeller": false,
+   "newArrival": false,
+   "stockStatus": "IN_STOCK",
+   "seoTitle": null,
+   "seoDescription": null,
+   "sku": "EX-LIBRAR-50"
+  },
+  {
+   "id": 121,
+   "name": "Library Leather",
+   "slug": "library-leather-100ml",
+   "description": "Library Leather was composed after the founders spent a winter in a private library in Suffolk, and smells accordingly: warm bindings, dust, and a fire in the next room.\n\nThe leather is a soft suede rather than a harsh hide, kept in check by iris. It is the house’s most requested fragrance and rarely out of stock.",
+   "shortDescription": "Old leather, saffron and iris in a room full of books.",
+   "category": {
+    "id": 4,
+    "name": "Ellery & Vane",
+    "slug": "ellery-vane",
+    "description": "Country: England\nFounded: 2003\nSummary: Ellery & Vane is a London house with an archivist’s temperament. It builds leather, vetiver and moss compositions that feel like old libraries and rain on stone.\n\nEllery & Vane began in a converted printworks in Clerkenwell, founded by two friends with a shared interest in vintage leather and English herbs. Their first fragrance was made for the shop itself.\n\nThe house works with a small number of natural materials and keeps its formulas deliberately sparse. Every release is designed to be worn for years rather than a season.",
+    "imageUrl": "/images/editorial/organ.webp",
+    "visible": true,
+    "sortOrder": 3
+   },
+   "price": 880000,
+   "salePrice": null,
+   "vatExempted": false,
+   "material": null,
+   "colors": [],
+   "sizes": [
+    "100 ml"
+   ],
+   "specifications": [
+    "Concentration: Extrait de Parfum",
+    "Family: Leather",
+    "Gender: Unisex",
+    "Top notes: Saffron, Cardamom",
+    "Heart notes: Leather, Iris",
+    "Base notes: Oud, Tobacco, Vetiver",
+    "Key notes: Leather, Iris, Tobacco",
+    "Longevity: 5",
+    "Sillage: 4",
+    "Seasons: Autumn, Winter",
+    "Best worn: Night",
+    "Perfumer: Marian Ellery",
+    "Launched: 2013",
+    "Size: 100 ml"
+   ],
+   "imageUrls": [
+    "/images/editorial/leather.webp",
+    "/images/editorial/darkstone.webp",
+    "/images/editorial/organ.webp"
+   ],
+   "featured": false,
+   "bestSeller": false,
+   "newArrival": false,
+   "stockStatus": "IN_STOCK",
+   "seoTitle": null,
+   "seoDescription": null,
+   "sku": "EX-LIBRAR-100"
+  },
+  {
+   "id": 122,
+   "name": "Juniper Hour",
+   "slug": "juniper-hour-10ml",
+   "description": "Juniper Hour is a light, bracing eau de toilette intended for hot mornings. Juniper leads; rosemary and lavender give it a herbal spine.\n\nIt smells like a garden after rain rather than a cocktail, and is the house’s most affordable full-size bottle.",
+   "shortDescription": "Gin-bright juniper and rosemary over dry cedar.",
+   "category": {
+    "id": 4,
+    "name": "Ellery & Vane",
+    "slug": "ellery-vane",
+    "description": "Country: England\nFounded: 2003\nSummary: Ellery & Vane is a London house with an archivist’s temperament. It builds leather, vetiver and moss compositions that feel like old libraries and rain on stone.\n\nEllery & Vane began in a converted printworks in Clerkenwell, founded by two friends with a shared interest in vintage leather and English herbs. Their first fragrance was made for the shop itself.\n\nThe house works with a small number of natural materials and keeps its formulas deliberately sparse. Every release is designed to be worn for years rather than a season.",
+    "imageUrl": "/images/editorial/organ.webp",
+    "visible": true,
+    "sortOrder": 3
+   },
+   "price": 250000,
+   "salePrice": null,
+   "vatExempted": false,
+   "material": null,
+   "colors": [],
+   "sizes": [
+    "10 ml"
+   ],
+   "specifications": [
+    "Concentration: Eau de Toilette",
+    "Family: Aromatic",
+    "Gender: Unisex",
+    "Top notes: Juniper, Bergamot",
+    "Heart notes: Lavender, Rosemary",
+    "Base notes: Cedar, Musk, Amber",
+    "Key notes: Juniper, Rosemary, Cedar",
+    "Longevity: 3",
+    "Sillage: 2",
+    "Seasons: Spring, Summer",
+    "Best worn: Day",
+    "Perfumer: Alastair Vane",
+    "Launched: 2021",
+    "Size: 10 ml"
+   ],
+   "imageUrls": [
+    "/images/editorial/sand.webp",
+    "/images/editorial/aromatic.webp",
+    "/images/editorial/botanicals.webp"
+   ],
+   "featured": false,
+   "bestSeller": false,
+   "newArrival": true,
+   "stockStatus": "IN_STOCK",
+   "seoTitle": null,
+   "seoDescription": null,
+   "sku": "EX-JUNIPE-10"
+  },
+  {
+   "id": 123,
+   "name": "Juniper Hour",
+   "slug": "juniper-hour-100ml",
+   "description": "Juniper Hour is a light, bracing eau de toilette intended for hot mornings. Juniper leads; rosemary and lavender give it a herbal spine.\n\nIt smells like a garden after rain rather than a cocktail, and is the house’s most affordable full-size bottle.",
+   "shortDescription": "Gin-bright juniper and rosemary over dry cedar.",
+   "category": {
+    "id": 4,
+    "name": "Ellery & Vane",
+    "slug": "ellery-vane",
+    "description": "Country: England\nFounded: 2003\nSummary: Ellery & Vane is a London house with an archivist’s temperament. It builds leather, vetiver and moss compositions that feel like old libraries and rain on stone.\n\nEllery & Vane began in a converted printworks in Clerkenwell, founded by two friends with a shared interest in vintage leather and English herbs. Their first fragrance was made for the shop itself.\n\nThe house works with a small number of natural materials and keeps its formulas deliberately sparse. Every release is designed to be worn for years rather than a season.",
+    "imageUrl": "/images/editorial/organ.webp",
+    "visible": true,
+    "sortOrder": 3
+   },
+   "price": 285000,
+   "salePrice": null,
+   "vatExempted": false,
+   "material": null,
+   "colors": [],
+   "sizes": [
+    "100 ml"
+   ],
+   "specifications": [
+    "Concentration: Eau de Toilette",
+    "Family: Aromatic",
+    "Gender: Unisex",
+    "Top notes: Juniper, Bergamot",
+    "Heart notes: Lavender, Rosemary",
+    "Base notes: Cedar, Musk, Amber",
+    "Key notes: Juniper, Rosemary, Cedar",
+    "Longevity: 3",
+    "Sillage: 2",
+    "Seasons: Spring, Summer",
+    "Best worn: Day",
+    "Perfumer: Alastair Vane",
+    "Launched: 2021",
+    "Size: 100 ml"
+   ],
+   "imageUrls": [
+    "/images/editorial/sand.webp",
+    "/images/editorial/aromatic.webp",
+    "/images/editorial/botanicals.webp"
+   ],
+   "featured": false,
+   "bestSeller": false,
+   "newArrival": true,
+   "stockStatus": "IN_STOCK",
+   "seoTitle": null,
+   "seoDescription": null,
+   "sku": "EX-JUNIPE-100"
+  },
+  {
+   "id": 124,
+   "name": "Birchmoss",
+   "slug": "birchmoss-50ml",
+   "description": "Birchmoss was composed in a cabin north of Uppsala in late autumn, using foraged birch bark and fir balsam. It is the house’s darkest composition, and its most loved.\n\nGreen and slightly smoky at the opening, it dries into a soft moss and musk that lingers close to the skin.",
+   "shortDescription": "Birch bark, fir balsam and cold moss after rain.",
+   "category": {
+    "id": 5,
+    "name": "Nordique Botanique",
+    "slug": "nordique-botanique",
+    "description": "Country: Sweden\nFounded: 2016\nSummary: From a studio outside Stockholm, Nordique Botanique composes cool, transparent fragrances from birch, moss and northern botanicals. Restraint is the house signature.\n\nNordique Botanique was founded in 2016 by a botanist and a perfumer working from a glass studio north of Stockholm. The house forages what it can and sources the rest from Scandinavian growers.\n\nIts fragrances are unusually quiet — close to the skin, built on mosses and milky woods. They are made to be worn in daylight, in cool air, and often.",
+    "imageUrl": "/images/editorial/botanicals.webp",
+    "visible": true,
+    "sortOrder": 4
+   },
+   "price": 350000,
+   "salePrice": null,
+   "vatExempted": false,
+   "material": null,
+   "colors": [],
+   "sizes": [
+    "50 ml"
+   ],
+   "specifications": [
+    "Concentration: Eau de Parfum",
+    "Family: Woody",
+    "Gender: Unisex",
+    "Top notes: Pine Needle, Bergamot",
+    "Heart notes: Birch, Fir Balsam",
+    "Base notes: Oakmoss, Vetiver, Musk",
+    "Key notes: Birch, Fir Balsam, Oakmoss",
+    "Longevity: 4",
+    "Sillage: 3",
+    "Seasons: Autumn, Winter",
+    "Best worn: Both",
+    "Perfumer: Ingrid Halden",
+    "Launched: 2019",
+    "Size: 50 ml"
+   ],
+   "imageUrls": [
+    "/images/editorial/botanicals.webp",
+    "/images/editorial/woody.webp",
+    "/images/editorial/darkstone.webp"
+   ],
+   "featured": true,
+   "bestSeller": true,
+   "newArrival": false,
+   "stockStatus": "IN_STOCK",
+   "seoTitle": null,
+   "seoDescription": null,
+   "sku": "EX-BIRCHM-50"
+  },
+  {
+   "id": 125,
+   "name": "Birchmoss",
+   "slug": "birchmoss-100ml",
+   "description": "Birchmoss was composed in a cabin north of Uppsala in late autumn, using foraged birch bark and fir balsam. It is the house’s darkest composition, and its most loved.\n\nGreen and slightly smoky at the opening, it dries into a soft moss and musk that lingers close to the skin.",
+   "shortDescription": "Birch bark, fir balsam and cold moss after rain.",
+   "category": {
+    "id": 5,
+    "name": "Nordique Botanique",
+    "slug": "nordique-botanique",
+    "description": "Country: Sweden\nFounded: 2016\nSummary: From a studio outside Stockholm, Nordique Botanique composes cool, transparent fragrances from birch, moss and northern botanicals. Restraint is the house signature.\n\nNordique Botanique was founded in 2016 by a botanist and a perfumer working from a glass studio north of Stockholm. The house forages what it can and sources the rest from Scandinavian growers.\n\nIts fragrances are unusually quiet — close to the skin, built on mosses and milky woods. They are made to be worn in daylight, in cool air, and often.",
+    "imageUrl": "/images/editorial/botanicals.webp",
+    "visible": true,
+    "sortOrder": 4
+   },
+   "price": 495000,
+   "salePrice": null,
+   "vatExempted": false,
+   "material": null,
+   "colors": [],
+   "sizes": [
+    "100 ml"
+   ],
+   "specifications": [
+    "Concentration: Eau de Parfum",
+    "Family: Woody",
+    "Gender: Unisex",
+    "Top notes: Pine Needle, Bergamot",
+    "Heart notes: Birch, Fir Balsam",
+    "Base notes: Oakmoss, Vetiver, Musk",
+    "Key notes: Birch, Fir Balsam, Oakmoss",
+    "Longevity: 4",
+    "Sillage: 3",
+    "Seasons: Autumn, Winter",
+    "Best worn: Both",
+    "Perfumer: Ingrid Halden",
+    "Launched: 2019",
+    "Size: 100 ml"
+   ],
+   "imageUrls": [
+    "/images/editorial/botanicals.webp",
+    "/images/editorial/woody.webp",
+    "/images/editorial/darkstone.webp"
+   ],
+   "featured": true,
+   "bestSeller": true,
+   "newArrival": false,
+   "stockStatus": "IN_STOCK",
+   "seoTitle": null,
+   "seoDescription": null,
+   "sku": "EX-BIRCHM-100"
+  },
+  {
+   "id": 126,
+   "name": "Linnéa",
+   "slug": "linnea-50ml",
+   "description": "Linnéa is named for the twinflower, and smells like a handful of it: green stems, small white petals, cold air. The composition is deliberately thin, almost translucent.\n\nIt is built to be sprayed through the day rather than worn once. Keep it in the shade.",
+   "shortDescription": "Cool lily of the valley and peony, transparent and green.",
+   "category": {
+    "id": 5,
+    "name": "Nordique Botanique",
+    "slug": "nordique-botanique",
+    "description": "Country: Sweden\nFounded: 2016\nSummary: From a studio outside Stockholm, Nordique Botanique composes cool, transparent fragrances from birch, moss and northern botanicals. Restraint is the house signature.\n\nNordique Botanique was founded in 2016 by a botanist and a perfumer working from a glass studio north of Stockholm. The house forages what it can and sources the rest from Scandinavian growers.\n\nIts fragrances are unusually quiet — close to the skin, built on mosses and milky woods. They are made to be worn in daylight, in cool air, and often.",
+    "imageUrl": "/images/editorial/botanicals.webp",
+    "visible": true,
+    "sortOrder": 4
+   },
+   "price": 330000,
+   "salePrice": null,
+   "vatExempted": false,
+   "material": null,
+   "colors": [],
+   "sizes": [
+    "50 ml"
+   ],
+   "specifications": [
+    "Concentration: Eau de Parfum",
+    "Family: Floral",
+    "Gender: Feminine",
+    "Top notes: Lily of the Valley, Bergamot",
+    "Heart notes: Peony, Freesia",
+    "Base notes: Musk, Sandalwood",
+    "Key notes: Lily of the Valley, Peony, Musk",
+    "Longevity: 3",
+    "Sillage: 2",
+    "Seasons: Spring, Summer",
+    "Best worn: Day",
+    "Perfumer: Ingrid Halden",
+    "Launched: 2022",
+    "Size: 50 ml"
+   ],
+   "imageUrls": [
+    "/images/editorial/floral.webp",
+    "/images/editorial/linen.webp",
+    "/images/editorial/plaster.webp"
+   ],
+   "featured": false,
+   "bestSeller": false,
+   "newArrival": true,
+   "stockStatus": "LOW_STOCK",
+   "seoTitle": null,
+   "seoDescription": null,
+   "sku": "EX-LINNEA-50"
+  },
+  {
+   "id": 127,
+   "name": "Linnéa",
+   "slug": "linnea-100ml",
+   "description": "Linnéa is named for the twinflower, and smells like a handful of it: green stems, small white petals, cold air. The composition is deliberately thin, almost translucent.\n\nIt is built to be sprayed through the day rather than worn once. Keep it in the shade.",
+   "shortDescription": "Cool lily of the valley and peony, transparent and green.",
+   "category": {
+    "id": 5,
+    "name": "Nordique Botanique",
+    "slug": "nordique-botanique",
+    "description": "Country: Sweden\nFounded: 2016\nSummary: From a studio outside Stockholm, Nordique Botanique composes cool, transparent fragrances from birch, moss and northern botanicals. Restraint is the house signature.\n\nNordique Botanique was founded in 2016 by a botanist and a perfumer working from a glass studio north of Stockholm. The house forages what it can and sources the rest from Scandinavian growers.\n\nIts fragrances are unusually quiet — close to the skin, built on mosses and milky woods. They are made to be worn in daylight, in cool air, and often.",
+    "imageUrl": "/images/editorial/botanicals.webp",
+    "visible": true,
+    "sortOrder": 4
+   },
+   "price": 440000,
+   "salePrice": null,
+   "vatExempted": false,
+   "material": null,
+   "colors": [],
+   "sizes": [
+    "100 ml"
+   ],
+   "specifications": [
+    "Concentration: Eau de Parfum",
+    "Family: Floral",
+    "Gender: Feminine",
+    "Top notes: Lily of the Valley, Bergamot",
+    "Heart notes: Peony, Freesia",
+    "Base notes: Musk, Sandalwood",
+    "Key notes: Lily of the Valley, Peony, Musk",
+    "Longevity: 3",
+    "Sillage: 2",
+    "Seasons: Spring, Summer",
+    "Best worn: Day",
+    "Perfumer: Ingrid Halden",
+    "Launched: 2022",
+    "Size: 100 ml"
+   ],
+   "imageUrls": [
+    "/images/editorial/floral.webp",
+    "/images/editorial/linen.webp",
+    "/images/editorial/plaster.webp"
+   ],
+   "featured": false,
+   "bestSeller": false,
+   "newArrival": true,
+   "stockStatus": "IN_STOCK",
+   "seoTitle": null,
+   "seoDescription": null,
+   "sku": "EX-LINNEA-100"
+  },
+  {
+   "id": 128,
+   "name": "Mjölk & Musk",
+   "slug": "mjolk-musk-75ml",
+   "description": "Mjölk & Musk is the quietest thing the house has made: fig milk and almond over a pale iris and sandalwood base.\n\nIt has no sharp edges at all, which is exactly the intent. Currently awaiting the next batch from Stockholm.",
+   "shortDescription": "Milky fig, almond and iris — soft, pale and calm.",
+   "category": {
+    "id": 5,
+    "name": "Nordique Botanique",
+    "slug": "nordique-botanique",
+    "description": "Country: Sweden\nFounded: 2016\nSummary: From a studio outside Stockholm, Nordique Botanique composes cool, transparent fragrances from birch, moss and northern botanicals. Restraint is the house signature.\n\nNordique Botanique was founded in 2016 by a botanist and a perfumer working from a glass studio north of Stockholm. The house forages what it can and sources the rest from Scandinavian growers.\n\nIts fragrances are unusually quiet — close to the skin, built on mosses and milky woods. They are made to be worn in daylight, in cool air, and often.",
+    "imageUrl": "/images/editorial/botanicals.webp",
+    "visible": true,
+    "sortOrder": 4
+   },
+   "price": 385000,
+   "salePrice": null,
+   "vatExempted": false,
+   "material": null,
+   "colors": [],
+   "sizes": [
+    "75 ml"
+   ],
+   "specifications": [
+    "Concentration: Eau de Parfum",
+    "Family: Musky",
+    "Gender: Unisex",
+    "Top notes: Fig Milk, Almond",
+    "Heart notes: Iris, Musk",
+    "Base notes: Sandalwood, Vanilla, Cashmere Wood",
+    "Key notes: Fig Milk, Almond, Iris",
+    "Longevity: 3",
+    "Sillage: 3",
+    "Seasons: Spring, Autumn",
+    "Best worn: Both",
+    "Perfumer: Ingrid Halden",
+    "Launched: 2020",
+    "Size: 75 ml"
+   ],
+   "imageUrls": [
+    "/images/editorial/musky.webp",
+    "/images/editorial/plaster.webp",
+    "/images/editorial/linen.webp"
+   ],
+   "featured": false,
+   "bestSeller": false,
+   "newArrival": false,
+   "stockStatus": "OUT_OF_STOCK",
+   "seoTitle": null,
+   "seoDescription": null,
+   "sku": "EX-MJOLK--75"
+  },
+  {
+   "id": 129,
+   "name": "Kōgai",
+   "slug": "kogai-50ml",
+   "description": "Kōgai was composed for the smell of a wooden temple in winter: hinoki, cold incense, and a trace of citrus from a courtyard tree.\n\nThe extrait is unusually structured, moving from bright to smoky over several hours. The house considers it their most complete work.",
+   "shortDescription": "Hinoki wood and incense with a bright yuzu opening.",
+   "category": {
+    "id": 6,
+    "name": "Sora Parfums",
+    "slug": "sora-parfums",
+    "description": "Country: Japan\nFounded: 2009\nSummary: Sora Parfums translates Japanese landscape into scent: hinoki, incense, yuzu and rice powder. Compositions are spare, with long silences between notes.\n\nSora Parfums was founded in Kyoto in 2009, in a studio beside a temple garden. The perfumer trained in Grasse but returned to work almost exclusively with Japanese materials.\n\nThe house favours transparency and negative space. A Sora composition often reads as three or four materials held apart, rather than blended into a single impression.",
+    "imageUrl": "/images/editorial/hands.webp",
+    "visible": true,
+    "sortOrder": 5
+   },
+   "price": 690000,
+   "salePrice": null,
+   "vatExempted": false,
+   "material": null,
+   "colors": [],
+   "sizes": [
+    "50 ml"
+   ],
+   "specifications": [
+    "Concentration: Extrait de Parfum",
+    "Family: Woody",
+    "Gender: Unisex",
+    "Top notes: Yuzu, Shiso",
+    "Heart notes: Hinoki, Cypress",
+    "Base notes: Cedar, Incense, Musk",
+    "Key notes: Hinoki, Yuzu, Incense",
+    "Longevity: 5",
+    "Sillage: 3",
+    "Seasons: Autumn, Winter",
+    "Best worn: Night",
+    "Perfumer: Ren Takahashi",
+    "Launched: 2018",
+    "Size: 50 ml"
+   ],
+   "imageUrls": [
+    "/images/editorial/obsidian.webp",
+    "/images/editorial/woody.webp",
+    "/images/editorial/organ.webp"
+   ],
+   "featured": true,
+   "bestSeller": true,
+   "newArrival": false,
+   "stockStatus": "IN_STOCK",
+   "seoTitle": null,
+   "seoDescription": null,
+   "sku": "EX-KOGAI-50"
+  },
+  {
+   "id": 130,
+   "name": "Kōgai",
+   "slug": "kogai-100ml",
+   "description": "Kōgai was composed for the smell of a wooden temple in winter: hinoki, cold incense, and a trace of citrus from a courtyard tree.\n\nThe extrait is unusually structured, moving from bright to smoky over several hours. The house considers it their most complete work.",
+   "shortDescription": "Hinoki wood and incense with a bright yuzu opening.",
+   "category": {
+    "id": 6,
+    "name": "Sora Parfums",
+    "slug": "sora-parfums",
+    "description": "Country: Japan\nFounded: 2009\nSummary: Sora Parfums translates Japanese landscape into scent: hinoki, incense, yuzu and rice powder. Compositions are spare, with long silences between notes.\n\nSora Parfums was founded in Kyoto in 2009, in a studio beside a temple garden. The perfumer trained in Grasse but returned to work almost exclusively with Japanese materials.\n\nThe house favours transparency and negative space. A Sora composition often reads as three or four materials held apart, rather than blended into a single impression.",
+    "imageUrl": "/images/editorial/hands.webp",
+    "visible": true,
+    "sortOrder": 5
+   },
+   "price": 980000,
+   "salePrice": null,
+   "vatExempted": false,
+   "material": null,
+   "colors": [],
+   "sizes": [
+    "100 ml"
+   ],
+   "specifications": [
+    "Concentration: Extrait de Parfum",
+    "Family: Woody",
+    "Gender: Unisex",
+    "Top notes: Yuzu, Shiso",
+    "Heart notes: Hinoki, Cypress",
+    "Base notes: Cedar, Incense, Musk",
+    "Key notes: Hinoki, Yuzu, Incense",
+    "Longevity: 5",
+    "Sillage: 3",
+    "Seasons: Autumn, Winter",
+    "Best worn: Night",
+    "Perfumer: Ren Takahashi",
+    "Launched: 2018",
+    "Size: 100 ml"
+   ],
+   "imageUrls": [
+    "/images/editorial/obsidian.webp",
+    "/images/editorial/woody.webp",
+    "/images/editorial/organ.webp"
+   ],
+   "featured": true,
+   "bestSeller": true,
+   "newArrival": false,
+   "stockStatus": "LOW_STOCK",
+   "seoTitle": null,
+   "seoDescription": null,
+   "sku": "EX-KOGAI-100"
+  },
+  {
+   "id": 131,
+   "name": "Sakura Smoke",
+   "slug": "sakura-smoke-50ml",
+   "description": "Sakura Smoke began as a study of hanami: cold air, pale blossom, and charcoal braziers in the park. The smoke keeps the floral from becoming sentimental.\n\nRice powder gives it a soft, matte texture that sits unusually well on warm skin.",
+   "shortDescription": "Pale blossom and rice powder with a thin thread of smoke.",
+   "category": {
+    "id": 6,
+    "name": "Sora Parfums",
+    "slug": "sora-parfums",
+    "description": "Country: Japan\nFounded: 2009\nSummary: Sora Parfums translates Japanese landscape into scent: hinoki, incense, yuzu and rice powder. Compositions are spare, with long silences between notes.\n\nSora Parfums was founded in Kyoto in 2009, in a studio beside a temple garden. The perfumer trained in Grasse but returned to work almost exclusively with Japanese materials.\n\nThe house favours transparency and negative space. A Sora composition often reads as three or four materials held apart, rather than blended into a single impression.",
+    "imageUrl": "/images/editorial/hands.webp",
+    "visible": true,
+    "sortOrder": 5
+   },
+   "price": 395000,
+   "salePrice": null,
+   "vatExempted": false,
+   "material": null,
+   "colors": [],
+   "sizes": [
+    "50 ml"
+   ],
+   "specifications": [
+    "Concentration: Eau de Parfum",
+    "Family: Floral",
+    "Gender: Feminine",
+    "Top notes: Cherry Blossom, Pink Pepper",
+    "Heart notes: Rice Powder, Iris",
+    "Base notes: Cedar, Incense, Musk",
+    "Key notes: Cherry Blossom, Rice Powder, Incense",
+    "Longevity: 3",
+    "Sillage: 2",
+    "Seasons: Spring",
+    "Best worn: Both",
+    "Perfumer: Ren Takahashi",
+    "Launched: 2021",
+    "Size: 50 ml"
+   ],
+   "imageUrls": [
+    "/images/editorial/floral.webp",
+    "/images/editorial/sand.webp",
+    "/images/editorial/plaster.webp"
+   ],
+   "featured": false,
+   "bestSeller": false,
+   "newArrival": false,
+   "stockStatus": "IN_STOCK",
+   "seoTitle": null,
+   "seoDescription": null,
+   "sku": "EX-SAKURA-50"
+  },
+  {
+   "id": 132,
+   "name": "Sakura Smoke",
+   "slug": "sakura-smoke-100ml",
+   "description": "Sakura Smoke began as a study of hanami: cold air, pale blossom, and charcoal braziers in the park. The smoke keeps the floral from becoming sentimental.\n\nRice powder gives it a soft, matte texture that sits unusually well on warm skin.",
+   "shortDescription": "Pale blossom and rice powder with a thin thread of smoke.",
+   "category": {
+    "id": 6,
+    "name": "Sora Parfums",
+    "slug": "sora-parfums",
+    "description": "Country: Japan\nFounded: 2009\nSummary: Sora Parfums translates Japanese landscape into scent: hinoki, incense, yuzu and rice powder. Compositions are spare, with long silences between notes.\n\nSora Parfums was founded in Kyoto in 2009, in a studio beside a temple garden. The perfumer trained in Grasse but returned to work almost exclusively with Japanese materials.\n\nThe house favours transparency and negative space. A Sora composition often reads as three or four materials held apart, rather than blended into a single impression.",
+    "imageUrl": "/images/editorial/hands.webp",
+    "visible": true,
+    "sortOrder": 5
+   },
+   "price": 610000,
+   "salePrice": 520000,
+   "vatExempted": false,
+   "material": null,
+   "colors": [],
+   "sizes": [
+    "100 ml"
+   ],
+   "specifications": [
+    "Concentration: Eau de Parfum",
+    "Family: Floral",
+    "Gender: Feminine",
+    "Top notes: Cherry Blossom, Pink Pepper",
+    "Heart notes: Rice Powder, Iris",
+    "Base notes: Cedar, Incense, Musk",
+    "Key notes: Cherry Blossom, Rice Powder, Incense",
+    "Longevity: 3",
+    "Sillage: 2",
+    "Seasons: Spring",
+    "Best worn: Both",
+    "Perfumer: Ren Takahashi",
+    "Launched: 2021",
+    "Size: 100 ml"
+   ],
+   "imageUrls": [
+    "/images/editorial/floral.webp",
+    "/images/editorial/sand.webp",
+    "/images/editorial/plaster.webp"
+   ],
+   "featured": false,
+   "bestSeller": false,
+   "newArrival": false,
+   "stockStatus": "IN_STOCK",
+   "seoTitle": null,
+   "seoDescription": null,
+   "sku": "EX-SAKURA-100"
+  },
+  {
+   "id": 133,
+   "name": "Matcha Garden",
+   "slug": "matcha-garden-10ml",
+   "description": "Matcha Garden is a green fragrance without sweetness: powdered tea, cut stems, and a little cold stone. It was made for the heat.\n\nSpray it on skin and clothing — the tea accord reads best when it has air around it.",
+   "shortDescription": "Bitter matcha and green tea over a dry cedar base.",
+   "category": {
+    "id": 6,
+    "name": "Sora Parfums",
+    "slug": "sora-parfums",
+    "description": "Country: Japan\nFounded: 2009\nSummary: Sora Parfums translates Japanese landscape into scent: hinoki, incense, yuzu and rice powder. Compositions are spare, with long silences between notes.\n\nSora Parfums was founded in Kyoto in 2009, in a studio beside a temple garden. The perfumer trained in Grasse but returned to work almost exclusively with Japanese materials.\n\nThe house favours transparency and negative space. A Sora composition often reads as three or four materials held apart, rather than blended into a single impression.",
+    "imageUrl": "/images/editorial/hands.webp",
+    "visible": true,
+    "sortOrder": 5
+   },
+   "price": 250000,
+   "salePrice": null,
+   "vatExempted": false,
+   "material": null,
+   "colors": [],
+   "sizes": [
+    "10 ml"
+   ],
+   "specifications": [
+    "Concentration: Eau de Toilette",
+    "Family: Aromatic",
+    "Gender: Unisex",
+    "Top notes: Matcha, Bergamot",
+    "Heart notes: Green Tea, Fig Leaf",
+    "Base notes: Vetiver, Cedar, Musk",
+    "Key notes: Matcha, Green Tea, Fig Leaf",
+    "Longevity: 3",
+    "Sillage: 2",
+    "Seasons: Spring, Summer",
+    "Best worn: Day",
+    "Perfumer: Ren Takahashi",
+    "Launched: 2023",
+    "Size: 10 ml"
+   ],
+   "imageUrls": [
+    "/images/editorial/botanicals.webp",
+    "/images/editorial/aromatic.webp",
+    "/images/editorial/sand.webp"
+   ],
+   "featured": false,
+   "bestSeller": false,
+   "newArrival": true,
+   "stockStatus": "OUT_OF_STOCK",
+   "seoTitle": null,
+   "seoDescription": null,
+   "sku": "EX-MATCHA-10"
+  },
+  {
+   "id": 134,
+   "name": "Matcha Garden",
+   "slug": "matcha-garden-100ml",
+   "description": "Matcha Garden is a green fragrance without sweetness: powdered tea, cut stems, and a little cold stone. It was made for the heat.\n\nSpray it on skin and clothing — the tea accord reads best when it has air around it.",
+   "shortDescription": "Bitter matcha and green tea over a dry cedar base.",
+   "category": {
+    "id": 6,
+    "name": "Sora Parfums",
+    "slug": "sora-parfums",
+    "description": "Country: Japan\nFounded: 2009\nSummary: Sora Parfums translates Japanese landscape into scent: hinoki, incense, yuzu and rice powder. Compositions are spare, with long silences between notes.\n\nSora Parfums was founded in Kyoto in 2009, in a studio beside a temple garden. The perfumer trained in Grasse but returned to work almost exclusively with Japanese materials.\n\nThe house favours transparency and negative space. A Sora composition often reads as three or four materials held apart, rather than blended into a single impression.",
+    "imageUrl": "/images/editorial/hands.webp",
+    "visible": true,
+    "sortOrder": 5
+   },
+   "price": 310000,
+   "salePrice": null,
+   "vatExempted": false,
+   "material": null,
+   "colors": [],
+   "sizes": [
+    "100 ml"
+   ],
+   "specifications": [
+    "Concentration: Eau de Toilette",
+    "Family: Aromatic",
+    "Gender: Unisex",
+    "Top notes: Matcha, Bergamot",
+    "Heart notes: Green Tea, Fig Leaf",
+    "Base notes: Vetiver, Cedar, Musk",
+    "Key notes: Matcha, Green Tea, Fig Leaf",
+    "Longevity: 3",
+    "Sillage: 2",
+    "Seasons: Spring, Summer",
+    "Best worn: Day",
+    "Perfumer: Ren Takahashi",
+    "Launched: 2023",
+    "Size: 100 ml"
+   ],
+   "imageUrls": [
+    "/images/editorial/botanicals.webp",
+    "/images/editorial/aromatic.webp",
+    "/images/editorial/sand.webp"
+   ],
+   "featured": false,
+   "bestSeller": false,
+   "newArrival": true,
+   "stockStatus": "IN_STOCK",
+   "seoTitle": null,
+   "seoDescription": null,
+   "sku": "EX-MATCHA-100"
+  },
+  {
+   "id": 135,
+   "name": "Kasbah Noir",
+   "slug": "kasbah-noir-50ml",
+   "description": "Kasbah Noir is the house’s oldest composition and its most concentrated: a parfum built on benzoin, amber and pressed dates.\n\nIt is heavy in the best sense, and was designed for cool evenings and long dinners. Apply sparingly, and never to white fabric.",
+   "shortDescription": "Dates, saffron and resin — dense, dark and quietly sweet.",
+   "category": {
+    "id": 7,
+    "name": "Kasbah Musc",
+    "slug": "kasbah-musc",
+    "description": "Country: Morocco\nFounded: 1989\nSummary: Kasbah Musc is a Marrakech house of amber, musk and leather. Its fragrances are dense and slow, built from resins traded in the medina for generations.\n\nKasbah Musc was founded in 1989 by a family of resin traders in Marrakech, who began bottling the materials they had long sold by weight. The house still buys at the same souk.\n\nCompositions are aged in leather-lined vessels before bottling, which gives them their characteristic warmth. The house releases rarely, and almost never discontinues.",
+    "imageUrl": "/images/editorial/amber.webp",
+    "visible": true,
+    "sortOrder": 6
+   },
+   "price": 750000,
+   "salePrice": null,
+   "vatExempted": false,
+   "material": null,
+   "colors": [],
+   "sizes": [
+    "50 ml"
+   ],
+   "specifications": [
+    "Concentration: Parfum",
+    "Family: Amber",
+    "Gender: Unisex",
+    "Top notes: Dates, Saffron",
+    "Heart notes: Rose, Cinnamon",
+    "Base notes: Amber, Musk, Benzoin",
+    "Key notes: Dates, Amber, Cinnamon",
+    "Longevity: 5",
+    "Sillage: 5",
+    "Seasons: Autumn, Winter",
+    "Best worn: Night",
+    "Perfumer: Yasmine Benali",
+    "Launched: 2012",
+    "Size: 50 ml"
+   ],
+   "imageUrls": [
+    "/images/editorial/amber.webp",
+    "/images/editorial/darkstone.webp",
+    "/images/editorial/obsidian.webp"
+   ],
+   "featured": true,
+   "bestSeller": true,
+   "newArrival": false,
+   "stockStatus": "IN_STOCK",
+   "seoTitle": null,
+   "seoDescription": null,
+   "sku": "EX-KASBAH-50"
+  },
+  {
+   "id": 136,
+   "name": "Kasbah Noir",
+   "slug": "kasbah-noir-100ml",
+   "description": "Kasbah Noir is the house’s oldest composition and its most concentrated: a parfum built on benzoin, amber and pressed dates.\n\nIt is heavy in the best sense, and was designed for cool evenings and long dinners. Apply sparingly, and never to white fabric.",
+   "shortDescription": "Dates, saffron and resin — dense, dark and quietly sweet.",
+   "category": {
+    "id": 7,
+    "name": "Kasbah Musc",
+    "slug": "kasbah-musc",
+    "description": "Country: Morocco\nFounded: 1989\nSummary: Kasbah Musc is a Marrakech house of amber, musk and leather. Its fragrances are dense and slow, built from resins traded in the medina for generations.\n\nKasbah Musc was founded in 1989 by a family of resin traders in Marrakech, who began bottling the materials they had long sold by weight. The house still buys at the same souk.\n\nCompositions are aged in leather-lined vessels before bottling, which gives them their characteristic warmth. The house releases rarely, and almost never discontinues.",
+    "imageUrl": "/images/editorial/amber.webp",
+    "visible": true,
+    "sortOrder": 6
+   },
+   "price": 1200000,
+   "salePrice": null,
+   "vatExempted": false,
+   "material": null,
+   "colors": [],
+   "sizes": [
+    "100 ml"
+   ],
+   "specifications": [
+    "Concentration: Parfum",
+    "Family: Amber",
+    "Gender: Unisex",
+    "Top notes: Dates, Saffron",
+    "Heart notes: Rose, Cinnamon",
+    "Base notes: Amber, Musk, Benzoin",
+    "Key notes: Dates, Amber, Cinnamon",
+    "Longevity: 5",
+    "Sillage: 5",
+    "Seasons: Autumn, Winter",
+    "Best worn: Night",
+    "Perfumer: Yasmine Benali",
+    "Launched: 2012",
+    "Size: 100 ml"
+   ],
+   "imageUrls": [
+    "/images/editorial/amber.webp",
+    "/images/editorial/darkstone.webp",
+    "/images/editorial/obsidian.webp"
+   ],
+   "featured": true,
+   "bestSeller": true,
+   "newArrival": false,
+   "stockStatus": "LOW_STOCK",
+   "seoTitle": null,
+   "seoDescription": null,
+   "sku": "EX-KASBAH-100"
+  },
+  {
+   "id": 137,
+   "name": "Neroli Souk",
+   "slug": "neroli-souk-50ml",
+   "description": "Neroli Souk was made after a morning in the spice market, when the orange blossom water carts arrive. It is bright, clean and slightly bitter.\n\nMint keeps it from becoming a conventional cologne. The house uses it as an antidote to its own heavier ambers.",
+   "shortDescription": "Neroli and orange blossom with a cool breath of mint.",
+   "category": {
+    "id": 7,
+    "name": "Kasbah Musc",
+    "slug": "kasbah-musc",
+    "description": "Country: Morocco\nFounded: 1989\nSummary: Kasbah Musc is a Marrakech house of amber, musk and leather. Its fragrances are dense and slow, built from resins traded in the medina for generations.\n\nKasbah Musc was founded in 1989 by a family of resin traders in Marrakech, who began bottling the materials they had long sold by weight. The house still buys at the same souk.\n\nCompositions are aged in leather-lined vessels before bottling, which gives them their characteristic warmth. The house releases rarely, and almost never discontinues.",
+    "imageUrl": "/images/editorial/amber.webp",
+    "visible": true,
+    "sortOrder": 6
+   },
+   "price": 310000,
+   "salePrice": null,
+   "vatExempted": false,
+   "material": null,
+   "colors": [],
+   "sizes": [
+    "50 ml"
+   ],
+   "specifications": [
+    "Concentration: Eau de Parfum",
+    "Family: Citrus",
+    "Gender: Unisex",
+    "Top notes: Neroli, Bergamot",
+    "Heart notes: Orange Blossom, Mint",
+    "Base notes: White Musk, Cedar",
+    "Key notes: Neroli, Orange Blossom, Mint",
+    "Longevity: 3",
+    "Sillage: 2",
+    "Seasons: Spring, Summer",
+    "Best worn: Day",
+    "Perfumer: Yasmine Benali",
+    "Launched: 2019",
+    "Size: 50 ml"
+   ],
+   "imageUrls": [
+    "/images/editorial/sand.webp",
+    "/images/editorial/citrus.webp",
+    "/images/editorial/linen.webp"
+   ],
+   "featured": false,
+   "bestSeller": false,
+   "newArrival": false,
+   "stockStatus": "IN_STOCK",
+   "seoTitle": null,
+   "seoDescription": null,
+   "sku": "EX-NEROLI-50"
+  },
+  {
+   "id": 138,
+   "name": "Neroli Souk",
+   "slug": "neroli-souk-100ml",
+   "description": "Neroli Souk was made after a morning in the spice market, when the orange blossom water carts arrive. It is bright, clean and slightly bitter.\n\nMint keeps it from becoming a conventional cologne. The house uses it as an antidote to its own heavier ambers.",
+   "shortDescription": "Neroli and orange blossom with a cool breath of mint.",
+   "category": {
+    "id": 7,
+    "name": "Kasbah Musc",
+    "slug": "kasbah-musc",
+    "description": "Country: Morocco\nFounded: 1989\nSummary: Kasbah Musc is a Marrakech house of amber, musk and leather. Its fragrances are dense and slow, built from resins traded in the medina for generations.\n\nKasbah Musc was founded in 1989 by a family of resin traders in Marrakech, who began bottling the materials they had long sold by weight. The house still buys at the same souk.\n\nCompositions are aged in leather-lined vessels before bottling, which gives them their characteristic warmth. The house releases rarely, and almost never discontinues.",
+    "imageUrl": "/images/editorial/amber.webp",
+    "visible": true,
+    "sortOrder": 6
+   },
+   "price": 425000,
+   "salePrice": null,
+   "vatExempted": false,
+   "material": null,
+   "colors": [],
+   "sizes": [
+    "100 ml"
+   ],
+   "specifications": [
+    "Concentration: Eau de Parfum",
+    "Family: Citrus",
+    "Gender: Unisex",
+    "Top notes: Neroli, Bergamot",
+    "Heart notes: Orange Blossom, Mint",
+    "Base notes: White Musk, Cedar",
+    "Key notes: Neroli, Orange Blossom, Mint",
+    "Longevity: 3",
+    "Sillage: 2",
+    "Seasons: Spring, Summer",
+    "Best worn: Day",
+    "Perfumer: Yasmine Benali",
+    "Launched: 2019",
+    "Size: 100 ml"
+   ],
+   "imageUrls": [
+    "/images/editorial/sand.webp",
+    "/images/editorial/citrus.webp",
+    "/images/editorial/linen.webp"
+   ],
+   "featured": false,
+   "bestSeller": false,
+   "newArrival": false,
+   "stockStatus": "IN_STOCK",
+   "seoTitle": null,
+   "seoDescription": null,
+   "sku": "EX-NEROLI-100"
+  },
+  {
+   "id": 139,
+   "name": "Cuir de Fès",
+   "slug": "cuir-de-fes-50ml",
+   "description": "Cuir de Fès smells like the leather tanneries at midday: hide, tannin, and a rose note that seems to come from somewhere else entirely.\n\nIt is uncompromising at first and exceptionally beautiful after an hour. The house recommends it for evening wear only.",
+   "shortDescription": "Tanned leather, cardamom and rose from the dye pits of Fès.",
+   "category": {
+    "id": 7,
+    "name": "Kasbah Musc",
+    "slug": "kasbah-musc",
+    "description": "Country: Morocco\nFounded: 1989\nSummary: Kasbah Musc is a Marrakech house of amber, musk and leather. Its fragrances are dense and slow, built from resins traded in the medina for generations.\n\nKasbah Musc was founded in 1989 by a family of resin traders in Marrakech, who began bottling the materials they had long sold by weight. The house still buys at the same souk.\n\nCompositions are aged in leather-lined vessels before bottling, which gives them their characteristic warmth. The house releases rarely, and almost never discontinues.",
+    "imageUrl": "/images/editorial/amber.webp",
+    "visible": true,
+    "sortOrder": 6
+   },
+   "price": 640000,
+   "salePrice": null,
+   "vatExempted": false,
+   "material": null,
+   "colors": [],
+   "sizes": [
+    "50 ml"
+   ],
+   "specifications": [
+    "Concentration: Extrait de Parfum",
+    "Family: Leather",
+    "Gender: Masculine",
+    "Top notes: Cardamom, Petitgrain",
+    "Heart notes: Leather, Rose",
+    "Base notes: Oud, Amber, Patchouli",
+    "Key notes: Leather, Cardamom, Rose",
+    "Longevity: 5",
+    "Sillage: 4",
+    "Seasons: Autumn, Winter",
+    "Best worn: Night",
+    "Perfumer: Yasmine Benali",
+    "Launched: 2015",
+    "Size: 50 ml"
+   ],
+   "imageUrls": [
+    "/images/editorial/leather.webp",
+    "/images/editorial/obsidian.webp",
+    "/images/editorial/darkstone.webp"
+   ],
+   "featured": false,
+   "bestSeller": false,
+   "newArrival": false,
+   "stockStatus": "IN_STOCK",
+   "seoTitle": null,
+   "seoDescription": null,
+   "sku": "EX-CUIR-D-50"
+  },
+  {
+   "id": 140,
+   "name": "Cuir de Fès",
+   "slug": "cuir-de-fes-100ml",
+   "description": "Cuir de Fès smells like the leather tanneries at midday: hide, tannin, and a rose note that seems to come from somewhere else entirely.\n\nIt is uncompromising at first and exceptionally beautiful after an hour. The house recommends it for evening wear only.",
+   "shortDescription": "Tanned leather, cardamom and rose from the dye pits of Fès.",
+   "category": {
+    "id": 7,
+    "name": "Kasbah Musc",
+    "slug": "kasbah-musc",
+    "description": "Country: Morocco\nFounded: 1989\nSummary: Kasbah Musc is a Marrakech house of amber, musk and leather. Its fragrances are dense and slow, built from resins traded in the medina for generations.\n\nKasbah Musc was founded in 1989 by a family of resin traders in Marrakech, who began bottling the materials they had long sold by weight. The house still buys at the same souk.\n\nCompositions are aged in leather-lined vessels before bottling, which gives them their characteristic warmth. The house releases rarely, and almost never discontinues.",
+    "imageUrl": "/images/editorial/amber.webp",
+    "visible": true,
+    "sortOrder": 6
+   },
+   "price": 905000,
+   "salePrice": null,
+   "vatExempted": false,
+   "material": null,
+   "colors": [],
+   "sizes": [
+    "100 ml"
+   ],
+   "specifications": [
+    "Concentration: Extrait de Parfum",
+    "Family: Leather",
+    "Gender: Masculine",
+    "Top notes: Cardamom, Petitgrain",
+    "Heart notes: Leather, Rose",
+    "Base notes: Oud, Amber, Patchouli",
+    "Key notes: Leather, Cardamom, Rose",
+    "Longevity: 5",
+    "Sillage: 4",
+    "Seasons: Autumn, Winter",
+    "Best worn: Night",
+    "Perfumer: Yasmine Benali",
+    "Launched: 2015",
+    "Size: 100 ml"
+   ],
+   "imageUrls": [
+    "/images/editorial/leather.webp",
+    "/images/editorial/obsidian.webp",
+    "/images/editorial/darkstone.webp"
+   ],
+   "featured": false,
+   "bestSeller": false,
+   "newArrival": false,
+   "stockStatus": "OUT_OF_STOCK",
+   "seoTitle": null,
+   "seoDescription": null,
+   "sku": "EX-CUIR-D-100"
+  },
+  {
+   "id": 141,
+   "name": "Nuit Sauvage",
+   "slug": "nuit-sauvage-10ml",
+   "description": "Nuit Sauvage was the house’s first release, composed in a small apartment during a hot Paris summer. It is a night fragrance that never becomes heavy.\n\nImmortelle gives it a faintly spiced, almost syrupy warmth, held in check by cold orris. The extrait lasts until the following morning.",
+   "shortDescription": "Immortelle and orris over a warm amber that glows in the dark.",
+   "category": {
+    "id": 8,
+    "name": "Lune Sauvage",
+    "slug": "lune-sauvage",
+    "description": "Country: France\nFounded: 2020\nSummary: Lune Sauvage is a young Parisian house working in low light: ambrette, plum, immortelle and smoke. Romantic, but never sweet.\n\nLune Sauvage launched in 2020 from a two-room studio in the eleventh arrondissement. It was founded by a perfumer and a photographer, and the house still shoots every campaign itself.\n\nThe compositions are nocturnal and slightly shadowed, built around ambrette seed and immortelle. Each release is limited to a single annual batch.",
+    "imageUrl": "/images/editorial/darkstone.webp",
+    "visible": true,
+    "sortOrder": 7
+   },
+   "price": 270000,
+   "salePrice": null,
+   "vatExempted": false,
+   "material": null,
+   "colors": [],
+   "sizes": [
+    "10 ml"
+   ],
+   "specifications": [
+    "Concentration: Extrait de Parfum",
+    "Family: Amber",
+    "Gender: Unisex",
+    "Top notes: Bergamot, Pink Pepper",
+    "Heart notes: Orris, Immortelle",
+    "Base notes: Amber, Vanilla, Labdanum",
+    "Key notes: Immortelle, Orris, Amber",
+    "Longevity: 5",
+    "Sillage: 4",
+    "Seasons: Autumn, Winter",
+    "Best worn: Night",
+    "Perfumer: Élodie Marchand",
+    "Launched: 2020",
+    "Size: 10 ml"
+   ],
+   "imageUrls": [
+    "/images/editorial/darkstone.webp",
+    "/images/editorial/amber.webp",
+    "/images/editorial/obsidian.webp"
+   ],
+   "featured": true,
+   "bestSeller": true,
+   "newArrival": false,
+   "stockStatus": "IN_STOCK",
+   "seoTitle": null,
+   "seoDescription": null,
+   "sku": "EX-NUIT-S-10"
+  },
+  {
+   "id": 142,
+   "name": "Nuit Sauvage",
+   "slug": "nuit-sauvage-50ml",
+   "description": "Nuit Sauvage was the house’s first release, composed in a small apartment during a hot Paris summer. It is a night fragrance that never becomes heavy.\n\nImmortelle gives it a faintly spiced, almost syrupy warmth, held in check by cold orris. The extrait lasts until the following morning.",
+   "shortDescription": "Immortelle and orris over a warm amber that glows in the dark.",
+   "category": {
+    "id": 8,
+    "name": "Lune Sauvage",
+    "slug": "lune-sauvage",
+    "description": "Country: France\nFounded: 2020\nSummary: Lune Sauvage is a young Parisian house working in low light: ambrette, plum, immortelle and smoke. Romantic, but never sweet.\n\nLune Sauvage launched in 2020 from a two-room studio in the eleventh arrondissement. It was founded by a perfumer and a photographer, and the house still shoots every campaign itself.\n\nThe compositions are nocturnal and slightly shadowed, built around ambrette seed and immortelle. Each release is limited to a single annual batch.",
+    "imageUrl": "/images/editorial/darkstone.webp",
+    "visible": true,
+    "sortOrder": 7
+   },
+   "price": 540000,
+   "salePrice": null,
+   "vatExempted": false,
+   "material": null,
+   "colors": [],
+   "sizes": [
+    "50 ml"
+   ],
+   "specifications": [
+    "Concentration: Extrait de Parfum",
+    "Family: Amber",
+    "Gender: Unisex",
+    "Top notes: Bergamot, Pink Pepper",
+    "Heart notes: Orris, Immortelle",
+    "Base notes: Amber, Vanilla, Labdanum",
+    "Key notes: Immortelle, Orris, Amber",
+    "Longevity: 5",
+    "Sillage: 4",
+    "Seasons: Autumn, Winter",
+    "Best worn: Night",
+    "Perfumer: Élodie Marchand",
+    "Launched: 2020",
+    "Size: 50 ml"
+   ],
+   "imageUrls": [
+    "/images/editorial/darkstone.webp",
+    "/images/editorial/amber.webp",
+    "/images/editorial/obsidian.webp"
+   ],
+   "featured": true,
+   "bestSeller": true,
+   "newArrival": false,
+   "stockStatus": "IN_STOCK",
+   "seoTitle": null,
+   "seoDescription": null,
+   "sku": "EX-NUIT-S-50"
+  },
+  {
+   "id": 143,
+   "name": "Nuit Sauvage",
+   "slug": "nuit-sauvage-100ml",
+   "description": "Nuit Sauvage was the house’s first release, composed in a small apartment during a hot Paris summer. It is a night fragrance that never becomes heavy.\n\nImmortelle gives it a faintly spiced, almost syrupy warmth, held in check by cold orris. The extrait lasts until the following morning.",
+   "shortDescription": "Immortelle and orris over a warm amber that glows in the dark.",
+   "category": {
+    "id": 8,
+    "name": "Lune Sauvage",
+    "slug": "lune-sauvage",
+    "description": "Country: France\nFounded: 2020\nSummary: Lune Sauvage is a young Parisian house working in low light: ambrette, plum, immortelle and smoke. Romantic, but never sweet.\n\nLune Sauvage launched in 2020 from a two-room studio in the eleventh arrondissement. It was founded by a perfumer and a photographer, and the house still shoots every campaign itself.\n\nThe compositions are nocturnal and slightly shadowed, built around ambrette seed and immortelle. Each release is limited to a single annual batch.",
+    "imageUrl": "/images/editorial/darkstone.webp",
+    "visible": true,
+    "sortOrder": 7
+   },
+   "price": 760000,
+   "salePrice": null,
+   "vatExempted": false,
+   "material": null,
+   "colors": [],
+   "sizes": [
+    "100 ml"
+   ],
+   "specifications": [
+    "Concentration: Extrait de Parfum",
+    "Family: Amber",
+    "Gender: Unisex",
+    "Top notes: Bergamot, Pink Pepper",
+    "Heart notes: Orris, Immortelle",
+    "Base notes: Amber, Vanilla, Labdanum",
+    "Key notes: Immortelle, Orris, Amber",
+    "Longevity: 5",
+    "Sillage: 4",
+    "Seasons: Autumn, Winter",
+    "Best worn: Night",
+    "Perfumer: Élodie Marchand",
+    "Launched: 2020",
+    "Size: 100 ml"
+   ],
+   "imageUrls": [
+    "/images/editorial/darkstone.webp",
+    "/images/editorial/amber.webp",
+    "/images/editorial/obsidian.webp"
+   ],
+   "featured": true,
+   "bestSeller": true,
+   "newArrival": false,
+   "stockStatus": "IN_STOCK",
+   "seoTitle": null,
+   "seoDescription": null,
+   "sku": "EX-NUIT-S-100"
+  },
+  {
+   "id": 144,
+   "name": "Peau de Lune",
+   "slug": "peau-de-lune-50ml",
+   "description": "Peau de Lune is a skin scent, built on ambrette seed and a cool iris heart. It is designed to be noticed only at close range.\n\nThe aldehydes at the opening give it a faintly vintage character, which fades into something entirely modern within minutes.",
+   "shortDescription": "Iris and ambrette, like skin after a long day.",
+   "category": {
+    "id": 8,
+    "name": "Lune Sauvage",
+    "slug": "lune-sauvage",
+    "description": "Country: France\nFounded: 2020\nSummary: Lune Sauvage is a young Parisian house working in low light: ambrette, plum, immortelle and smoke. Romantic, but never sweet.\n\nLune Sauvage launched in 2020 from a two-room studio in the eleventh arrondissement. It was founded by a perfumer and a photographer, and the house still shoots every campaign itself.\n\nThe compositions are nocturnal and slightly shadowed, built around ambrette seed and immortelle. Each release is limited to a single annual batch.",
+    "imageUrl": "/images/editorial/darkstone.webp",
+    "visible": true,
+    "sortOrder": 7
+   },
+   "price": 365000,
+   "salePrice": null,
+   "vatExempted": false,
+   "material": null,
+   "colors": [],
+   "sizes": [
+    "50 ml"
+   ],
+   "specifications": [
+    "Concentration: Eau de Parfum",
+    "Family: Musky",
+    "Gender: Unisex",
+    "Top notes: Aldehydes, Bergamot",
+    "Heart notes: Iris, Musk",
+    "Base notes: Sandalwood, Vanilla, Ambrette",
+    "Key notes: Iris, Ambrette, Sandalwood",
+    "Longevity: 4",
+    "Sillage: 2",
+    "Seasons: Spring, Autumn",
+    "Best worn: Both",
+    "Perfumer: Élodie Marchand",
+    "Launched: 2022",
+    "Size: 50 ml"
+   ],
+   "imageUrls": [
+    "/images/editorial/musky.webp",
+    "/images/editorial/plaster.webp",
+    "/images/editorial/linen.webp"
+   ],
+   "featured": false,
+   "bestSeller": false,
+   "newArrival": false,
+   "stockStatus": "LOW_STOCK",
+   "seoTitle": null,
+   "seoDescription": null,
+   "sku": "EX-PEAU-D-50"
+  },
+  {
+   "id": 145,
+   "name": "Peau de Lune",
+   "slug": "peau-de-lune-100ml",
+   "description": "Peau de Lune is a skin scent, built on ambrette seed and a cool iris heart. It is designed to be noticed only at close range.\n\nThe aldehydes at the opening give it a faintly vintage character, which fades into something entirely modern within minutes.",
+   "shortDescription": "Iris and ambrette, like skin after a long day.",
+   "category": {
+    "id": 8,
+    "name": "Lune Sauvage",
+    "slug": "lune-sauvage",
+    "description": "Country: France\nFounded: 2020\nSummary: Lune Sauvage is a young Parisian house working in low light: ambrette, plum, immortelle and smoke. Romantic, but never sweet.\n\nLune Sauvage launched in 2020 from a two-room studio in the eleventh arrondissement. It was founded by a perfumer and a photographer, and the house still shoots every campaign itself.\n\nThe compositions are nocturnal and slightly shadowed, built around ambrette seed and immortelle. Each release is limited to a single annual batch.",
+    "imageUrl": "/images/editorial/darkstone.webp",
+    "visible": true,
+    "sortOrder": 7
+   },
+   "price": 480000,
+   "salePrice": null,
+   "vatExempted": false,
+   "material": null,
+   "colors": [],
+   "sizes": [
+    "100 ml"
+   ],
+   "specifications": [
+    "Concentration: Eau de Parfum",
+    "Family: Musky",
+    "Gender: Unisex",
+    "Top notes: Aldehydes, Bergamot",
+    "Heart notes: Iris, Musk",
+    "Base notes: Sandalwood, Vanilla, Ambrette",
+    "Key notes: Iris, Ambrette, Sandalwood",
+    "Longevity: 4",
+    "Sillage: 2",
+    "Seasons: Spring, Autumn",
+    "Best worn: Both",
+    "Perfumer: Élodie Marchand",
+    "Launched: 2022",
+    "Size: 100 ml"
+   ],
+   "imageUrls": [
+    "/images/editorial/musky.webp",
+    "/images/editorial/plaster.webp",
+    "/images/editorial/linen.webp"
+   ],
+   "featured": false,
+   "bestSeller": false,
+   "newArrival": false,
+   "stockStatus": "IN_STOCK",
+   "seoTitle": null,
+   "seoDescription": null,
+   "sku": "EX-PEAU-D-100"
+  },
+  {
+   "id": 146,
+   "name": "Prune Noire",
+   "slug": "prune-noire-50ml",
+   "description": "Prune Noire is the house’s one gourmand, built around a plum accord and a bitter cacao absolute. It smells of fruit left too long in a warm room, in the best way.\n\nPatchouli keeps the sweetness dry and slightly earthy. It is the most requested fragrance at the counter since launch.",
+   "shortDescription": "Dark plum, cacao and patchouli — rich but never sugary.",
+   "category": {
+    "id": 8,
+    "name": "Lune Sauvage",
+    "slug": "lune-sauvage",
+    "description": "Country: France\nFounded: 2020\nSummary: Lune Sauvage is a young Parisian house working in low light: ambrette, plum, immortelle and smoke. Romantic, but never sweet.\n\nLune Sauvage launched in 2020 from a two-room studio in the eleventh arrondissement. It was founded by a perfumer and a photographer, and the house still shoots every campaign itself.\n\nThe compositions are nocturnal and slightly shadowed, built around ambrette seed and immortelle. Each release is limited to a single annual batch.",
+    "imageUrl": "/images/editorial/darkstone.webp",
+    "visible": true,
+    "sortOrder": 7
+   },
+   "price": 380000,
+   "salePrice": null,
+   "vatExempted": false,
+   "material": null,
+   "colors": [],
+   "sizes": [
+    "50 ml"
+   ],
+   "specifications": [
+    "Concentration: Eau de Parfum",
+    "Family: Gourmand",
+    "Gender: Feminine",
+    "Top notes: Plum, Almond",
+    "Heart notes: Rose, Cacao",
+    "Base notes: Vanilla, Patchouli, Tonka",
+    "Key notes: Plum, Cacao, Patchouli",
+    "Longevity: 4",
+    "Sillage: 3",
+    "Seasons: Autumn, Winter",
+    "Best worn: Night",
+    "Perfumer: Élodie Marchand",
+    "Launched: 2023",
+    "Size: 50 ml"
+   ],
+   "imageUrls": [
+    "/images/editorial/gourmand.webp",
+    "/images/editorial/darkstone.webp",
+    "/images/editorial/linen.webp"
+   ],
+   "featured": false,
+   "bestSeller": false,
+   "newArrival": true,
+   "stockStatus": "IN_STOCK",
+   "seoTitle": null,
+   "seoDescription": null,
+   "sku": "EX-PRUNE--50"
+  },
+  {
+   "id": 147,
+   "name": "Prune Noire",
+   "slug": "prune-noire-100ml",
+   "description": "Prune Noire is the house’s one gourmand, built around a plum accord and a bitter cacao absolute. It smells of fruit left too long in a warm room, in the best way.\n\nPatchouli keeps the sweetness dry and slightly earthy. It is the most requested fragrance at the counter since launch.",
+   "shortDescription": "Dark plum, cacao and patchouli — rich but never sugary.",
+   "category": {
+    "id": 8,
+    "name": "Lune Sauvage",
+    "slug": "lune-sauvage",
+    "description": "Country: France\nFounded: 2020\nSummary: Lune Sauvage is a young Parisian house working in low light: ambrette, plum, immortelle and smoke. Romantic, but never sweet.\n\nLune Sauvage launched in 2020 from a two-room studio in the eleventh arrondissement. It was founded by a perfumer and a photographer, and the house still shoots every campaign itself.\n\nThe compositions are nocturnal and slightly shadowed, built around ambrette seed and immortelle. Each release is limited to a single annual batch.",
+    "imageUrl": "/images/editorial/darkstone.webp",
+    "visible": true,
+    "sortOrder": 7
+   },
+   "price": 600000,
+   "salePrice": 510000,
+   "vatExempted": false,
+   "material": null,
+   "colors": [],
+   "sizes": [
+    "100 ml"
+   ],
+   "specifications": [
+    "Concentration: Eau de Parfum",
+    "Family: Gourmand",
+    "Gender: Feminine",
+    "Top notes: Plum, Almond",
+    "Heart notes: Rose, Cacao",
+    "Base notes: Vanilla, Patchouli, Tonka",
+    "Key notes: Plum, Cacao, Patchouli",
+    "Longevity: 4",
+    "Sillage: 3",
+    "Seasons: Autumn, Winter",
+    "Best worn: Night",
+    "Perfumer: Élodie Marchand",
+    "Launched: 2023",
+    "Size: 100 ml"
+   ],
+   "imageUrls": [
+    "/images/editorial/gourmand.webp",
+    "/images/editorial/darkstone.webp",
+    "/images/editorial/linen.webp"
+   ],
+   "featured": false,
+   "bestSeller": false,
+   "newArrival": true,
+   "stockStatus": "IN_STOCK",
+   "seoTitle": null,
+   "seoDescription": null,
+   "sku": "EX-PRUNE--100"
+  }
+ ],
+ "reviews": {
+  "101": [
+   {
+    "id": 1,
+    "productId": 101,
+    "rating": 5,
+    "comment": "Wore this to a wedding and three people asked what it was. It lasts all night.",
+    "status": "approved",
+    "productName": "Bois de Minuit",
+    "reviewerName": "Amina",
+    "createdAt": "2026-08-14T09:00:00.000Z"
+   },
+   {
+    "id": 2,
+    "productId": 101,
+    "rating": 5,
+    "comment": "Dry and elegant, never loud. My everyday for the cool months.",
+    "status": "approved",
+    "productName": "Bois de Minuit",
+    "reviewerName": "Daniel",
+    "createdAt": "2026-06-02T09:00:00.000Z"
+   },
+   {
+    "id": 3,
+    "productId": 101,
+    "rating": 4,
+    "comment": "Beautiful but strong on the first hour. One spray is enough.",
+    "status": "approved",
+    "productName": "Bois de Minuit",
+    "reviewerName": "Neema",
+    "createdAt": "2026-03-19T09:00:00.000Z"
+   },
+   {
+    "id": 4,
+    "productId": 101,
+    "rating": 5,
+    "comment": "The iris keeps it soft. Feels expensive without shouting.",
+    "status": "approved",
+    "productName": "Bois de Minuit",
+    "reviewerName": "Yusuf",
+    "createdAt": "2025-12-08T09:00:00.000Z"
+   }
+  ],
+  "104": [
+   {
+    "id": 5,
+    "productId": 104,
+    "rating": 5,
+    "comment": "Soft and expensive-smelling. My mother borrowed it and refused to give it back.",
+    "status": "approved",
+    "productName": "Velours d’Ivoire",
+    "reviewerName": "Grace",
+    "createdAt": "2026-07-21T09:00:00.000Z"
+   },
+   {
+    "id": 6,
+    "productId": 104,
+    "rating": 4,
+    "comment": "Lovely for daytime. I wish it lasted a little longer on me.",
+    "status": "approved",
+    "productName": "Velours d’Ivoire",
+    "reviewerName": "Zawadi",
+    "createdAt": "2026-05-03T09:00:00.000Z"
+   },
+   {
+    "id": 7,
+    "productId": 104,
+    "rating": 5,
+    "comment": "The iris is so smooth. Nothing sharp, nothing sweet.",
+    "status": "approved",
+    "productName": "Velours d’Ivoire",
+    "reviewerName": "Aisha",
+    "createdAt": "2026-01-30T09:00:00.000Z"
+   }
+  ],
+  "106": [
+   {
+    "id": 8,
+    "productId": 106,
+    "rating": 5,
+    "comment": "The best tobacco I have owned. Worth every shilling.",
+    "status": "approved",
+    "productName": "Tabac Blanc",
+    "reviewerName": "Baraka",
+    "createdAt": "2026-04-11T09:00:00.000Z"
+   },
+   {
+    "id": 9,
+    "productId": 106,
+    "rating": 4,
+    "comment": "Very rich — I use it only in the evening.",
+    "status": "approved",
+    "productName": "Tabac Blanc",
+    "reviewerName": "Fatima",
+    "createdAt": "2025-11-22T09:00:00.000Z"
+   },
+   {
+    "id": 10,
+    "productId": 106,
+    "rating": 5,
+    "comment": "People notice it from across a room. In a good way.",
+    "status": "approved",
+    "productName": "Tabac Blanc",
+    "reviewerName": "Salim",
+    "createdAt": "2025-09-05T09:00:00.000Z"
+   },
+   {
+    "id": 11,
+    "productId": 106,
+    "rating": 4,
+    "comment": "Beautiful, though the honey is quite sweet in the opening.",
+    "status": "approved",
+    "productName": "Tabac Blanc",
+    "reviewerName": "Amina",
+    "createdAt": "2025-06-14T09:00:00.000Z"
+   }
+  ],
+  "107": [
+   {
+    "id": 12,
+    "productId": 107,
+    "rating": 5,
+    "comment": "Perfect for Dar heat. Fresh without smelling like shower gel.",
+    "status": "approved",
+    "productName": "Fico Antico",
+    "reviewerName": "Neema",
+    "createdAt": "2026-02-18T09:00:00.000Z"
+   },
+   {
+    "id": 13,
+    "productId": 107,
+    "rating": 4,
+    "comment": "Lovely, though I reapply in the afternoon.",
+    "status": "approved",
+    "productName": "Fico Antico",
+    "reviewerName": "Daniel",
+    "createdAt": "2025-10-09T09:00:00.000Z"
+   }
+  ],
+  "108": [
+   {
+    "id": 14,
+    "productId": 108,
+    "rating": 5,
+    "comment": "The most beautiful amber I have tried. Warm but never heavy.",
+    "status": "approved",
+    "productName": "Ambra Velaro",
+    "reviewerName": "Grace",
+    "createdAt": "2026-06-30T09:00:00.000Z"
+   },
+   {
+    "id": 15,
+    "productId": 108,
+    "rating": 5,
+    "comment": "Lasts through a full working day in air conditioning.",
+    "status": "approved",
+    "productName": "Ambra Velaro",
+    "reviewerName": "Yusuf",
+    "createdAt": "2026-03-02T09:00:00.000Z"
+   },
+   {
+    "id": 16,
+    "productId": 108,
+    "rating": 4,
+    "comment": "Rich. A little goes a long way.",
+    "status": "approved",
+    "productName": "Ambra Velaro",
+    "reviewerName": "Aisha",
+    "createdAt": "2025-12-19T09:00:00.000Z"
+   },
+   {
+    "id": 17,
+    "productId": 108,
+    "rating": 5,
+    "comment": "Bought it for my wife and now I wear it too.",
+    "status": "approved",
+    "productName": "Ambra Velaro",
+    "reviewerName": "Salim",
+    "createdAt": "2025-08-27T09:00:00.000Z"
+   },
+   {
+    "id": 18,
+    "productId": 108,
+    "rating": 4,
+    "comment": "Gorgeous in the evening, too much at noon.",
+    "status": "approved",
+    "productName": "Ambra Velaro",
+    "reviewerName": "Zawadi",
+    "createdAt": "2025-05-16T09:00:00.000Z"
+   },
+   {
+    "id": 19,
+    "productId": 108,
+    "rating": 5,
+    "comment": "Bottle is beautiful. Scent is better.",
+    "status": "approved",
+    "productName": "Ambra Velaro",
+    "reviewerName": "Baraka",
+    "createdAt": "2025-02-11T09:00:00.000Z"
+   }
+  ],
+  "110": [
+   {
+    "id": 20,
+    "productId": 110,
+    "rating": 4,
+    "comment": "Clean and green. My father wears it better than I do.",
+    "status": "approved",
+    "productName": "Cipresso Nero",
+    "reviewerName": "Daniel",
+    "createdAt": "2025-07-03T09:00:00.000Z"
+   }
+  ],
+  "111": [
+   {
+    "id": 21,
+    "productId": 111,
+    "rating": 5,
+    "comment": "I wore this at my sister’s wedding. Everybody asked.",
+    "status": "approved",
+    "productName": "Oud Noor",
+    "reviewerName": "Fatima",
+    "createdAt": "2026-09-01T09:00:00.000Z"
+   },
+   {
+    "id": 22,
+    "productId": 111,
+    "rating": 5,
+    "comment": "The real thing. Not the synthetic oud you find in the malls.",
+    "status": "approved",
+    "productName": "Oud Noor",
+    "reviewerName": "Salim",
+    "createdAt": "2026-07-12T09:00:00.000Z"
+   },
+   {
+    "id": 23,
+    "productId": 111,
+    "rating": 5,
+    "comment": "Powerful and beautiful. Two sprays is genuinely enough.",
+    "status": "approved",
+    "productName": "Oud Noor",
+    "reviewerName": "Amina",
+    "createdAt": "2026-02-25T09:00:00.000Z"
+   },
+   {
+    "id": 24,
+    "productId": 111,
+    "rating": 4,
+    "comment": "Very strong in the opening. Give it an hour.",
+    "status": "approved",
+    "productName": "Oud Noor",
+    "reviewerName": "Yusuf",
+    "createdAt": "2025-10-30T09:00:00.000Z"
+   },
+   {
+    "id": 25,
+    "productId": 111,
+    "rating": 4,
+    "comment": "Lovely but I would not wear it to the office.",
+    "status": "approved",
+    "productName": "Oud Noor",
+    "reviewerName": "Neema",
+    "createdAt": "2025-04-07T09:00:00.000Z"
+   }
+  ],
+  "114": [
+   {
+    "id": 26,
+    "productId": 114,
+    "rating": 5,
+    "comment": "My signature now. Inoffensive, elegant, easy.",
+    "status": "approved",
+    "productName": "Ivoire de Musc",
+    "reviewerName": "Zawadi",
+    "createdAt": "2026-08-05T09:00:00.000Z"
+   },
+   {
+    "id": 27,
+    "productId": 114,
+    "rating": 4,
+    "comment": "Beautiful but I need to reapply by evening.",
+    "status": "approved",
+    "productName": "Ivoire de Musc",
+    "reviewerName": "Grace",
+    "createdAt": "2026-04-22T09:00:00.000Z"
+   },
+   {
+    "id": 28,
+    "productId": 114,
+    "rating": 5,
+    "comment": "Smells like clean skin and expensive soap.",
+    "status": "approved",
+    "productName": "Ivoire de Musc",
+    "reviewerName": "Aisha",
+    "createdAt": "2025-11-11T09:00:00.000Z"
+   }
+  ],
+  "116": [
+   {
+    "id": 29,
+    "productId": 116,
+    "rating": 5,
+    "comment": "The most realistic rose I have found. Not soapy at all.",
+    "status": "approved",
+    "productName": "Rose de Sable",
+    "reviewerName": "Fatima",
+    "createdAt": "2026-07-08T09:00:00.000Z"
+   },
+   {
+    "id": 30,
+    "productId": 116,
+    "rating": 4,
+    "comment": "Beautiful, though the raspberry makes it quite sweet at first.",
+    "status": "approved",
+    "productName": "Rose de Sable",
+    "reviewerName": "Neema",
+    "createdAt": "2026-01-19T09:00:00.000Z"
+   }
+  ],
+  "118": [
+   {
+    "id": 31,
+    "productId": 118,
+    "rating": 5,
+    "comment": "I have worn this for four years. Nothing else comes close.",
+    "status": "approved",
+    "productName": "Grey Vetiver",
+    "reviewerName": "Daniel",
+    "createdAt": "2026-05-28T09:00:00.000Z"
+   },
+   {
+    "id": 32,
+    "productId": 118,
+    "rating": 4,
+    "comment": "Very good value at the sale price.",
+    "status": "approved",
+    "productName": "Grey Vetiver",
+    "reviewerName": "Baraka",
+    "createdAt": "2026-03-08T09:00:00.000Z"
+   },
+   {
+    "id": 33,
+    "productId": 118,
+    "rating": 5,
+    "comment": "Office-safe and genuinely elegant.",
+    "status": "approved",
+    "productName": "Grey Vetiver",
+    "reviewerName": "Yusuf",
+    "createdAt": "2025-09-17T09:00:00.000Z"
+   }
+  ],
+  "120": [
+   {
+    "id": 34,
+    "productId": 120,
+    "rating": 5,
+    "comment": "Smells like a very expensive library. I love it.",
+    "status": "approved",
+    "productName": "Library Leather",
+    "reviewerName": "Amina",
+    "createdAt": "2026-06-11T09:00:00.000Z"
+   },
+   {
+    "id": 35,
+    "productId": 120,
+    "rating": 5,
+    "comment": "Warm and unusual. Not like anything in the malls.",
+    "status": "approved",
+    "productName": "Library Leather",
+    "reviewerName": "Salim",
+    "createdAt": "2026-02-04T09:00:00.000Z"
+   },
+   {
+    "id": 36,
+    "productId": 120,
+    "rating": 4,
+    "comment": "Slightly dusty at first, wonderful after twenty minutes.",
+    "status": "approved",
+    "productName": "Library Leather",
+    "reviewerName": "Grace",
+    "createdAt": "2025-12-01T09:00:00.000Z"
+   },
+   {
+    "id": 37,
+    "productId": 120,
+    "rating": 5,
+    "comment": "The iris makes it wearable in the daytime too.",
+    "status": "approved",
+    "productName": "Library Leather",
+    "reviewerName": "Daniel",
+    "createdAt": "2025-07-19T09:00:00.000Z"
+   }
+  ],
+  "122": [
+   {
+    "id": 38,
+    "productId": 122,
+    "rating": 4,
+    "comment": "Very fresh. Great for the mornings here.",
+    "status": "approved",
+    "productName": "Juniper Hour",
+    "reviewerName": "Neema",
+    "createdAt": "2026-08-23T09:00:00.000Z"
+   }
+  ],
+  "124": [
+   {
+    "id": 39,
+    "productId": 124,
+    "rating": 5,
+    "comment": "Smells like a forest. I did not expect to love it this much.",
+    "status": "approved",
+    "productName": "Birchmoss",
+    "reviewerName": "Baraka",
+    "createdAt": "2026-07-30T09:00:00.000Z"
+   },
+   {
+    "id": 40,
+    "productId": 124,
+    "rating": 4,
+    "comment": "Unusual and lovely, though quite green at first.",
+    "status": "approved",
+    "productName": "Birchmoss",
+    "reviewerName": "Zawadi",
+    "createdAt": "2026-05-12T09:00:00.000Z"
+   },
+   {
+    "id": 41,
+    "productId": 124,
+    "rating": 5,
+    "comment": "Beautiful in the rainy season.",
+    "status": "approved",
+    "productName": "Birchmoss",
+    "reviewerName": "Yusuf",
+    "createdAt": "2025-11-27T09:00:00.000Z"
+   }
+  ],
+  "126": [
+   {
+    "id": 42,
+    "productId": 126,
+    "rating": 5,
+    "comment": "So fresh and clean. Perfect for a warm day.",
+    "status": "approved",
+    "productName": "Linnéa",
+    "reviewerName": "Grace",
+    "createdAt": "2026-06-19T09:00:00.000Z"
+   },
+   {
+    "id": 43,
+    "productId": 126,
+    "rating": 4,
+    "comment": "Pretty, but it disappears after three hours.",
+    "status": "approved",
+    "productName": "Linnéa",
+    "reviewerName": "Fatima",
+    "createdAt": "2026-02-14T09:00:00.000Z"
+   }
+  ],
+  "128": [
+   {
+    "id": 44,
+    "productId": 128,
+    "rating": 5,
+    "comment": "Soft and comforting. I hope it comes back in stock.",
+    "status": "approved",
+    "productName": "Mjölk & Musk",
+    "reviewerName": "Aisha",
+    "createdAt": "2026-03-27T09:00:00.000Z"
+   },
+   {
+    "id": 45,
+    "productId": 128,
+    "rating": 4,
+    "comment": "Subtle. You have to be close to smell it.",
+    "status": "approved",
+    "productName": "Mjölk & Musk",
+    "reviewerName": "Neema",
+    "createdAt": "2025-12-30T09:00:00.000Z"
+   }
+  ],
+  "129": [
+   {
+    "id": 46,
+    "productId": 129,
+    "rating": 5,
+    "comment": "Meditative and beautiful. Nothing else smells like it.",
+    "status": "approved",
+    "productName": "Kōgai",
+    "reviewerName": "Daniel",
+    "createdAt": "2026-08-09T09:00:00.000Z"
+   },
+   {
+    "id": 47,
+    "productId": 129,
+    "rating": 5,
+    "comment": "The incense is perfect — smoky without being religious.",
+    "status": "approved",
+    "productName": "Kōgai",
+    "reviewerName": "Amina",
+    "createdAt": "2026-04-02T09:00:00.000Z"
+   },
+   {
+    "id": 48,
+    "productId": 129,
+    "rating": 4,
+    "comment": "Quiet at first, then it opens up.",
+    "status": "approved",
+    "productName": "Kōgai",
+    "reviewerName": "Salim",
+    "createdAt": "2025-12-15T09:00:00.000Z"
+   },
+   {
+    "id": 49,
+    "productId": 129,
+    "rating": 5,
+    "comment": "My favourite from the whole shop.",
+    "status": "approved",
+    "productName": "Kōgai",
+    "reviewerName": "Zawadi",
+    "createdAt": "2025-06-21T09:00:00.000Z"
+   }
+  ],
+  "131": [
+   {
+    "id": 50,
+    "productId": 131,
+    "rating": 4,
+    "comment": "Delicate and unusual. I like the smoke.",
+    "status": "approved",
+    "productName": "Sakura Smoke",
+    "reviewerName": "Fatima",
+    "createdAt": "2026-05-07T09:00:00.000Z"
+   },
+   {
+    "id": 51,
+    "productId": 131,
+    "rating": 5,
+    "comment": "Beautiful in the spring. Very different from other florals.",
+    "status": "approved",
+    "productName": "Sakura Smoke",
+    "reviewerName": "Grace",
+    "createdAt": "2025-10-22T09:00:00.000Z"
+   }
+  ],
+  "133": [
+   {
+    "id": 52,
+    "productId": 133,
+    "rating": 5,
+    "comment": "So green and calming. I use it every morning.",
+    "status": "approved",
+    "productName": "Matcha Garden",
+    "reviewerName": "Neema",
+    "createdAt": "2026-07-26T09:00:00.000Z"
+   },
+   {
+    "id": 53,
+    "productId": 133,
+    "rating": 4,
+    "comment": "Nice but light. Fine for the price.",
+    "status": "approved",
+    "productName": "Matcha Garden",
+    "reviewerName": "Yusuf",
+    "createdAt": "2026-01-08T09:00:00.000Z"
+   }
+  ],
+  "135": [
+   {
+    "id": 54,
+    "productId": 135,
+    "rating": 5,
+    "comment": "Extraordinary depth. This is what niche should feel like.",
+    "status": "approved",
+    "productName": "Kasbah Noir",
+    "reviewerName": "Salim",
+    "createdAt": "2026-09-04T09:00:00.000Z"
+   },
+   {
+    "id": 55,
+    "productId": 135,
+    "rating": 4,
+    "comment": "Beautiful but very strong. One spray.",
+    "status": "approved",
+    "productName": "Kasbah Noir",
+    "reviewerName": "Amina",
+    "createdAt": "2026-05-19T09:00:00.000Z"
+   },
+   {
+    "id": 56,
+    "productId": 135,
+    "rating": 5,
+    "comment": "The dates make it unique. Everybody asks.",
+    "status": "approved",
+    "productName": "Kasbah Noir",
+    "reviewerName": "Baraka",
+    "createdAt": "2025-12-24T09:00:00.000Z"
+   },
+   {
+    "id": 57,
+    "productId": 135,
+    "rating": 5,
+    "comment": "I save it for weddings and Eid.",
+    "status": "approved",
+    "productName": "Kasbah Noir",
+    "reviewerName": "Fatima",
+    "createdAt": "2025-08-13T09:00:00.000Z"
+   }
+  ],
+  "137": [
+   {
+    "id": 58,
+    "productId": 137,
+    "rating": 5,
+    "comment": "Fresh and elegant. Perfect for the coast.",
+    "status": "approved",
+    "productName": "Neroli Souk",
+    "reviewerName": "Grace",
+    "createdAt": "2026-06-06T09:00:00.000Z"
+   },
+   {
+    "id": 59,
+    "productId": 137,
+    "rating": 4,
+    "comment": "Lovely opening, fades by lunchtime.",
+    "status": "approved",
+    "productName": "Neroli Souk",
+    "reviewerName": "Daniel",
+    "createdAt": "2025-09-28T09:00:00.000Z"
+   }
+  ],
+  "139": [
+   {
+    "id": 60,
+    "productId": 139,
+    "rating": 5,
+    "comment": "A real leather fragrance. Not a soft one.",
+    "status": "approved",
+    "productName": "Cuir de Fès",
+    "reviewerName": "Yusuf",
+    "createdAt": "2026-04-16T09:00:00.000Z"
+   },
+   {
+    "id": 61,
+    "productId": 139,
+    "rating": 4,
+    "comment": "Takes courage to wear. Worth it.",
+    "status": "approved",
+    "productName": "Cuir de Fès",
+    "reviewerName": "Baraka",
+    "createdAt": "2025-11-02T09:00:00.000Z"
+   },
+   {
+    "id": 62,
+    "productId": 139,
+    "rating": 5,
+    "comment": "The rose makes it. Superb.",
+    "status": "approved",
+    "productName": "Cuir de Fès",
+    "reviewerName": "Salim",
+    "createdAt": "2025-05-26T09:00:00.000Z"
+   }
+  ],
+  "141": [
+   {
+    "id": 63,
+    "productId": 141,
+    "rating": 5,
+    "comment": "Gorgeous. Warm and a little mysterious.",
+    "status": "approved",
+    "productName": "Nuit Sauvage",
+    "reviewerName": "Zawadi",
+    "createdAt": "2026-08-28T09:00:00.000Z"
+   },
+   {
+    "id": 64,
+    "productId": 141,
+    "rating": 5,
+    "comment": "The best evening fragrance I own.",
+    "status": "approved",
+    "productName": "Nuit Sauvage",
+    "reviewerName": "Daniel",
+    "createdAt": "2026-03-14T09:00:00.000Z"
+   },
+   {
+    "id": 65,
+    "productId": 141,
+    "rating": 4,
+    "comment": "Quite sweet on me, but beautiful on my sister.",
+    "status": "approved",
+    "productName": "Nuit Sauvage",
+    "reviewerName": "Amina",
+    "createdAt": "2025-10-06T09:00:00.000Z"
+   },
+   {
+    "id": 66,
+    "productId": 141,
+    "rating": 5,
+    "comment": "Lasted through a whole wedding.",
+    "status": "approved",
+    "productName": "Nuit Sauvage",
+    "reviewerName": "Neema",
+    "createdAt": "2025-07-11T09:00:00.000Z"
+   },
+   {
+    "id": 67,
+    "productId": 141,
+    "rating": 4,
+    "comment": "Lovely, slightly heavy for daytime.",
+    "status": "approved",
+    "productName": "Nuit Sauvage",
+    "reviewerName": "Grace",
+    "createdAt": "2025-03-22T09:00:00.000Z"
+   }
+  ],
+  "144": [
+   {
+    "id": 68,
+    "productId": 144,
+    "rating": 5,
+    "comment": "My everyday. Subtle and intimate.",
+    "status": "approved",
+    "productName": "Peau de Lune",
+    "reviewerName": "Aisha",
+    "createdAt": "2026-05-30T09:00:00.000Z"
+   },
+   {
+    "id": 69,
+    "productId": 144,
+    "rating": 4,
+    "comment": "Very soft. I layer it under other fragrances.",
+    "status": "approved",
+    "productName": "Peau de Lune",
+    "reviewerName": "Fatima",
+    "createdAt": "2025-12-09T09:00:00.000Z"
+   },
+   {
+    "id": 70,
+    "productId": 144,
+    "rating": 5,
+    "comment": "The ambrette is beautiful.",
+    "status": "approved",
+    "productName": "Peau de Lune",
+    "reviewerName": "Zawadi",
+    "createdAt": "2025-08-20T09:00:00.000Z"
+   }
+  ],
+  "146": [
+   {
+    "id": 71,
+    "productId": 146,
+    "rating": 5,
+    "comment": "Plum and chocolate without being childish. So good.",
+    "status": "approved",
+    "productName": "Prune Noire",
+    "reviewerName": "Neema",
+    "createdAt": "2026-09-12T09:00:00.000Z"
+   },
+   {
+    "id": 72,
+    "productId": 146,
+    "rating": 4,
+    "comment": "Sweet, but the patchouli saves it.",
+    "status": "approved",
+    "productName": "Prune Noire",
+    "reviewerName": "Grace",
+    "createdAt": "2026-06-25T09:00:00.000Z"
+   },
+   {
+    "id": 73,
+    "productId": 146,
+    "rating": 5,
+    "comment": "I bought the 100ml after one spray.",
+    "status": "approved",
+    "productName": "Prune Noire",
+    "reviewerName": "Amina",
+    "createdAt": "2026-02-09T09:00:00.000Z"
+   }
+  ]
+ },
+ "faq": [
+  {
+   "id": 1,
+   "question": "How long does delivery take?",
+   "answer": "Same-day in Dar es Salaam for orders confirmed before 3pm. Kigamboni next day. Other regions arrive in 2–4 working days by courier.",
+   "sortOrder": 1,
+   "visible": true
+  },
+  {
+   "id": 2,
+   "question": "What does delivery cost?",
+   "answer": "From TZS 8,000 in the city centre to TZS 25,000 by courier to other regions. The exact fee is shown at checkout once you choose your area.",
+   "sortOrder": 2,
+   "visible": true
+  },
+  {
+   "id": 3,
+   "question": "How do I pay?",
+   "answer": "We confirm your order by phone or WhatsApp first, then arrange M-Pesa, bank transfer or cash on delivery. Nothing is charged online.",
+   "sortOrder": 3,
+   "visible": true
+  },
+  {
+   "id": 4,
+   "question": "Can I collect in person?",
+   "answer": "Yes — choose “Dar es Salaam – City Centre” and tell us you would like to collect. We will hold the bottle for 48 hours.",
+   "sortOrder": 4,
+   "visible": true
+  },
+  {
+   "id": 5,
+   "question": "Are the fragrances genuine?",
+   "answer": "Every bottle is bought from the house or its appointed distributor, and arrives in its original sealed box with the manufacturer batch code intact.",
+   "sortOrder": 5,
+   "visible": true
+  },
+  {
+   "id": 6,
+   "question": "Do you sell decants or testers?",
+   "answer": "No. Only full, sealed retail bottles. Travel sprays, where listed, are the house’s own sealed format.",
+   "sortOrder": 6,
+   "visible": true
+  },
+  {
+   "id": 7,
+   "question": "How should I store my bottle?",
+   "answer": "Cool, dark and upright — away from a window and out of the bathroom. Heat and light, not age, are what change a fragrance.",
+   "sortOrder": 7,
+   "visible": true
+  },
+  {
+   "id": 8,
+   "question": "Can I return an unopened bottle?",
+   "answer": "Yes, within 7 days of delivery, provided the seal is unbroken. We refund in full, minus the delivery fee.",
+   "sortOrder": 8,
+   "visible": true
+  },
+  {
+   "id": 9,
+   "question": "What if my order arrives damaged?",
+   "answer": "Message us the same day with a photograph. We replace or refund immediately — you do not pay for the return.",
+   "sortOrder": 9,
+   "visible": true
+  },
+  {
+   "id": 10,
+   "question": "I do not know where to start. Can you help?",
+   "answer": "Yes. Message us on WhatsApp with two fragrances you already like and we will suggest three that might suit you.",
+   "sortOrder": 10,
+   "visible": true
+  },
+  {
+   "id": 11,
+   "question": "Do you offer samples?",
+   "answer": "For orders over TZS 500,000 we include one or two complimentary samples when they are available. Ask us before you order.",
+   "sortOrder": 11,
+   "visible": true
+  }
+ ],
+ "currencies": [
+  {
+   "id": 1,
+   "code": "TZS",
+   "name": "Tanzanian Shilling",
+   "symbol": "TSh",
+   "decimalDigits": 0,
+   "isBase": true,
+   "rateToBase": 1
+  },
+  {
+   "id": 2,
+   "code": "USD",
+   "name": "US Dollar",
+   "symbol": "$",
+   "decimalDigits": 2,
+   "isBase": false,
+   "rateToBase": 2550
+  }
+ ],
+ "coupons": {
+  "EXCLUSIF10": 10,
+  "FIRSTSCENT": 15
+ }
+}
