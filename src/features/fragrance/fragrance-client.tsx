@@ -31,7 +31,8 @@ import { MAX_QUANTITY, useBagHydrated, useBagStore } from "@/hooks/use-bag-store
 import { useMoney } from "@/hooks/use-currency-store";
 import { useUiStore } from "@/hooks/use-ui-store";
 import { useWhatsApp, useWhatsAppPage } from "@/features/whatsapp/use-whatsapp";
-import { formatTzs, productMessage } from "@/features/whatsapp/whatsapp";
+import { formatTzs, productMessage, WHATSAPP_WORDS } from "@/features/whatsapp/whatsapp";
+import { WHATSAPP_LANGUAGE } from "@/constants/whatsapp";
 import { brand } from "@/theme/tokens";
 
 const serif = "var(--font-cormorant), serif";
@@ -266,14 +267,17 @@ export const FragranceClient = ({
   const whatsappText = useCallback(
     () =>
       size
-        ? productMessage({
-            shopName: whatsapp.shopName,
-            productName: fragrance.house ? `${fragrance.name} by ${fragrance.house.name}` : fragrance.name,
-            variant: size.label,
-            price: formatTzs(size.price),
-            quantity,
-            url: `${window.location.origin}/fragrance/${fragrance.slug}`,
-          })
+        ? productMessage(
+            {
+              shopName: whatsapp.shopName,
+              productName: fragrance.house ? `${fragrance.name} by ${fragrance.house.name}` : fragrance.name,
+              variant: size.label,
+              price: formatTzs(size.price),
+              quantity,
+              url: `${window.location.origin}/fragrance/${fragrance.slug}`,
+            },
+            WHATSAPP_LANGUAGE,
+          )
         : null,
     [whatsapp.shopName, fragrance.name, fragrance.house, fragrance.slug, size, quantity],
   );
@@ -453,10 +457,10 @@ export const FragranceClient = ({
                 onClick={() =>
                   whatsapp.open(whatsappText() ?? "", whatsappClick, { name: fragrance.name, price: size.price })
                 }
-                aria-label={`Ask about or order ${fragrance.name} on WhatsApp`}
+                aria-label={`${WHATSAPP_WORDS[WHATSAPP_LANGUAGE].productButton}: ${fragrance.name}`}
                 sx={{ mt: 3, display: "inline-flex", alignItems: "center", gap: 1, typography: "eyebrowSm", color: brand.cognac, "&:hover": { color: brand.ink } }}
               >
-                <WhatsAppIcon size={14} strokeWidth={1.5} aria-hidden /> Uliza / Agiza kwa WhatsApp
+                <WhatsAppIcon size={14} strokeWidth={1.5} aria-hidden /> {WHATSAPP_WORDS[WHATSAPP_LANGUAGE].productButton}
               </ButtonBase>
             ) : null}
 

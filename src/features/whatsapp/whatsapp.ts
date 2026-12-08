@@ -34,46 +34,87 @@ export const toWhatsAppNumber = (
 export const whatsappUrl = (number: string, text: string): string =>
   `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
 
-/** "Habari Zurie, ninapenda Saddle Bag (Brown) — TSh 85,000. Idadi: 2. https://…" */
-export const productMessage = ({
-  shopName,
-  productName,
-  variant,
-  price,
-  quantity,
-  url,
-}: {
+/**
+ * The languages a shop's WhatsApp words come in. The site's own language
+ * picks one (constants/whatsapp.ts → WHATSAPP_LANGUAGE): English while the
+ * website is English (retest 2026-12-08), Swahili ready for when the site
+ * offers it as a choice.
+ */
+export type WhatsAppLanguage = "en" | "sw";
+
+type ProductWords = {
   shopName: string;
   productName: string;
   variant?: string | null;
   price: string;
   quantity: number;
   url: string;
-}): string =>
-  `Habari ${shopName}, ninapenda ${productName}${variant ? ` (${variant})` : ""} — ${price}. Idadi: ${Math.max(1, quantity)}. ${url}`.trim();
-
-/** "Habari Zurie, nina swali kuhusu mikoba yenu." */
-export const generalMessage = (shopName: string, topic: string): string =>
-  `Habari ${shopName}, nina swali kuhusu ${topic}.`;
-
-/** "Habari, nimeweka oda ORD-000123 — Saddle Bag ×2, Tote ×1 — jumla TSh 190,000." */
-export const orderMessage = ({
-  orderNumber,
-  items,
-  total,
-}: {
+};
+type OrderWords = {
+  shopName: string;
   orderNumber: string;
   items: Array<{ name: string; quantity: number; variant?: string | null }>;
   total: string;
-}): string => {
-  const lines = items
+};
+
+const orderLines = (items: OrderWords["items"]) =>
+  items
     .map(
       (item) =>
         `${item.name}${item.variant ? ` (${item.variant})` : ""} ×${item.quantity}`,
     )
     .join(", ");
-  return `Habari, nimeweka oda ${orderNumber}${lines ? ` — ${lines}` : ""} — jumla ${total}.`;
-};
+
+/** Every word the WhatsApp feature shows or prefills, per language. */
+export const WHATSAPP_WORDS = {
+  en: {
+    productButton: "Ask a question or order on WhatsApp",
+    floatGeneral: "Chat with us on WhatsApp",
+    floatProduct: "Ask about this piece on WhatsApp",
+    confirmOrder: "Confirm your order on WhatsApp",
+    general: (shopName: string, topic: string) =>
+      `Hello ${shopName}, I'd like to ask about ${topic}.`,
+    product: ({ shopName, productName, variant, price, quantity, url }: ProductWords) => {
+      const details = [variant, quantity > 1 ? `quantity ${quantity}` : null, price]
+        .filter(Boolean)
+        .join(", ");
+      return `Hello ${shopName}, I'm interested in the ${productName} (${details}): ${url}. Is it available?`;
+    },
+    order: ({ shopName, orderNumber, items, total }: OrderWords) => {
+      const lines = orderLines(items);
+      return `Hello ${shopName}, I've just placed order ${orderNumber}${lines ? ` (${lines})` : ""}, total ${total}. Could you confirm it?`;
+    },
+  },
+  sw: {
+    productButton: "Uliza / Agiza kwa WhatsApp",
+    floatGeneral: "Ongea nasi kwa WhatsApp",
+    floatProduct: "Uliza kuhusu bidhaa hii kwa WhatsApp",
+    confirmOrder: "Thibitisha oda kwa WhatsApp",
+    general: (shopName: string, topic: string) =>
+      `Habari ${shopName}, nina swali kuhusu ${topic}.`,
+    product: ({ shopName, productName, variant, price, quantity, url }: ProductWords) =>
+      `Habari ${shopName}, ninapenda ${productName}${variant ? ` (${variant})` : ""} — ${price}. Idadi: ${Math.max(1, quantity)}. ${url}`,
+    order: ({ shopName, orderNumber, items, total }: OrderWords) => {
+      const lines = orderLines(items);
+      return `Habari ${shopName}, nimeweka oda ${orderNumber}${lines ? ` — ${lines}` : ""} — jumla ${total}.`;
+    },
+  },
+} as const;
+
+/** "Hello Zuriè, I'm interested in the Saddle Bag (TSh 85,000): https://…. Is it available?" */
+export const productMessage = (words: ProductWords, lang: WhatsAppLanguage = "en"): string =>
+  WHATSAPP_WORDS[lang].product(words);
+
+/** "Hello Zuriè, I'd like to ask about your handbags." */
+export const generalMessage = (
+  shopName: string,
+  topic: string,
+  lang: WhatsAppLanguage = "en",
+): string => WHATSAPP_WORDS[lang].general(shopName, topic);
+
+/** "Hello Zuriè, I've just placed order ORD-000123 (Saddle Bag ×2), total TSh 190,000. Could you confirm it?" */
+export const orderMessage = (words: OrderWords, lang: WhatsAppLanguage = "en"): string =>
+  WHATSAPP_WORDS[lang].order(words);
 
 /** What a click tells Hawili (POST storefront/enquiries/whatsapp). */
 export type WhatsAppClick = {

@@ -13,7 +13,8 @@ import { Eyebrow, Frame } from "@/components/ui/primitives";
 import { readLastOrder, type LastOrder } from "@/features/cart/last-order";
 import { useMoney } from "@/hooks/use-currency-store";
 import { useWhatsApp } from "@/features/whatsapp/use-whatsapp";
-import { formatTzs, orderMessage } from "@/features/whatsapp/whatsapp";
+import { formatTzs, orderMessage, WHATSAPP_WORDS } from "@/features/whatsapp/whatsapp";
+import { WHATSAPP_LANGUAGE } from "@/constants/whatsapp";
 import { ApiError } from "@/services/api/client";
 import { orderService } from "@/services/orders/order.service";
 import { brand } from "@/theme/tokens";
@@ -205,19 +206,23 @@ export const OrderConfirmationClient = ({ orderNumber }: { orderNumber: string }
                 variant="contained"
                 onClick={() =>
                   whatsapp.open(
-                    orderMessage({
-                      orderNumber: order.orderNumber,
-                      items: lines.map((line) => ({ name: line.name, quantity: line.quantity, variant: line.sizeLabel })),
-                      total: formatTzs(total),
-                    }),
+                    orderMessage(
+                      {
+                        shopName: whatsapp.shopName,
+                        orderNumber: order.orderNumber,
+                        items: lines.map((line) => ({ name: line.name, quantity: line.quantity, variant: line.sizeLabel })),
+                        total: formatTzs(total),
+                      },
+                      WHATSAPP_LANGUAGE,
+                    ),
                     { orderNumber: order.orderNumber },
                     { name: `Order ${order.orderNumber}`, price: total },
                   )
                 }
-                aria-label={`Confirm order ${order.orderNumber} on WhatsApp`}
+                aria-label={`${WHATSAPP_WORDS[WHATSAPP_LANGUAGE].confirmOrder}: ${order.orderNumber}`}
                 startIcon={<WhatsAppIcon size={16} strokeWidth={1.5} aria-hidden />}
               >
-                Thibitisha kwa WhatsApp
+                {WHATSAPP_WORDS[WHATSAPP_LANGUAGE].confirmOrder}
               </Button>
             ) : null}
             <Button variant="text" component={NextLink} href="/shop" sx={{ mt: 1, mx: "auto", fontSize: 11 }}>

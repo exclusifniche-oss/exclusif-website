@@ -4,13 +4,13 @@ import { usePathname } from "next/navigation";
 import Box from "@mui/material/Box";
 import { WhatsAppIcon } from "@/components/ui/icons";
 import { useWhatsApp, useWhatsAppPage } from "@/features/whatsapp/use-whatsapp";
-import { generalMessage } from "@/features/whatsapp/whatsapp";
-import { WHATSAPP_FLOAT_HIDDEN_ON, WHATSAPP_GENERAL_TOPIC } from "@/constants/whatsapp";
+import { generalMessage, WHATSAPP_WORDS } from "@/features/whatsapp/whatsapp";
+import { WHATSAPP_FLOAT_HIDDEN_ON, WHATSAPP_GENERAL_TOPIC, WHATSAPP_LANGUAGE } from "@/constants/whatsapp";
 import { brand, easeCss } from "@/theme/tokens";
 
 /**
  * The round WhatsApp button, bottom-right on every page but checkout and the
- * order confirmation (which has its own "Thibitisha kwa WhatsApp"). On a
+ * order confirmation (which has its own "Confirm your order on WhatsApp"). On a
  * fragrance page it sends that fragrance's message; elsewhere a general
  * question. Hidden when the shop has no phone labelled WhatsApp in Hawili.
  */
@@ -35,9 +35,9 @@ export const FloatingWhatsApp = () => {
       onClick={() =>
         onProduct && page.message
           ? open(page.message, page.click ?? {}, page.analytics)
-          : open(generalMessage(shopName, WHATSAPP_GENERAL_TOPIC), {})
+          : open(generalMessage(shopName, WHATSAPP_GENERAL_TOPIC[WHATSAPP_LANGUAGE], WHATSAPP_LANGUAGE), {})
       }
-      aria-label={onProduct ? "Ask about this fragrance on WhatsApp" : "Chat with us on WhatsApp"}
+      aria-label={onProduct ? WHATSAPP_WORDS[WHATSAPP_LANGUAGE].floatProduct : WHATSAPP_WORDS[WHATSAPP_LANGUAGE].floatGeneral}
       sx={{
         position: "fixed",
         right: { xs: 16, md: 28 },
