@@ -12,10 +12,10 @@ import { CheckIcon, WhatsAppIcon } from "@/components/ui/icons";
 import { Eyebrow, Frame } from "@/components/ui/primitives";
 import { readLastOrder, type LastOrder } from "@/features/cart/last-order";
 import { useMoney } from "@/hooks/use-currency-store";
-import { useSiteSettings } from "@/providers/settings-provider";
+import { useWhatsApp } from "@/features/whatsapp/use-whatsapp";
+import { formatTzs, orderMessage } from "@/features/whatsapp/whatsapp";
 import { ApiError } from "@/services/api/client";
 import { orderService } from "@/services/orders/order.service";
-import { whatsappLink } from "@/utils/whatsapp";
 import { brand } from "@/theme/tokens";
 
 const serif = "var(--font-cormorant), serif";
@@ -90,7 +90,7 @@ const Lookup = ({ orderNumber, onFound }: { orderNumber: string; onFound: (o: La
 export const OrderConfirmationClient = ({ orderNumber }: { orderNumber: string }) => {
   const [state, setState] = useState<LastOrder | null | undefined>(undefined);
   const { format } = useMoney();
-  const { whatsappNumber } = useSiteSettings();
+  const whatsapp = useWhatsApp();
 
   useEffect(() => setState(readLastOrder(orderNumber)), [orderNumber]);
 
@@ -200,19 +200,24 @@ export const OrderConfirmationClient = ({ orderNumber }: { orderNumber: string }
             </Box>
           ))}
           <Box sx={{ mt: 3.5, display: "grid", gap: 1.25 }}>
-            {whatsappNumber ? (
+            {whatsapp.number ? (
               <Button
                 variant="contained"
-                component="a"
-                href={whatsappLink(
-                  whatsappNumber,
-                  `Hello Exclusif, I have just placed order ${order.orderNumber}.${delivery.address ? ` Delivery to: ${delivery.address}${delivery.zoneLabel ? ` (${delivery.zoneLabel})` : ""}.` : ""}`,
-                )}
-                target="_blank"
-                rel="noreferrer"
-                startIcon={<WhatsAppIcon size={16} strokeWidth={1.5} />}
+                onClick={() =>
+                  whatsapp.open(
+                    orderMessage({
+                      orderNumber: order.orderNumber,
+                      items: lines.map((line) => ({ name: line.name, quantity: line.quantity, variant: line.sizeLabel })),
+                      total: formatTzs(total),
+                    }),
+                    { orderNumber: order.orderNumber },
+                    { name: `Order ${order.orderNumber}`, price: total },
+                  )
+                }
+                aria-label={`Confirm order ${order.orderNumber} on WhatsApp`}
+                startIcon={<WhatsAppIcon size={16} strokeWidth={1.5} aria-hidden />}
               >
-                Message us on WhatsApp
+                Thibitisha kwa WhatsApp
               </Button>
             ) : null}
             <Button variant="text" component={NextLink} href="/shop" sx={{ mt: 1, mx: "auto", fontSize: 11 }}>

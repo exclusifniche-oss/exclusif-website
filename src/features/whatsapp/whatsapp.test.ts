@@ -1,0 +1,71 @@
+import { describe, expect, it } from "vitest";
+import {
+  formatTzs,
+  generalMessage,
+  orderMessage,
+  pickWhatsAppPhone,
+  productMessage,
+  toWhatsAppNumber,
+  whatsappUrl,
+} from "@/features/whatsapp/whatsapp";
+
+describe("whatsapp", () => {
+  it("prices in shillings", () => {
+    expect(formatTzs(85000)).toBe("TSh 85,000");
+    expect(formatTzs(1250000.4)).toBe("TSh 1,250,000");
+  });
+
+  it("uses only the phone labelled WhatsApp", () => {
+    expect(
+      pickWhatsAppPhone([
+        { label: "Shop", value: "0711 000 000" },
+        { label: "WhatsApp orders", value: "0718 123 456" },
+      ]),
+    ).toBe("0718 123 456");
+    expect(pickWhatsAppPhone([{ label: "Shop", value: "0711 000 000" }])).toBe(
+      "",
+    );
+  });
+
+  it("turns a local number into wa.me's international digits", () => {
+    expect(toWhatsAppNumber("0718 123 456")).toBe("255718123456");
+    expect(toWhatsAppNumber("+255 718-123-456")).toBe("255718123456");
+    expect(toWhatsAppNumber("00255718123456")).toBe("255718123456");
+    expect(toWhatsAppNumber("718123456")).toBe("255718123456");
+    expect(toWhatsAppNumber("")).toBeNull();
+    expect(toWhatsAppNumber("12345")).toBeNull();
+  });
+
+  it("prefills the product, order and general messages", () => {
+    expect(
+      productMessage({
+        shopName: "Zurie",
+        productName: "Saddle Bag",
+        variant: "Brown",
+        price: "TSh 85,000",
+        quantity: 2,
+        url: "https://zurie.co.tz/shop/saddle-bag",
+      }),
+    ).toBe(
+      "Habari Zurie, ninapenda Saddle Bag (Brown) — TSh 85,000. Idadi: 2. https://zurie.co.tz/shop/saddle-bag",
+    );
+    expect(generalMessage("Zurie", "mikoba yenu")).toBe(
+      "Habari Zurie, nina swali kuhusu mikoba yenu.",
+    );
+    expect(
+      orderMessage({
+        orderNumber: "ORD-000123",
+        items: [
+          { name: "Saddle Bag", quantity: 2, variant: "Brown" },
+          { name: "Tote", quantity: 1 },
+        ],
+        total: "TSh 190,000",
+      }),
+    ).toBe(
+      "Habari, nimeweka oda ORD-000123 — Saddle Bag (Brown) ×2, Tote ×1 — jumla TSh 190,000.",
+    );
+    expect(whatsappUrl("255718123456", "Habari & karibu")).toBe(
+      "https://wa.me/255718123456?text=Habari%20%26%20karibu",
+    );
+  });
+});

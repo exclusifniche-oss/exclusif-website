@@ -26,8 +26,8 @@ export const SettingsProvider = ({
   settings,
 }: PropsWithChildren<{ settings: ResolvedSettings }>) => {
   const { contact } = settings;
-  const whatsapp =
-    contact.phones.find((p) => p.label.toLowerCase().includes("whatsapp")) ?? contact.phones[0];
+  // Only a phone LABELLED WhatsApp: with none, no WhatsApp button shows.
+  const whatsapp = contact.phones.find((p) => p.label.toLowerCase().includes("whatsapp"));
   const instagram = contact.socialLinks.find((s) => s.platform.toLowerCase().includes("instagram"));
 
   return (

@@ -3,33 +3,52 @@
 import { usePathname } from "next/navigation";
 import Box from "@mui/material/Box";
 import { WhatsAppIcon } from "@/components/ui/icons";
-import { useSiteSettings } from "@/providers/settings-provider";
-import { whatsappLink } from "@/utils/whatsapp";
+import { useWhatsApp, useWhatsAppPage } from "@/features/whatsapp/use-whatsapp";
+import { generalMessage } from "@/features/whatsapp/whatsapp";
+import { WHATSAPP_FLOAT_HIDDEN_ON, WHATSAPP_GENERAL_TOPIC } from "@/constants/whatsapp";
 import { brand, easeCss } from "@/theme/tokens";
 
-// The fragrance page has its own "Ask a fragrance advisor" link, and on
-// phones its sticky add-to-bag bar sits where this button would.
-const HIDDEN_ON = ["/cart", "/order-confirmation", "/fragrance/"];
-
+/**
+ * The round WhatsApp button, bottom-right on every page but checkout and the
+ * order confirmation (which has its own "Thibitisha kwa WhatsApp"). On a
+ * fragrance page it sends that fragrance's message; elsewhere a general
+ * question. Hidden when the shop has no phone labelled WhatsApp in Hawili.
+ */
 export const FloatingWhatsApp = () => {
-  const pathname = usePathname();
-  const { whatsappNumber } = useSiteSettings();
-  if (!whatsappNumber || HIDDEN_ON.some((p) => pathname.startsWith(p))) return null;
+  const pathname = usePathname() ?? "";
+  const { number, open, shopName } = useWhatsApp();
+  const page = useWhatsAppPage();
+
+  if (
+    !number ||
+    WHATSAPP_FLOAT_HIDDEN_ON.includes(pathname) ||
+    pathname.startsWith("/order-confirmation")
+  ) {
+    return null;
+  }
+  const onProduct = page.message !== null && pathname.startsWith("/fragrance/");
 
   return (
     <Box
-      component="a"
-      href={whatsappLink(whatsappNumber, "Hello Exclusif, I would like some advice on a fragrance.")}
-      target="_blank"
-      rel="noreferrer"
-      aria-label="Chat with us on WhatsApp"
+      component="button"
+      type="button"
+      onClick={() =>
+        onProduct && page.message
+          ? open(page.message, page.click ?? {}, page.analytics)
+          : open(generalMessage(shopName, WHATSAPP_GENERAL_TOPIC), {})
+      }
+      aria-label={onProduct ? "Ask about this fragrance on WhatsApp" : "Chat with us on WhatsApp"}
       sx={{
         position: "fixed",
         right: { xs: 16, md: 28 },
-        bottom: { xs: 16, md: 28 },
+        // On phones the fragrance page's sticky add-to-bag bar sits at the bottom.
+        bottom: { xs: onProduct ? 88 : 16, md: 28 },
         zIndex: 30,
         width: 52,
         height: 52,
+        p: 0,
+        border: 0,
+        cursor: "pointer",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -40,7 +59,7 @@ export const FloatingWhatsApp = () => {
         "&:hover": { bgcolor: brand.cognac, transform: "translateY(-2px)" },
       }}
     >
-      <WhatsAppIcon size={22} strokeWidth={1.5} />
+      <WhatsAppIcon size={22} strokeWidth={1.5} aria-hidden />
     </Box>
   );
 };

@@ -2,7 +2,7 @@
 
 import NextLink from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Accordion from "@mui/material/Accordion";
 import AccordionDetails from "@mui/material/AccordionDetails";
 import AccordionSummary from "@mui/material/AccordionSummary";
@@ -30,8 +30,8 @@ import { Stars } from "@/features/fragrance/stars";
 import { MAX_QUANTITY, useBagHydrated, useBagStore } from "@/hooks/use-bag-store";
 import { useMoney } from "@/hooks/use-currency-store";
 import { useUiStore } from "@/hooks/use-ui-store";
-import { useSiteSettings } from "@/providers/settings-provider";
-import { whatsappLink } from "@/utils/whatsapp";
+import { useWhatsApp, useWhatsAppPage } from "@/features/whatsapp/use-whatsapp";
+import { formatTzs, productMessage } from "@/features/whatsapp/whatsapp";
 import { brand } from "@/theme/tokens";
 
 const serif = "var(--font-cormorant), serif";
@@ -258,7 +258,33 @@ export const FragranceClient = ({
   const { format } = useMoney();
   const addToBag = useAddToBag();
   const router = useRouter();
-  const { whatsappNumber } = useSiteSettings();
+  const whatsapp = useWhatsApp();
+  const setWhatsAppPage = useWhatsAppPage((s) => s.set);
+  // The WhatsApp message (shared design with Zurie): the server's price for
+  // the chosen size, the quantity and this page's link; the floating button
+  // sends the same while this page is open.
+  const whatsappText = useCallback(
+    () =>
+      size
+        ? productMessage({
+            shopName: whatsapp.shopName,
+            productName: fragrance.house ? `${fragrance.name} by ${fragrance.house.name}` : fragrance.name,
+            variant: size.label,
+            price: formatTzs(size.price),
+            quantity,
+            url: `${window.location.origin}/fragrance/${fragrance.slug}`,
+          })
+        : null,
+    [whatsapp.shopName, fragrance.name, fragrance.house, fragrance.slug, size, quantity],
+  );
+  const whatsappClick = useMemo(
+    () => ({ productId: size ? Number(size.productId) || null : null, variantLabel: size?.label ?? null, quantity }),
+    [size, quantity],
+  );
+  useEffect(() => {
+    setWhatsAppPage(whatsappText(), whatsappClick, size ? { name: fragrance.name, price: size.price } : null);
+    return () => setWhatsAppPage(null, null, null);
+  }, [setWhatsAppPage, whatsappText, whatsappClick, fragrance.name, size]);
   const hydrated = useBagHydrated();
   const wished = useBagStore((s) => s.wishlist.includes(fragrance.slug));
   const toggleWishlist = useBagStore((s) => s.toggleWishlist);
@@ -422,19 +448,16 @@ export const FragranceClient = ({
               </ButtonBase>
             </Box>
 
-            {whatsappNumber ? (
-              <Box
-                component="a"
-                href={whatsappLink(
-                  whatsappNumber,
-                  `Hello Exclusif, I have a question about ${fragrance.name}${fragrance.house ? ` by ${fragrance.house.name}` : ""}${size ? ` (${size.label})` : ""}.`,
-                )}
-                target="_blank"
-                rel="noreferrer"
+            {whatsapp.number && size ? (
+              <ButtonBase
+                onClick={() =>
+                  whatsapp.open(whatsappText() ?? "", whatsappClick, { name: fragrance.name, price: size.price })
+                }
+                aria-label={`Ask about or order ${fragrance.name} on WhatsApp`}
                 sx={{ mt: 3, display: "inline-flex", alignItems: "center", gap: 1, typography: "eyebrowSm", color: brand.cognac, "&:hover": { color: brand.ink } }}
               >
-                <WhatsAppIcon size={14} strokeWidth={1.5} /> Ask a fragrance advisor on WhatsApp
-              </Box>
+                <WhatsAppIcon size={14} strokeWidth={1.5} aria-hidden /> Uliza / Agiza kwa WhatsApp
+              </ButtonBase>
             ) : null}
 
             {deliveryPolicy ? (
