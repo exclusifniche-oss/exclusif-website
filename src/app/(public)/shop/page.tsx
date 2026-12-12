@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Frame, PageTitle } from "@/components/ui/primitives";
 import { parseShopQuery, runShopQuery, shopFacets } from "@/features/catalog/query";
 import { ScentGuide } from "@/features/shop/scent-guide";
+import { guidePicks } from "@/features/shop/scent-guide-logic";
 import { ShopClient } from "@/features/shop/shop-client";
 import { buildMetadata } from "@/lib/metadata";
 import { getCatalog } from "@/services/catalog/catalog.service";
@@ -32,17 +33,7 @@ export default async function ShopPage({ searchParams }: Props) {
   const { houses, fragrances } = await getCatalog();
   const { items, total } = runShopQuery(fragrances, query);
   const facets = shopFacets(fragrances, houses);
-  const picks = fragrances
-    .filter((f) => f.inStock)
-    .map((f) => ({
-      slug: f.slug,
-      name: f.name,
-      houseName: f.house?.name ?? null,
-      family: f.family,
-      image: f.images[0] ?? null,
-      priceFrom: f.priceFrom,
-      multipleSizes: f.sizes.length > 1,
-    }));
+  const picks = guidePicks(fragrances);
 
   return (
     <Frame>

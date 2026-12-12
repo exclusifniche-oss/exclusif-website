@@ -55,6 +55,16 @@ const num = (value: string | string[] | undefined): number | null => {
 const one = (value: string | string[] | undefined) =>
   (Array.isArray(value) ? value[0] : value) ?? "";
 
+/** The shop's own words for the URL's "men"/"women", so the filter shows them ticked. */
+const GENDER_WORDS: Record<string, string> = {
+  men: "Masculine",
+  male: "Masculine",
+  women: "Feminine",
+  female: "Feminine",
+};
+
+const canonicalGender = (value: string) => GENDER_WORDS[value.trim().toLowerCase()] ?? value;
+
 export const parseShopQuery = (params: SearchParamsLike): ShopQuery => {
   const sort = one(params.sort) as ShopSort;
   const collection = one(params.collection);
@@ -62,7 +72,7 @@ export const parseShopQuery = (params: SearchParamsLike): ShopQuery => {
   return {
     houses: list(params.house),
     families: list(params.family),
-    genders: list(params.gender),
+    genders: list(params.gender).map(canonicalGender),
     concentrations: list(params.concentration),
     sizes: list(params.size).map(Number).filter((n) => Number.isFinite(n) && n > 0),
     min: num(params.min),

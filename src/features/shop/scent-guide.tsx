@@ -11,11 +11,29 @@ import IconButton from "@mui/material/IconButton";
 import Typography from "@mui/material/Typography";
 import { ArrowLeftIcon, CloseIcon, ICON, SparklesIcon } from "@/components/ui/icons";
 import { Eyebrow } from "@/components/ui/primitives";
-import { SCENT_FAMILIES, familyBySlug } from "@/features/catalog/families";
+import { familyBySlug } from "@/features/catalog/families";
+import { guideResult, type Budget, type GuideAnswers, type GuidePick } from "@/features/shop/scent-guide-logic";
 import { useMoney } from "@/hooks/use-currency-store";
 import { brand } from "@/theme/tokens";
 
-const QUESTIONS = [
+/**
+ * Budget limits in TZS, compared with each fragrance's cheapest size.
+ * Change them here; the answers' wording follows.
+ */
+const BUDGET_LOW = 500_000;
+const BUDGET_HIGH = 1_000_000;
+
+const tzs = (amount: number) => `TZS ${amount.toLocaleString("en-US")}`;
+
+/** Question 1: who it is for. Unisex suits both, as on /shop (matchesGender). */
+const GENDER_OPTIONS: { label: string; gender: string | null; param: string | null }[] = [
+  { label: "For him", gender: "Masculine", param: "men" },
+  { label: "For her", gender: "Feminine", param: "women" },
+  { label: "For anyone", gender: null, param: null },
+];
+
+/** Questions 2–4: the notes. Each answer scores the families it lists. */
+const SCENT_QUESTIONS = [
   {
     prompt: "Which direction pulls you in first?",
     options: [
@@ -45,36 +63,49 @@ const QUESTIONS = [
   },
 ];
 
-export type GuidePick = {
-  slug: string;
-  name: string;
-  houseName: string | null;
-  family: string | null;
-  image: string | null;
-  priceFrom: number;
-  multipleSizes: boolean;
+/** Question 5: the budget. */
+const BUDGET_OPTIONS: { label: string; budget: Budget | null }[] = [
+  { label: `Under ${tzs(BUDGET_LOW)}`, budget: { min: null, max: BUDGET_LOW, exclusive: true } },
+  { label: `${tzs(BUDGET_LOW)} – ${BUDGET_HIGH.toLocaleString("en-US")}`, budget: { min: BUDGET_LOW, max: BUDGET_HIGH } },
+  { label: `Over ${tzs(BUDGET_HIGH)}`, budget: { min: BUDGET_HIGH, max: null, exclusive: true } },
+  { label: "Any budget", budget: null },
+];
+
+/** Every step in order: who, the three scent questions, the budget. */
+const STEPS: { prompt: string; options: { label: string }[] }[] = [
+  { prompt: "Who is it for?", options: GENDER_OPTIONS },
+  ...SCENT_QUESTIONS,
+  { prompt: "What would you like to spend?", options: BUDGET_OPTIONS },
+];
+
+/** The answers (one option index per step) as the guide's rules read them. */
+const readAnswers = (answers: number[]): GuideAnswers => {
+  const who = GENDER_OPTIONS[answers[0]] ?? GENDER_OPTIONS[2];
+  return {
+    gender: who.gender,
+    genderParam: who.param,
+    families: SCENT_QUESTIONS.map((q, i) => q.options[answers[i + 1]]?.families ?? []),
+    budget: BUDGET_OPTIONS[answers[SCENT_QUESTIONS.length + 1]]?.budget ?? null,
+  };
 };
 
-/** Scores the answers; ties go to the family listed first. Only families the shop stocks count. */
-const winningFamily = (answers: string[][], stocked: Set<string>) => {
-  const score = new Map<string, number>();
-  answers.flat().forEach((f) => score.set(f, (score.get(f) ?? 0) + 1));
-  const order = SCENT_FAMILIES.map((f) => f.slug).filter((s) => stocked.has(s));
-  return [...order].sort((a, b) => (score.get(b) ?? 0) - (score.get(a) ?? 0))[0] ?? null;
-};
+const COUNT_WORDS = ["None", "One", "Two", "Three"];
+
+export type { GuidePick };
 
 export const ScentGuide = ({ picks }: { picks: GuidePick[] }) => {
   const [open, setOpen] = useState(false);
-  const [answers, setAnswers] = useState<string[][]>([]);
+  const [answers, setAnswers] = useState<number[]>([]);
   const { format } = useMoney();
   const stocked = new Set(picks.map((p) => p.family).filter((f): f is string => Boolean(f)));
   if (stocked.size === 0) return null;
 
   const step = answers.length;
-  const done = step >= QUESTIONS.length;
-  const family = done ? winningFamily(answers, stocked) : null;
+  const done = step >= STEPS.length;
+  const result = done ? guideResult(picks, readAnswers(answers)) : null;
+  const family = result?.family ?? null;
   const familyInfo = familyBySlug(family);
-  const results = picks.filter((p) => p.family === family).slice(0, 3);
+  const results = result?.picks ?? [];
   const reset = () => setAnswers([]);
 
   return (
@@ -99,7 +130,7 @@ export const ScentGuide = ({ picks }: { picks: GuidePick[] }) => {
             Not sure where to begin?
           </Typography>
           <Typography sx={{ mt: 1, fontSize: 14, color: brand.muted, lineHeight: 1.7 }}>
-            Answer 3 short questions about the notes you love and we will point you to three fragrances worth trying first.
+            Answer 5 short questions about the notes you love and we will point you to three fragrances worth trying first.
           </Typography>
         </Box>
         <Box sx={{ textAlign: { md: "right" }, width: { xs: "100%", md: "auto" } }}>
@@ -115,7 +146,7 @@ export const ScentGuide = ({ picks }: { picks: GuidePick[] }) => {
             Find your fragrance
           </Button>
           <Typography variant="eyebrowSm" component="p" sx={{ mt: 1.5, color: brand.muted }}>
-            About 30 seconds
+            About 45 seconds
           </Typography>
         </Box>
       </Box>
@@ -126,7 +157,7 @@ export const ScentGuide = ({ picks }: { picks: GuidePick[] }) => {
             <Box>
               <Eyebrow small>The scent guide</Eyebrow>
               <Eyebrow small sx={{ mt: 0.5 }}>
-                {done ? "Your direction" : `Question ${step + 1} of ${QUESTIONS.length}`}
+                {done ? "Your direction" : `Question ${step + 1} of ${STEPS.length}`}
               </Eyebrow>
             </Box>
             <IconButton aria-label="Close the scent guide" onClick={() => setOpen(false)} sx={{ mr: -1.25, mt: -1 }}>
@@ -137,13 +168,13 @@ export const ScentGuide = ({ picks }: { picks: GuidePick[] }) => {
           {!done ? (
             <>
               <Typography id="scent-guide-title" variant="h2" sx={{ mt: 4, mb: 3, fontSize: { xs: 28, md: 36 } }}>
-                {QUESTIONS[step].prompt}
+                {STEPS[step].prompt}
               </Typography>
               <Box sx={{ display: "grid", gap: 1 }}>
-                {QUESTIONS[step].options.map((option) => (
+                {STEPS[step].options.map((option, index) => (
                   <ButtonBase
                     key={option.label}
-                    onClick={() => setAnswers([...answers, option.families])}
+                    onClick={() => setAnswers([...answers, index])}
                     sx={{
                       justifyContent: "flex-start",
                       textAlign: "left",
@@ -170,8 +201,20 @@ export const ScentGuide = ({ picks }: { picks: GuidePick[] }) => {
               <Typography id="scent-guide-title" variant="h2" sx={{ mt: 4, fontSize: { xs: 30, md: 40 } }}>
                 {familyInfo?.name ?? "Your picks"}
               </Typography>
-              {familyInfo ? (
-                <Typography sx={{ mt: 1, color: brand.muted, fontSize: 15 }}>{familyInfo.blurb} Three to try first:</Typography>
+              {familyInfo && results.length ? (
+                <Typography sx={{ mt: 1, color: brand.muted, fontSize: 15 }}>
+                  {familyInfo.blurb} {COUNT_WORDS[results.length]} to try first:
+                </Typography>
+              ) : null}
+              {!results.length ? (
+                <Typography sx={{ mt: 1, color: brand.muted, fontSize: 15 }}>
+                  Nothing in the shop suits that just yet.
+                </Typography>
+              ) : null}
+              {result?.note ? (
+                <Typography role="status" sx={{ mt: 1, color: brand.cognac, fontSize: 13 }}>
+                  {result.note}
+                </Typography>
               ) : null}
               <Box sx={{ mt: 3, display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(3, 1fr)" }, gap: 2 }}>
                 {results.map((pick) => (
@@ -203,8 +246,8 @@ export const ScentGuide = ({ picks }: { picks: GuidePick[] }) => {
                 ))}
               </Box>
               <Box sx={{ mt: 4, display: "flex", flexWrap: "wrap", gap: 1.5 }}>
-                <Button variant="contained" component={NextLink} href={`/shop?family=${family}`} onClick={() => setOpen(false)}>
-                  See all {familyInfo?.name ?? ""}
+                <Button variant="contained" component={NextLink} href={result?.shopHref ?? "/shop"} onClick={() => setOpen(false)}>
+                  {familyInfo ? `See all ${familyInfo.name}` : "See the shop"}
                 </Button>
                 <Button variant="outlined" onClick={reset}>
                   Start again
