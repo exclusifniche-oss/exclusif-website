@@ -3,7 +3,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { FragranceClient } from "@/features/fragrance/fragrance-client";
 import { JsonLd } from "@/components/json-ld";
 import { buildMetadata } from "@/lib/metadata";
-import { pageTitle, productTitle, sizePhrase } from "@/lib/seo";
+import { productPageTitle } from "@/lib/seo";
 import { breadcrumbLd, productLd } from "@/lib/structured-data";
 import { getRequestOrigin } from "@/lib/site-origin";
 import {
@@ -25,9 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const houseName = fragrance.house?.name ?? null;
   const by = houseName ? ` by ${houseName}` : "";
   return buildMetadata({
-    fullTitle: fragrance.seoTitle?.trim()
-      ? pageTitle(fragrance.seoTitle)
-      : productTitle(fragrance.name, houseName, sizePhrase(fragrance.sizes)),
+    fullTitle: productPageTitle(fragrance.seoTitle, fragrance.name, houseName, fragrance.sizes),
     description:
       fragrance.seoDescription ||
       [`${fragrance.name}${by}`, fragrance.tagline, fragrance.concentration, fragrance.keyNotes.length ? `Notes of ${fragrance.keyNotes.join(", ")}` : null]

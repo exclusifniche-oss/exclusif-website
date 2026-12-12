@@ -4,6 +4,6 @@ import { renderRootSitemap } from "@/lib/sitemap";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const { origin, entries } = await loadSitemap();
-  return xmlResponse(renderRootSitemap(entries, origin));
+  const { origin, entries, cacheable } = await loadSitemap();
+  return xmlResponse(renderRootSitemap(entries, origin), 200, cacheable);
 }

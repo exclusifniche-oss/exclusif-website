@@ -7,6 +7,7 @@ import {
   TITLE_MAX,
   fitDescription,
   pageTitle,
+  productPageTitle,
   productTitle,
   sizePhrase,
 } from "./seo";
@@ -43,6 +44,16 @@ describe("titles", () => {
     expect(longest).toBe(`${"A".repeat(30)} | ${BRAND_NAME}`);
     const huge = productTitle("Word ".repeat(20), "House", "50 ml");
     expect(huge.length).toBeLessThanOrEqual(TITLE_MAX);
+  });
+
+  it("a product page keeps a SEO title that fits, else uses the standard form", () => {
+    const sizes = [{ ml: 100, label: "100ml" }];
+    expect(productPageTitle("Guidance 46 Extrait", "Guidance 46", "Amouage", sizes)).toBe("Guidance 46 Extrait | Exclusif Niche");
+    expect(productPageTitle("Guidance 46 Extrait de Parfum 100ml by Amouage", "Guidance 46", "Amouage", sizes)).toBe(
+      "Guidance 46 by Amouage – 100 ml | Exclusif Niche",
+    );
+    expect(productPageTitle(null, "Guidance 46", "Amouage", sizes)).toBe("Guidance 46 by Amouage – 100 ml | Exclusif Niche");
+    expect(productPageTitle("  ", "Guidance 46", null, sizes)).toBe("Guidance 46 – 100 ml | Exclusif Niche");
   });
 
   it("size phrase joins bottle sizes", () => {

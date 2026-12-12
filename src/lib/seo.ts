@@ -74,3 +74,22 @@ export const fitDescription = (text: string | null | undefined, fillers: string[
   }
   return clip(out, DESCRIPTION_MAX);
 };
+
+/**
+ * A product page's title. A SEO title typed in HawiliERP is used while it
+ * fits whole; one that would be cut falls back to "<Product> by <House> –
+ * <size>", so a clipped title never loses the house.
+ */
+export const productPageTitle = (
+  seoTitle: string | null | undefined,
+  name: string,
+  house: string | null,
+  sizes: { ml: number | null; label: string }[],
+): string => {
+  const own = squash(seoTitle ?? "");
+  if (own) {
+    const titled = own.toLowerCase().endsWith(SUFFIX.toLowerCase()) ? own : `${own}${SUFFIX}`;
+    if (titled.length <= TITLE_MAX) return titled;
+  }
+  return productTitle(name, house, sizePhrase(sizes));
+};

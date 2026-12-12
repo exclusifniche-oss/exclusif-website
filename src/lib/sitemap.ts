@@ -56,6 +56,9 @@ export const sitemapEntries = ({ houses, fragrances }: Catalog): SitemapEntry[] 
   ];
 };
 
+/** Whether a sitemap lists any product — one without is not worth keeping. */
+export const hasProducts = (entries: SitemapEntry[]): boolean => entries.some((e) => e.path.startsWith("/fragrance/"));
+
 const escapeXml = (text: string) =>
   text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
 
