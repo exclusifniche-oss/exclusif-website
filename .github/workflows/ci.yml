@@ -1,0 +1,43 @@
+name: CI
+
+# What a change has to pass before it can be deployed: typecheck, lint and
+# the unit tests. Nothing here needs a backend, a database or a browser, so
+# it answers in a couple of minutes.
+#
+# The build + Playwright run moved to .github/workflows/e2e.yml (2026-11-09)
+# because it does need a live backend, and that backend became multi-tenant
+# while CI could not run at all (Actions were blocked from October). A
+# storefront change must not wait on an unrelated backend bootstrap to be
+# rebuilt — deploy.yml fires on THIS workflow.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  checks:
+    name: Typecheck, lint, unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: "npm"
+
+      - run: npm ci --include=dev
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Unit tests
+        run: npm run test
+
+      # The deploy's swap step on a throwaway copy (scripts/swap-build.sh).
+      - name: Deploy swap tests
+        run: bash scripts/test-swap.sh

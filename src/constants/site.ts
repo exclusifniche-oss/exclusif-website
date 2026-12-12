@@ -8,7 +8,12 @@ export const SITE = {
     "Authentic niche fragrances from independent perfume houses, delivered across Tanzania.",
   tagline: "A quiet house for rare fragrance, in Dar es Salaam.",
   city: "Dar es Salaam, Tanzania",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  // The live address: exclusifniche.co.tz (www. redirects to it).
+  url:
+    process.env.NEXT_PUBLIC_SITE_URL ??
+    (process.env.NODE_ENV === "production"
+      ? "https://exclusifniche.co.tz"
+      : "http://localhost:3000"),
   locale: "en_US",
   ogImage: "/images/editorial/hero.webp",
   heroImage: "/images/editorial/hero.webp",

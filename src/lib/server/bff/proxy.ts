@@ -102,7 +102,7 @@ const statefulOrigin = () =>
     process.env.BFF_STATEFUL_ORIGIN ??
     process.env.NEXT_PUBLIC_SITE_URL ??
     (process.env.NODE_ENV === "production"
-      ? "https://exclusif.co.tz"
+      ? "https://exclusifniche.co.tz"
       : "http://localhost:3000")
   ).replace(/\/+$/, "");
 

@@ -79,6 +79,9 @@ Launched: 2023
 
 ## Deploying
 
-Not set up yet — the domain and host are still to be chosen. The Zurie repo's
-`deploy.sh` + GitHub workflow (build on GitHub, unpack on cPanel/Passenger via
-`app.js`) can be copied once they are.
+Live at **https://exclusifniche.co.tz** (www. redirects to it), on cPanel +
+Passenger (`app.js`). The account has no SSH, so GitHub builds the site on
+every green push to `main` and publishes it to the `deploy-build` branch; a
+cron job on the server (`~/bin/exclusif-pull-deploy.sh`) pulls it, checks it
+and runs `./deploy.sh`. One-time setup, everyday commands and what to do when
+a deploy is refused: [docs/RUNBOOK.md](docs/RUNBOOK.md).

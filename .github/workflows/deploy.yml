@@ -1,0 +1,168 @@
+name: Deploy (storefront)
+
+# Builds the storefront here and PUBLISHES the build; the server fetches it
+# and deploys itself. Nothing in this workflow connects to the host.
+#
+# Why pull and not push (the same as the Zurie shop, 2026-11-09): the
+# cPanel account (Netpoa, r7.netpoaservers.com) refuses SSH logins, so
+# nothing can push a build to it. The server can still reach GitHub — this
+# repo is public, so over plain https with no deploy key — so the direction
+# is reversed: this job writes the finished build to the orphan branch
+# `deploy-build`, and ~/bin/exclusif-pull-deploy.sh on the server (cron, every
+# five minutes) notices a new commit there, checks it, and runs ./deploy.sh
+# with it.
+#
+# The build still happens here rather than on the host: the account's 2 GB
+# memory quota covers the live shop as well, and a build there (~1.4 GB,
+# mostly native compiler memory whatever the heap cap) was SIGKILLed
+# whenever the shop was busy.
+#
+# One-time setup (docs/RUNBOOK.md → "Automatic deploy"): add the repo
+# Actions *variable* STOREFRONT_PUBLIC_ENV holding the shop's NEXT_PUBLIC_
+# lines, and install the puller on the server. NEXT_PUBLIC_ values are
+# inlined into the browser bundle, so they are public by definition — no
+# secret belongs in that variable, and nothing here ever prints its
+# contents.
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+# Never let two deploys overlap; a newer one supersedes an in-flight one.
+concurrency:
+  group: deploy-storefront
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Build and publish to deploy-build
+    runs-on: ubuntu-latest
+    # Only for a green CI run (or a manual dispatch) — never deploy red.
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    # The only write this job needs: the deploy-build branch.
+    permissions:
+      contents: write
+    steps:
+      # The commit CI tested — not whatever main is by now.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: "npm"
+
+      # The shop's public settings, from the repo variable. The server
+      # checks that its own .env files hash to the same thing before it
+      # deploys, so a build made with the wrong settings never goes live.
+      - name: Write the shop's public settings
+        env:
+          PUBLIC_ENV: ${{ vars.STOREFRONT_PUBLIC_ENV }}
+        run: |
+          set -euo pipefail
+          printf '%s\n' "$PUBLIC_ENV" | tr -d '\r' | grep '^NEXT_PUBLIC_' > .env.production.local || true
+          count="$(grep -c '^NEXT_PUBLIC_' .env.production.local || true)"
+          if [ "${count:-0}" -eq 0 ]; then
+            echo "::error::The repo variable STOREFRONT_PUBLIC_ENV holds no NEXT_PUBLIC_ lines. Set it under Settings → Secrets and variables → Actions → Variables (see docs/RUNBOOK.md → Automatic deploy). Refusing to build the shop without its own settings."
+            exit 1
+          fi
+          echo "Using $count NEXT_PUBLIC_ settings."
+
+      - name: Install
+        run: npm ci --include=dev
+
+      - name: Build
+        env:
+          NEXT_DIST_DIR: .next.build
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: npm run build
+
+      # The webpack cache stays behind: the server never builds from it.
+      - name: Package the build
+        run: |
+          set -euo pipefail
+          sha="$(git rev-parse HEAD)"
+          echo "$sha" > .next.build/DEPLOY_SHA
+          tar --exclude='.next.build/cache' -czf exclusif-build.tgz .next.build
+
+          size="$(stat -c %s exclusif-build.tgz)"
+          limit=$((80 * 1024 * 1024))
+          if [ "$size" -gt "$limit" ]; then
+            echo "::error::exclusif-build.tgz is $((size / 1024 / 1024)) MB, over the 80 MB ceiling. A branch is not a place for a build this size — find out what grew before raising the limit."
+            exit 1
+          fi
+
+          echo "SHA=$sha" >> "$GITHUB_ENV"
+          echo "Packaged $((size / 1024 / 1024)) MB for $sha."
+
+      # Unpack the tarball itself and check it is a complete build of this
+      # commit — the same check the server makes before the swap
+      # (scripts/swap-build.sh), so an incomplete build is never published.
+      - name: Verify the packaged build
+        run: |
+          set -euo pipefail
+          check_dir="$(mktemp -d)"
+          tar -xzf exclusif-build.tgz -C "$check_dir"
+          source scripts/swap-build.sh
+          if ! problem="$(cd "$check_dir" && build_problem .next.build "$SHA")"; then
+            echo "::error::The packaged build is incomplete: $problem"
+            exit 1
+          fi
+          echo "Packaged build $(cat "$check_dir/.next.build/BUILD_ID") is complete."
+
+      # The fingerprint the server compares its own env files against.
+      #
+      # NORMALISATION — the server repeats this exactly (scripts/pull-deploy.sh).
+      # Change one side and deploys stop until you change the other:
+      #   strip CR, drop blank and comment lines, keep NEXT_PUBLIC_ lines,
+      #   last occurrence of a key wins, sort -u, sha256.
+      - name: Fingerprint the public settings
+        run: |
+          set -euo pipefail
+          tr -d '\r' < .env.production.local \
+            | sed -e '/^[[:space:]]*$/d' -e '/^[[:space:]]*#/d' \
+            | grep '^NEXT_PUBLIC_' \
+            | awk -F= '{ seen[$1] = $0 } END { for (key in seen) print seen[key] }' \
+            | sort -u \
+            | sha256sum | cut -d' ' -f1 > public-env.sha256
+          echo "public-env fingerprint: $(cat public-env.sha256)"
+
+      - name: Write the manifest
+        run: |
+          set -euo pipefail
+          printf '{\n  "sha": "%s",\n  "built_at": "%s",\n  "run_url": "%s"\n}\n' \
+            "$SHA" \
+            "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            > manifest.json
+          cat manifest.json
+
+      # An orphan branch holding only these three files, replaced wholesale
+      # every time: a fresh repository with one commit, force-pushed, so the
+      # branch never accumulates build history (or build sizes).
+      - name: Publish to deploy-build
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          work="$(mktemp -d)"
+          cp exclusif-build.tgz public-env.sha256 manifest.json "$work/"
+          cd "$work"
+          git init -q
+          git checkout -q -b deploy-build
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add exclusif-build.tgz public-env.sha256 manifest.json
+          git commit -q -m "Storefront build $SHA"
+          git push -q --force \
+            "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
+            deploy-build:refs/heads/deploy-build
+          echo "Published $SHA to deploy-build. The server picks it up within five minutes."
+
+      - name: Clean up
+        if: always()
+        run: rm -f .env.production.local
