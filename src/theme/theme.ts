@@ -85,6 +85,16 @@ export const theme = createTheme({
           outline: `2px solid ${brand.cognac}`,
           outlineOffset: 2,
         },
+        // Asked for less motion: every transition and animation settles at once
+        // (card zoom and crossfade, drawers, skeleton shimmer, the bag's beat).
+        "@media (prefers-reduced-motion: reduce)": {
+          "*, *::before, *::after": {
+            animationDuration: "0.01ms !important",
+            animationIterationCount: "1 !important",
+            transitionDuration: "0.01ms !important",
+            scrollBehavior: "auto !important",
+          },
+        },
       },
     },
     // A <button> does not inherit the page font; every button here is Jost.

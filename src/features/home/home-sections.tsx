@@ -225,9 +225,7 @@ export const ProductRow = ({
         }}
       >
         {fragrances.map((f) => (
-          <StaggerItem key={f.slug}>
-            <ProductCard fragrance={f} />
-          </StaggerItem>
+          <ProductCard key={f.slug} fragrance={f} />
         ))}
       </Box>
     </Stagger>

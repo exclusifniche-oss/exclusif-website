@@ -3,6 +3,7 @@ import Image from "next/image";
 import NextLink from "next/link";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
+import { StaggerItem } from "@/components/motion";
 import { Eyebrow, Frame } from "@/components/ui/primitives";
 import { buildMetadata } from "@/lib/metadata";
 import { getHouses } from "@/services/catalog/catalog.service";
@@ -63,38 +64,39 @@ export default async function HousesPage() {
       <Frame sx={{ py: { xs: 6, md: 8 } }}>
         <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr", lg: "repeat(3, 1fr)" }, gap: { xs: 5, md: "56px 24px" } }}>
           {houses.map((house) => (
-            <Box
-              key={house.slug}
-              id={house.slug}
-              component={NextLink}
-              href={`/houses/${house.slug}`}
-              sx={{ scrollMarginTop: 120, display: "block", "&:hover img": { transform: "scale(1.04)" }, "&:hover .house-name": { color: brand.cognac } }}
-            >
-              <Box sx={{ position: "relative", aspectRatio: "4 / 5", overflow: "hidden", bgcolor: "rgba(221,213,202,0.4)" }}>
-                {house.imageUrl ? (
-                  <Image
-                    src={house.imageUrl}
-                    alt={house.name}
-                    fill
-                    sizes="(min-width: 1200px) 33vw, (min-width: 600px) 50vw, 100vw"
-                    style={{ objectFit: "cover", transition: "transform .9s cubic-bezier(0.22,1,0.36,1)" }}
-                  />
+            <StaggerItem key={house.slug}>
+              <Box
+                id={house.slug}
+                component={NextLink}
+                href={`/houses/${house.slug}`}
+                sx={{ scrollMarginTop: 120, display: "block", "&:hover img": { transform: "scale(1.04)" }, "&:hover .house-name": { color: brand.cognac } }}
+              >
+                <Box sx={{ position: "relative", aspectRatio: "4 / 5", overflow: "hidden", bgcolor: "rgba(221,213,202,0.4)" }}>
+                  {house.imageUrl ? (
+                    <Image
+                      src={house.imageUrl}
+                      alt={house.name}
+                      fill
+                      sizes="(min-width: 1200px) 33vw, (min-width: 600px) 50vw, 100vw"
+                      style={{ objectFit: "cover", transition: "transform .9s cubic-bezier(0.22,1,0.36,1)" }}
+                    />
+                  ) : null}
+                </Box>
+                <Box sx={{ mt: 2.5, display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 2 }}>
+                  <Typography className="house-name" sx={{ fontFamily: "var(--font-cormorant), serif", fontSize: 24, lineHeight: 1.2 }}>
+                    {house.name}
+                  </Typography>
+                  <Eyebrow small tone="muted" component="span" sx={{ flexShrink: 0 }}>
+                    {house.fragranceCount} fragrance{house.fragranceCount === 1 ? "" : "s"}
+                  </Eyebrow>
+                </Box>
+                {house.country || house.founded ? (
+                  <Eyebrow small tone="muted" sx={{ mt: 0.75 }}>
+                    {[house.country, house.founded].filter(Boolean).join(" · ")}
+                  </Eyebrow>
                 ) : null}
               </Box>
-              <Box sx={{ mt: 2.5, display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 2 }}>
-                <Typography className="house-name" sx={{ fontFamily: "var(--font-cormorant), serif", fontSize: 24, lineHeight: 1.2 }}>
-                  {house.name}
-                </Typography>
-                <Eyebrow small tone="muted" component="span" sx={{ flexShrink: 0 }}>
-                  {house.fragranceCount} fragrance{house.fragranceCount === 1 ? "" : "s"}
-                </Eyebrow>
-              </Box>
-              {house.country || house.founded ? (
-                <Eyebrow small tone="muted" sx={{ mt: 0.75 }}>
-                  {[house.country, house.founded].filter(Boolean).join(" · ")}
-                </Eyebrow>
-              ) : null}
-            </Box>
+            </StaggerItem>
           ))}
         </Box>
       </Frame>

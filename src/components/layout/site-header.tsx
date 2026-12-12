@@ -2,9 +2,10 @@
 
 import NextLink from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import Box from "@mui/material/Box";
 import IconButton from "@mui/material/IconButton";
+import { keyframes } from "@mui/material/styles";
 import { CurrencyToggle } from "@/components/layout/currency-toggle";
 import { PRIMARY_NAV, isActiveNav } from "@/components/layout/nav-links";
 import { BagIcon, HeartIcon, ICON, MenuIcon, SearchIcon } from "@/components/ui/icons";
@@ -12,6 +13,50 @@ import { UnderlineLink, Wordmark } from "@/components/ui/primitives";
 import { bagCount, useBagHydrated, useBagStore } from "@/hooks/use-bag-store";
 import { useUiStore } from "@/hooks/use-ui-store";
 import { alpha, brand } from "@/theme/tokens";
+
+// A bottle added: the bag gives one small beat and its number pops in.
+// (prefers-reduced-motion stills both — see the theme baseline.)
+const bagBeat = keyframes`
+  0% { transform: scale(1); }
+  35% { transform: scale(1.18); }
+  100% { transform: scale(1); }
+`;
+const badgePop = keyframes`
+  0% { transform: scale(0.4); opacity: 0; }
+  60% { transform: scale(1.15); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+`;
+
+/** How long the bag drawer takes to slide away before the beat can be seen. */
+const DRAWER_EXIT_MS = 250;
+
+/**
+ * Counts each time the bag gains a bottle once it has loaded (never for the
+ * load itself). Adding usually opens the bag drawer, which covers the icon:
+ * the beat then waits until the drawer has gone, so it is seen.
+ */
+const useBagBump = (count: number, ready: boolean, drawerOpen: boolean) => {
+  const previous = useRef<number | null>(null);
+  const owed = useRef(false);
+  const [bump, setBump] = useState(0);
+  useEffect(() => {
+    if (!ready) return;
+    if (previous.current !== null && count > previous.current) {
+      if (drawerOpen) owed.current = true;
+      else setBump((b) => b + 1);
+    }
+    previous.current = count;
+  }, [count, ready, drawerOpen]);
+  useEffect(() => {
+    if (drawerOpen || !owed.current) return;
+    const timer = setTimeout(() => {
+      owed.current = false;
+      setBump((b) => b + 1);
+    }, DRAWER_EXIT_MS);
+    return () => clearTimeout(timer);
+  }, [drawerOpen]);
+  return bump;
+};
 
 const PrimaryNav = () => {
   const pathname = usePathname();
@@ -45,6 +90,8 @@ export const SiteHeader = () => {
   const wishlist = useBagStore((s) => s.wishlist);
   const count = hydrated ? bagCount(lines) : 0;
   const saved = hydrated ? wishlist.length : 0;
+  const bagOpen = useUiStore((s) => s.bagOpen);
+  const bump = useBagBump(count, hydrated, bagOpen);
 
   return (
     <Box
@@ -105,11 +152,19 @@ export const SiteHeader = () => {
             onClick={() => setBagOpen(true)}
             sx={{ position: "relative", mr: { xs: -1.25, md: 0 } }}
           >
-            <BagIcon {...ICON} />
+            <Box
+              component="span"
+              key={`bag-${bump}`}
+              sx={{ display: "inline-flex", animation: bump ? `${bagBeat} 450ms ease-out` : "none" }}
+            >
+              <BagIcon {...ICON} />
+            </Box>
             {count > 0 ? (
               <Box
                 component="span"
+                key={`badge-${bump}`}
                 sx={{
+                  animation: bump ? `${badgePop} 400ms ease-out` : "none",
                   position: "absolute",
                   top: 0,
                   right: 0,

@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/icons";
 import { RecentlyViewed } from "@/components/recently-viewed";
 import { recordRecentlyViewed } from "@/hooks/use-recently-viewed";
+import { Reveal } from "@/components/motion";
 import { ActionLink, Eyebrow, Frame, SectionHeading } from "@/components/ui/primitives";
 import { QuantityStepper } from "@/components/ui/quantity-stepper";
 import { useAddToBag } from "@/features/cart/use-add-to-bag";
@@ -497,13 +498,13 @@ export const FragranceClient = ({
         </Box>
 
         <Box sx={{ borderTop: `1px solid ${brand.stone}`, pt: { xs: 6, md: 8 }, display: "grid", gridTemplateColumns: { xs: "1fr", md: "1.2fr 1fr" }, gap: { xs: 6, md: 8 } }}>
-          <Box>
+          <Reveal>
             <Pyramid fragrance={fragrance} />
             <Story paragraphs={fragrance.story} />
-          </Box>
-          <Box>
+          </Reveal>
+          <Reveal>
             <Profile fragrance={fragrance} />
-          </Box>
+          </Reveal>
         </Box>
 
         <Box sx={{ mt: { xs: 6, md: 8 }, borderTop: `1px solid ${brand.stone}` }}>
@@ -535,25 +536,31 @@ export const FragranceClient = ({
         </Box>
 
         <Box sx={{ mt: { xs: 4, md: 6 } }}>
-          <Reviews summary={reviews} />
+          <Reveal>
+            <Reviews summary={reviews} />
+          </Reveal>
         </Box>
 
         {similar.length ? (
           <Box component="section" sx={{ borderTop: `1px solid ${brand.stone}`, py: { xs: 8, md: 10 } }}>
-            <SectionHeading
-              title="You may also like"
-              action={fragrance.family ? <ActionLink href={`/shop?family=${fragrance.family}`}>All {fragrance.familyName}</ActionLink> : undefined}
-            />
+            <Reveal>
+              <SectionHeading
+                title="You may also like"
+                action={fragrance.family ? <ActionLink href={`/shop?family=${fragrance.family}`}>All {fragrance.familyName}</ActionLink> : undefined}
+              />
+            </Reveal>
             <ProductRowGrid fragrances={similar} />
           </Box>
         ) : null}
 
         {moreFromHouse.length && fragrance.house ? (
           <Box component="section" sx={{ borderTop: `1px solid ${brand.stone}`, py: { xs: 8, md: 10 } }}>
-            <SectionHeading
-              title={`More from ${fragrance.house.name}`}
-              action={<ActionLink href={`/houses/${fragrance.house.slug}`}>The house</ActionLink>}
-            />
+            <Reveal>
+              <SectionHeading
+                title={`More from ${fragrance.house.name}`}
+                action={<ActionLink href={`/houses/${fragrance.house.slug}`}>The house</ActionLink>}
+              />
+            </Reveal>
             <ProductRowGrid fragrances={moreFromHouse} />
           </Box>
         ) : null}

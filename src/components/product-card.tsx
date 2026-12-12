@@ -6,6 +6,7 @@ import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import Skeleton from "@mui/material/Skeleton";
 import Typography from "@mui/material/Typography";
+import { useReveal } from "@/components/motion";
 import { HeartIcon } from "@/components/ui/icons";
 import { useAddToBag } from "@/features/cart/use-add-to-bag";
 import type { Fragrance } from "@/features/catalog/types";
@@ -81,14 +82,19 @@ export const ProductCard = ({
   const soldOut = !fragrance.inStock;
   const multiple = fragrance.sizes.length > 1;
   const cheapest = fragrance.sizes.find((s) => s.price === fragrance.priceFrom);
+  const reveal = useReveal();
 
   return (
     <Box
       component="article"
+      ref={reveal}
       sx={{
         position: "relative",
         "&:hover .card-image, &:focus-within .card-image": { transform: "scale(1.04)" },
-        "&:hover .card-image-alt": { opacity: 1 },
+        "&:hover .card-image-alt, &:focus-within .card-image-alt": { opacity: 1 },
+        // A phone has no hover: its second photo would only cost data (a lazy
+        // image that is not displayed is never fetched).
+        "@media (hover: none)": { "& .card-image-alt": { display: "none" } },
         "&:hover .quick-add, &:focus-within .quick-add": { transform: "translateY(0)" },
       }}
     >
@@ -112,7 +118,7 @@ export const ProductCard = ({
               fill
               sizes={sizes}
               className="card-image-alt"
-              style={{ objectFit: "cover", opacity: 0, transition: `opacity .7s ${easeCss}` }}
+              style={{ objectFit: "cover", opacity: 0, transition: `opacity 350ms ${easeCss}` }}
             />
           ) : null}
         </Box>

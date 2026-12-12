@@ -1,194 +1,131 @@
 "use client";
 
 /**
- * Scroll-driven motion primitives, shared by every storefront page.
+ * Entry motion for the storefront, the ONE place it is configured: a short
+ * fade and a 10px rise as cards and sections scroll into view, cascading
+ * 60ms apart when several arrive together.
  *
- * Keep these the ONLY place `motion/react` entry/scroll animation is
- * configured — pages compose <Reveal>/<Stagger> rather than re-deriving
- * easing, distance and viewport thresholds each time, so the whole site
- * moves with one rhythm. Everything here honours `prefers-reduced-motion`:
- * when the viewer asks for less motion we render the content in its final
- * state with no transform, never a blank element waiting for an animation
- * that won't run.
+ * What is on screen when a page first shows is never hidden: the server's
+ * HTML paints at once, without waiting for JavaScript, so the largest image
+ * is never held back. Only what still lies below the fold is faded out
+ * (unseen), then brought in as it arrives. With prefers-reduced-motion
+ * nothing hides and nothing moves.
+ *
+ * It is the browser's own IntersectionObserver and Web Animations: no
+ * animation library is loaded for it.
  */
 
-import { useMemo, type ElementType, type ReactNode } from "react";
-import { motion, useReducedMotion, type Variants } from "motion/react";
+import {
+  useCallback,
+  type CSSProperties,
+  type ElementType,
+  type ReactNode,
+} from "react";
+import { DURATION_MS, EASE, RISE_PX, staggerDelays } from "./timing";
 
-// `motion(Component)` must be created once, not per render — a fresh type
-// each render remounts the subtree and re-fires the animation. Memoise on
-// the tag so a stable `as` yields a stable motion component.
-const useMotionTag = (as: ElementType) =>
-  useMemo(() => motion.create(as), [as]);
+/** How far into the viewport an element must come before it plays. */
+const ENTER_PX = 40;
 
-// One easing curve for the whole site — a soft, confident ease-out that
-// matches the editorial feel (same cubic-bezier the category tiles already
-// use for their image zoom).
-const EASE = [0.22, 1, 0.36, 1] as const;
+let observer: IntersectionObserver | null = null;
 
-type Direction = "up" | "down" | "left" | "right" | "none";
-
-const offset = (direction: Direction, distance: number) => {
-  switch (direction) {
-    case "up":
-      return { y: distance };
-    case "down":
-      return { y: -distance };
-    case "left":
-      return { x: distance };
-    case "right":
-      return { x: -distance };
-    default:
-      return {};
-  }
+const play = (element: HTMLElement, delay: number) => {
+  element.animate(
+    [
+      { opacity: 0, transform: `translate3d(0, ${RISE_PX}px, 0)` },
+      { opacity: 1, transform: "none" },
+    ],
+    // "backwards" holds the first frame through the delay; afterwards the
+    // element is back to its own styles, with nothing left inline.
+    { duration: DURATION_MS, delay, easing: EASE, fill: "backwards" },
+  );
+  element.style.removeProperty("opacity");
 };
 
-export interface RevealProps {
-  children: ReactNode;
-  /** Direction the content travels IN from. Defaults to a gentle rise. */
-  direction?: Direction;
-  /** Travel distance in px before settling. */
-  distance?: number;
-  /** Seconds to wait after entering the viewport. */
-  delay?: number;
-  /** Seconds the move takes. */
-  duration?: number;
-  /** Rendered wrapper element — keep block flow by default. */
-  as?: ElementType;
-  className?: string;
-  /** Replay every time it scrolls into view instead of only once. */
-  repeat?: boolean;
-  style?: React.CSSProperties;
-}
+const sharedObserver = () => {
+  observer ??= new IntersectionObserver(
+    (entries) => {
+      const arriving = entries
+        .filter((entry) => entry.isIntersecting)
+        .sort(
+          (a, b) =>
+            a.boundingClientRect.top - b.boundingClientRect.top ||
+            a.boundingClientRect.left - b.boundingClientRect.left,
+        );
+      const delays = staggerDelays(arriving.length);
+      arriving.forEach((entry, index) => {
+        observer?.unobserve(entry.target);
+        play(entry.target as HTMLElement, delays[index]);
+      });
+    },
+    { rootMargin: `0px 0px -${ENTER_PX}px 0px` },
+  );
+  return observer;
+};
+
+const motionAllowed = () =>
+  typeof window !== "undefined" &&
+  typeof IntersectionObserver !== "undefined" &&
+  typeof Element.prototype.animate === "function" &&
+  !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 /**
- * Fades and slides its children in the first time they scroll into view.
- * Wrap a whole section, a heading, or a single card — it adds no layout box
- * of its own beyond the element `as` names (a <div> by default).
+ * A ref for any element that should rise into view. Runs as the element is
+ * attached (before the browser paints it), so nothing below the fold
+ * flashes; React calls the returned cleanup when the element goes.
  */
-export function Reveal({
-  children,
-  direction = "up",
-  distance = 28,
-  delay = 0,
-  duration = 0.7,
-  as = "div",
-  className,
-  repeat = false,
-  style,
-}: RevealProps) {
-  const reduce = useReducedMotion();
-  const MotionTag = useMotionTag(as);
+export const useReveal = <T extends HTMLElement = HTMLElement>() =>
+  useCallback((element: T | null) => {
+    if (!element || !motionAllowed()) return;
+    if (element.getBoundingClientRect().top < window.innerHeight - ENTER_PX)
+      return;
+    element.style.opacity = "0";
+    const io = sharedObserver();
+    io.observe(element);
+    return () => {
+      io.unobserve(element);
+      element.style.removeProperty("opacity");
+    };
+  }, []);
 
-  if (reduce) {
-    const Tag = as;
-    return (
-      <Tag className={className} style={style}>
-        {children}
-      </Tag>
-    );
-  }
+type Props = {
+  children: ReactNode;
+  /** Rendered element; a <div> by default, so it keeps block flow. */
+  as?: ElementType;
+  className?: string;
+  style?: CSSProperties;
+};
 
+/** Rises into view the first time it scrolls into the viewport. */
+export function Reveal({ children, as: Tag = "div", className, style }: Props) {
+  const ref = useReveal();
   return (
-    <MotionTag
-      className={className}
-      style={style}
-      initial={{ opacity: 0, ...offset(direction, distance) }}
-      whileInView={{ opacity: 1, x: 0, y: 0 }}
-      viewport={{ once: !repeat, margin: "0px 0px -12% 0px" }}
-      transition={{ duration, ease: EASE, delay }}
-    >
+    <Tag ref={ref} className={className} style={style}>
       {children}
-    </MotionTag>
+    </Tag>
   );
 }
 
-const containerVariants: Variants = {
-  hidden: {},
-  shown: {
-    transition: { staggerChildren: 0.09, delayChildren: 0.04 },
-  },
-};
-
-const itemVariants: Variants = {
-  hidden: { opacity: 0, y: 26 },
-  shown: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE } },
-};
-
-export interface StaggerProps {
-  children: ReactNode;
-  as?: ElementType;
-  className?: string;
-  style?: React.CSSProperties;
-}
-
 /**
- * Parent for a row/grid whose children should cascade in one after another.
- * Wrap the container; wrap each tile in <StaggerItem>. Variant propagation
- * is through the React tree, so an MUI <Grid item> may sit between this and
- * its <StaggerItem> children without breaking the cascade.
+ * A row or grid whose tiles cascade in. The cascade comes from the tiles
+ * themselves (each a <StaggerItem>, or a ProductCard, which rises on its
+ * own); this is only the wrapping element, kept so pages read as before.
  */
 export function Stagger({
   children,
-  as = "div",
+  as: Tag = "div",
   className,
   style,
-}: StaggerProps) {
-  const reduce = useReducedMotion();
-  const MotionTag = useMotionTag(as);
-
-  if (reduce) {
-    const Tag = as;
-    return (
-      <Tag className={className} style={style}>
-        {children}
-      </Tag>
-    );
-  }
-
+}: Props) {
   return (
-    <MotionTag
-      className={className}
-      style={style}
-      variants={containerVariants}
-      initial="hidden"
-      whileInView="shown"
-      viewport={{ once: true, margin: "0px 0px -10% 0px" }}
-    >
+    <Tag className={className} style={style}>
       {children}
-    </MotionTag>
+    </Tag>
   );
 }
 
-export interface StaggerItemProps {
-  children: ReactNode;
-  as?: ElementType;
-  className?: string;
-  style?: React.CSSProperties;
-}
+/** One tile inside a <Stagger>: it rises, 60ms after the tile before it. */
+export const StaggerItem = Reveal;
 
-/** One tile inside a <Stagger>. Inherits timing from the parent cascade. */
-export function StaggerItem({
-  children,
-  as = "div",
-  className,
-  style,
-}: StaggerItemProps) {
-  const reduce = useReducedMotion();
-  const MotionTag = useMotionTag(as);
-
-  if (reduce) {
-    const Tag = as;
-    return (
-      <Tag className={className} style={style}>
-        {children}
-      </Tag>
-    );
-  }
-
-  return (
-    <MotionTag className={className} style={style} variants={itemVariants}>
-      {children}
-    </MotionTag>
-  );
-}
+export type RevealProps = Props;
+export type StaggerProps = Props;
+export type StaggerItemProps = Props;
