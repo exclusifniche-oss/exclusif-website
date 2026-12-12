@@ -117,6 +117,31 @@ export const matchesSearch = (fragrance: Fragrance, q: string): boolean => {
   return needle.split(/\s+/).every((word) => haystack.includes(word));
 };
 
+const GENDER_ALIASES: Record<string, string> = {
+  men: "masculine",
+  male: "masculine",
+  women: "feminine",
+  female: "feminine",
+};
+
+const genderKey = (value: string | null | undefined) => {
+  const key = norm(value);
+  return GENDER_ALIASES[key] ?? key;
+};
+
+/**
+ * Whether a fragrance answers a gender filter. A Unisex fragrance is worn by
+ * anyone, so it also shows under Masculine (Men) and Feminine (Women);
+ * filtering by Unisex still shows Unisex alone.
+ */
+export const matchesGender = (fragrance: Pick<Fragrance, "gender">, genders: string[]): boolean => {
+  if (!genders.length) return true;
+  const own = genderKey(fragrance.gender);
+  return genders.map(genderKey).some((wanted) =>
+    wanted === own || (own === "unisex" && (wanted === "masculine" || wanted === "feminine")),
+  );
+};
+
 export const filterFragrances = (
   fragrances: Fragrance[],
   query: ShopQuery,
@@ -129,7 +154,7 @@ export const filterFragrances = (
     if (query.q && !matchesSearch(f, query.q)) return false;
     if (!skip("houses") && query.houses.length && !query.houses.includes(f.house?.slug ?? "")) return false;
     if (!skip("families") && query.families.length && !query.families.includes(f.family ?? "")) return false;
-    if (!skip("genders") && query.genders.length && !query.genders.map(norm).includes(norm(f.gender))) return false;
+    if (!skip("genders") && !matchesGender(f, query.genders)) return false;
     if (
       !skip("concentrations") &&
       query.concentrations.length &&
@@ -201,7 +226,11 @@ export const shopFacets = (fragrances: Fragrance[], houses: House[]): ShopFacets
   const houseCounts = count(fragrances, (f) => [f.house?.slug ?? ""]);
   const familyCounts = count(fragrances, (f) => [f.family ?? ""]);
   const familyNames = new Map(fragrances.map((f) => [f.family ?? "", f.familyName ?? ""]));
-  const genderCounts = count(fragrances, (f) => [f.gender ?? ""]);
+  // Unisex counts towards Masculine and Feminine too, as the filter shows it there.
+  const genderValues = [...new Set(fragrances.map((f) => f.gender ?? "").filter(Boolean))];
+  const genderCounts = new Map(
+    genderValues.map((g) => [g, fragrances.filter((f) => matchesGender(f, [g])).length] as const),
+  );
   const concentrationCounts = count(fragrances, (f) => [f.concentration ?? ""]);
   const sizeCounts = count(fragrances, (f) => f.sizes.map((s) => (s.ml === null ? "" : String(s.ml))));
   const prices = fragrances.flatMap((f) => f.sizes.map((s) => s.price));

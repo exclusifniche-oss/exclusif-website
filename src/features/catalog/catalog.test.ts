@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildCatalog, stripSizeFromName, type RawProduct } from "@/features/catalog/build-catalog";
 import { parseHouseDescription } from "@/features/catalog/house";
-import { parseShopQuery, runShopQuery, shopFacets, shopQueryString } from "@/features/catalog/query";
+import { matchesGender, parseShopQuery, runShopQuery, shopFacets, shopQueryString } from "@/features/catalog/query";
 import { parseMl, parseSpecifications, slugify } from "@/features/catalog/specs";
 import demo from "@/lib/server/demo/demo-data.json";
 
@@ -144,5 +144,42 @@ describe("shop query", () => {
     expect(facets.families[0].value).toBe("woody");
     expect(facets.genders.map((g) => g.value)).toEqual(["Unisex", "Feminine", "Masculine"]);
     expect(facets.priceMin).toBeGreaterThan(0);
+  });
+
+  describe("gender", () => {
+    const by = (gender: string) => fragrances.filter((f) => f.gender === gender);
+    const shown = (gender: string) =>
+      runShopQuery(fragrances, parseShopQuery({ gender, limit: "100" })).items.map((f) => f.gender);
+
+    it("Masculine and Feminine also show Unisex", () => {
+      for (const gender of ["Masculine", "Feminine"]) {
+        const genders = shown(gender);
+        expect(genders).toHaveLength(by(gender).length + by("Unisex").length);
+        expect(new Set(genders)).toEqual(new Set([gender, "Unisex"]));
+      }
+    });
+
+    it("Unisex shows only Unisex", () => {
+      const genders = shown("Unisex");
+      expect(genders).toHaveLength(by("Unisex").length);
+      expect(new Set(genders)).toEqual(new Set(["Unisex"]));
+    });
+
+    it("men and women are the same as Masculine and Feminine", () => {
+      expect(shown("men")).toEqual(shown("Masculine"));
+      expect(shown("women")).toEqual(shown("Feminine"));
+    });
+
+    it("matchesGender keeps the rule in one place", () => {
+      expect(matchesGender({ gender: "Unisex" }, ["Masculine"])).toBe(true);
+      expect(matchesGender({ gender: "Feminine" }, ["Masculine"])).toBe(false);
+      expect(matchesGender({ gender: "Masculine" }, ["Unisex"])).toBe(false);
+      expect(matchesGender({ gender: null }, [])).toBe(true);
+    });
+
+    it("facet counts match what each filter shows", () => {
+      const facets = shopFacets(fragrances, houses);
+      for (const option of facets.genders) expect(option.count).toBe(shown(option.value).length);
+    });
   });
 });
