@@ -21,13 +21,14 @@ export type CreateOrderPayload = {
   acceptTerms?: boolean;
   termsVersion?: string;
   /**
-   * Delivery and gift details. HawiliERP's checkout does not store these yet
-   * (backend item B3): until it does, Laravel drops them and the shop takes
-   * the address on the confirmation call. Sent now so nothing here changes
-   * when the backend starts keeping them.
+   * Delivery and gift details, kept on the order in HawiliERP (its order
+   * screen shows them). deliveryNotes carries the area the shopper picked;
+   * deliveryZoneId is for HawiliERP's own Delivery zones, which this shop
+   * does not use yet. Gift wrap is refused unless switched on there.
    */
-  deliveryZone?: string;
+  deliveryZoneId?: number;
   deliveryAddress?: string;
+  deliveryNotes?: string;
   giftWrap?: boolean;
   giftMessage?: string;
 };

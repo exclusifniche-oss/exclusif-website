@@ -414,7 +414,7 @@ const PROMISES = [
   {
     icon: TruckIcon,
     title: "Delivered across Tanzania",
-    body: "Same-day delivery in Dar es Salaam, courier to other regions.",
+    body: "In Dar es Salaam and by courier to other regions — the time and cost confirmed when we call.",
   },
 ];
 

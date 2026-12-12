@@ -28,7 +28,7 @@ const STEPS = [
   },
   {
     title: "We pack and dispatch",
-    body: "Sealed box, wrapped by hand. Same-day in Dar es Salaam, courier elsewhere in Tanzania.",
+    body: "Sealed box, wrapped by hand. Delivered in Dar es Salaam or by courier elsewhere in Tanzania, when we agreed.",
   },
   {
     title: "You pay as agreed",
@@ -159,10 +159,10 @@ export const OrderConfirmationClient = ({ orderNumber }: { orderNumber: string }
                 <span>− {format(order.discountAmount)}</span>
               </Box>
             ) : null}
-            {delivery.fee ? (
+            {delivery.costText || delivery.fee ? (
               <Box sx={{ display: "flex", justifyContent: "space-between", py: 0.5 }}>
                 <span>Delivery</span>
-                <span>{format(delivery.fee)}</span>
+                <span>{delivery.costText ?? format(delivery.fee)}</span>
               </Box>
             ) : null}
           </Box>

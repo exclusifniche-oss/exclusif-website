@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DeliveryAreasTable } from "@/features/legal/delivery-areas-table";
 import { LegalDocument, LegalParagraph, type LegalSection } from "@/features/legal/legal-document";
 import { buildMetadata } from "@/lib/metadata";
 import { contentService } from "@/services/content/content.service";
@@ -19,7 +20,17 @@ export default async function PoliciesPage() {
   const missing = <LegalParagraph>Please <Link href="/contact">ask us</Link> — we will explain before you order.</LegalParagraph>;
 
   const sections: LegalSection[] = [
-    { id: "delivery", title: "Delivery", body: policies.deliveryPolicy ? paragraphs(policies.deliveryPolicy) : missing },
+    {
+      id: "delivery",
+      title: "Delivery",
+      body: (
+        <>
+          {policies.deliveryPolicy ? paragraphs(policies.deliveryPolicy) : missing}
+          <DeliveryAreasTable />
+          <LegalParagraph>We confirm the delivery time and cost with you when we call about your order.</LegalParagraph>
+        </>
+      ),
+    },
     { id: "returns", title: "Returns", body: policies.returnPolicy ? paragraphs(policies.returnPolicy) : missing },
   ];
 

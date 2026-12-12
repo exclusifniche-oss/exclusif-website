@@ -18,7 +18,7 @@ import { CloseIcon } from "@/components/ui/icons";
 import { Eyebrow, Frame } from "@/components/ui/primitives";
 import { QuantityStepper } from "@/components/ui/quantity-stepper";
 import { TERMS_VERSION } from "@/constants/site";
-import { DELIVERY_ZONES, zoneById } from "@/features/cart/delivery-zones";
+import { DELIVERY_AREAS, deliveryAreaById, deliveryAreaHint, deliveryCostText, deliveryNote } from "@/constants/delivery";
 import { saveLastOrder } from "@/features/cart/last-order";
 import { MAX_QUANTITY, bagSubtotal, useBagHydrated, useBagStore, type BagLine } from "@/hooks/use-bag-store";
 import { useMoney } from "@/hooks/use-currency-store";
@@ -136,9 +136,10 @@ export const CartClient = () => {
   const giftWrap = giftWrapOffered && form.giftWrap;
   const giftWrapFee = giftWrap ? checkout.giftWrap.fee : 0;
   const subtotal = bagSubtotal(lines);
-  const zone = zoneById(form.zone);
+  const zone = deliveryAreaById(form.zone);
   const discount = applied ? Math.min(applied.discount, subtotal) : 0;
-  const total = Math.max(0, subtotal - discount) + (zone?.fee ?? 0) + giftWrapFee;
+  // Delivery is never added: HawiliERP does not charge it (see constants/delivery).
+  const total = Math.max(0, subtotal - discount) + giftWrapFee;
   const blocked = lines.some((l) => unavailable(l.productId));
 
   // A coupon is priced against the subtotal it was checked with; re-check when that changes.
@@ -163,7 +164,7 @@ export const CartClient = () => {
         couponCode: applied?.code,
         acceptTerms: true,
         termsVersion: TERMS_VERSION,
-        deliveryZone: zone?.label,
+        deliveryNotes: zone ? deliveryNote(zone) : undefined,
         deliveryAddress: form.address.trim(),
         giftWrap,
         giftMessage: giftWrap ? form.giftMessage.trim().slice(0, GIFT_MESSAGE_MAX) || undefined : undefined,
@@ -172,8 +173,9 @@ export const CartClient = () => {
       saveLastOrder({
         order: created,
         delivery: {
-          zoneLabel: zone?.label ?? null,
-          fee: zone?.fee ?? 0,
+          zoneLabel: zone?.area ?? null,
+          fee: 0,
+          costText: zone ? deliveryCostText(zone, format) : null,
           address: form.address.trim(),
           giftWrap,
           giftMessage: giftWrap ? form.giftMessage.trim() : "",
@@ -435,17 +437,34 @@ export const CartClient = () => {
               value={form.zone}
               onChange={(e) => set("zone", e.target.value)}
               error={Boolean(errors.zone)}
-              helperText={errors.zone}
-              slotProps={{ ...field.slotProps, select: { displayEmpty: true, MenuProps: { PaperProps: { sx: { borderRadius: 0 } } } } }}
+              helperText={
+                errors.zone ?? (
+                  <Box component={NextLink} href="/policies#delivery" sx={{ textDecoration: "underline", textUnderlineOffset: 3 }}>
+                    Delivery areas, times and costs
+                  </Box>
+                )
+              }
+              slotProps={{ ...field.slotProps, select: {
+                  displayEmpty: true,
+                  // Closed, the field names the area alone; the hint stays in the list.
+                  renderValue: (value) =>
+                    deliveryAreaById(String(value))?.area ?? (
+                      <Box component="span" sx={{ color: brand.muted }}>
+                        Select a delivery area
+                      </Box>
+                    ),
+                  MenuProps: { PaperProps: { sx: { borderRadius: 0 } } },
+                },
+              }}
             >
               <MenuItem value="" disabled sx={{ fontSize: 14 }}>
                 Select a delivery area
               </MenuItem>
-              {DELIVERY_ZONES.map((z) => (
+              {DELIVERY_AREAS.map((z) => (
                 <MenuItem key={z.id} value={z.id} sx={{ fontSize: 14, display: "flex", justifyContent: "space-between", gap: 3 }}>
-                  <span>{z.label}</span>
+                  <span>{z.area}</span>
                   <Box component="span" sx={{ color: brand.muted, fontSize: 12 }}>
-                    {format(z.fee)} · {z.note}
+                    {deliveryAreaHint(z, format)}
                   </Box>
                 </MenuItem>
               ))}
@@ -530,7 +549,7 @@ export const CartClient = () => {
             </Eyebrow>
             <SummaryRow label="Subtotal" value={format(subtotal)} />
             {discount ? <SummaryRow label={`Discount (${applied?.code})`} value={`− ${format(discount)}`} /> : null}
-            <SummaryRow label="Delivery" value={zone ? format(zone.fee) : "—"} />
+            <SummaryRow label="Delivery" value={zone ? deliveryCostText(zone, format) : "—"} />
             {giftWrap ? <SummaryRow label="Gift wrap" value={giftWrapFee > 0 ? format(giftWrapFee) : "Complimentary"} /> : null}
             <Box sx={{ mt: 1.5, pt: 2, borderTop: `1px solid ${brand.stone}`, display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
               <Eyebrow small tone="ink">
@@ -543,6 +562,9 @@ export const CartClient = () => {
                 You will be charged TZS {Math.round(total).toLocaleString("en-US")}
               </Typography>
             ) : null}
+            <Typography sx={{ mt: 0.5, fontSize: 12, color: brand.muted, textAlign: "right" }}>
+              Delivery is not included: we confirm it with you when we call.
+            </Typography>
             {errors.form ? (
               <Typography role="alert" sx={{ mt: 2, fontSize: 13, color: brand.error }}>
                 {errors.form}
