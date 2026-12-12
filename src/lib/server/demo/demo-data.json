@@ -57,6 +57,13 @@
    "tin": "",
    "address": "Dar es Salaam, Tanzania",
    "countryCode": "TZ"
+  },
+  "checkout": {
+   "guestCheckout": true,
+   "giftWrap": {
+    "enabled": true,
+    "fee": 0
+   }
   }
  },
  "categories": [

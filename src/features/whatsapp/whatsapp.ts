@@ -68,7 +68,7 @@ const orderLines = (items: OrderWords["items"]) =>
 /** Every word the WhatsApp feature shows or prefills, per language. */
 export const WHATSAPP_WORDS = {
   en: {
-    productButton: "Ask a question or order on WhatsApp",
+    productButton: "Ask about this fragrance",
     floatGeneral: "Chat with us on WhatsApp",
     floatProduct: "Ask about this piece on WhatsApp",
     confirmOrder: "Confirm your order on WhatsApp",
@@ -86,7 +86,7 @@ export const WHATSAPP_WORDS = {
     },
   },
   sw: {
-    productButton: "Uliza / Agiza kwa WhatsApp",
+    productButton: "Uliza kuhusu manukato haya",
     floatGeneral: "Ongea nasi kwa WhatsApp",
     floatProduct: "Uliza kuhusu bidhaa hii kwa WhatsApp",
     confirmOrder: "Thibitisha oda kwa WhatsApp",

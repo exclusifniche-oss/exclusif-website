@@ -2,6 +2,7 @@ import { API_ENDPOINTS } from "@/services/api/endpoints";
 import { apiClient } from "@/services/api/client";
 import type {
   BrandSettings,
+  CheckoutSettings,
   ContactSettings,
   HomepageSettings,
   LegalSettings,
@@ -55,6 +56,15 @@ export const normalizeTax = (data: Partial<TaxSettings> | null | undefined): Tax
   vrn: data?.vrn ?? "",
 });
 
+export const normalizeCheckout = (data: PublicSettings["checkout"] | null | undefined): CheckoutSettings => ({
+  guestCheckout: data?.guestCheckout !== false,
+  giftWrap: {
+    // HawiliERP refuses an order asking for gift wrap while it is off, so off unless it says on.
+    enabled: data?.giftWrap?.enabled === true,
+    fee: Math.max(0, Number(data?.giftWrap?.fee) || 0),
+  },
+});
+
 export const normalizeLegal = (data: Partial<LegalSettings> | null | undefined): LegalSettings => ({
   businessName: (data?.businessName ?? "").trim(),
   tin: (data?.tin ?? "").trim(),
@@ -68,6 +78,7 @@ export type ResolvedSettings = {
   homepage: HomepageSettings;
   policies: PoliciesSettings;
   tax: TaxSettings;
+  checkout: CheckoutSettings;
   legal: LegalSettings;
 };
 
@@ -77,6 +88,7 @@ export const normalizeSettings = (data: PublicSettings | null | undefined): Reso
   homepage: normalizeHomepage(data?.homepage),
   policies: normalizePolicies(data?.policies),
   tax: normalizeTax(data?.tax),
+  checkout: normalizeCheckout(data?.checkout),
   legal: normalizeLegal(data?.legal),
 });
 

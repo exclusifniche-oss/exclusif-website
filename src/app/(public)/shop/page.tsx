@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { RecentlyViewed } from "@/components/recently-viewed";
 import { Frame, PageTitle } from "@/components/ui/primitives";
 import { parseShopQuery, runShopQuery, shopFacets } from "@/features/catalog/query";
 import { ScentGuide } from "@/features/shop/scent-guide";
@@ -44,6 +45,7 @@ export default async function ShopPage({ searchParams }: Props) {
       />
       {!query.q ? <ScentGuide picks={picks} /> : null}
       <ShopClient basePath="/shop" query={query} facets={facets} items={items} total={total} />
+      <RecentlyViewed />
     </Frame>
   );
 }

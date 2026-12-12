@@ -42,6 +42,12 @@ export type PoliciesSettings = {
   privacyPolicy: string;
 };
 
+/** HawiliERP → Settings → Checkout. The shop offers gift wrap only while it is on there. */
+export type CheckoutSettings = {
+  guestCheckout: boolean;
+  giftWrap: { enabled: boolean; fee: number };
+};
+
 export type TaxSettings = {
   vatPercentage: number;
   vatRegistered: boolean;
@@ -100,6 +106,7 @@ export type PublicSettings = {
   homepage?: Partial<HomepageSettings>;
   policies?: Partial<PoliciesSettings>;
   tax?: Partial<TaxSettings>;
+  checkout?: Partial<{ guestCheckout: boolean; giftWrap: Partial<CheckoutSettings["giftWrap"]> }>;
   legal?: Partial<LegalSettings>;
   /** The business's own settings only — the shop's public API has neither. */
   profile?: Partial<ProfileSettings>;

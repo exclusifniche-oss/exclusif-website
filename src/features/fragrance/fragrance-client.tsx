@@ -19,8 +19,12 @@ import {
   MoonIcon,
   SnowflakeIcon,
   SunIcon,
+  TreesIcon,
   WhatsAppIcon,
+  WindIcon,
 } from "@/components/ui/icons";
+import { RecentlyViewed } from "@/components/recently-viewed";
+import { recordRecentlyViewed } from "@/hooks/use-recently-viewed";
 import { ActionLink, Eyebrow, Frame, SectionHeading } from "@/components/ui/primitives";
 import { QuantityStepper } from "@/components/ui/quantity-stepper";
 import { useAddToBag } from "@/features/cart/use-add-to-bag";
@@ -73,33 +77,50 @@ const Fact = ({ label, children }: { label: string; children: React.ReactNode })
   </Box>
 );
 
+// Top notes are the first breath, the heart blooms after, the base stays: each
+// tier a little wider than the one above, so the three read as a pyramid.
+const PYRAMID_TIERS = [
+  { key: "top", label: "Top", hint: "The first impression", Icon: WindIcon, inset: { xs: "10%", md: "16%" } },
+  { key: "heart", label: "Heart", hint: "Once it settles", Icon: FlowerIcon, inset: { xs: "5%", md: "8%" } },
+  { key: "base", label: "Base", hint: "What stays on the skin", Icon: TreesIcon, inset: { xs: 0, md: 0 } },
+] as const;
+
 const Pyramid = ({ fragrance }: { fragrance: Fragrance }) => {
-  const rows = [
-    { label: "Top", notes: fragrance.notes.top },
-    { label: "Heart", notes: fragrance.notes.heart },
-    { label: "Base", notes: fragrance.notes.base },
-  ].filter((r) => r.notes.length);
+  const rows = PYRAMID_TIERS.map((tier) => ({ ...tier, notes: fragrance.notes[tier.key] })).filter((r) => r.notes.length);
   if (!rows.length) return null;
   return (
     <Box>
       <Typography variant="h2" sx={{ fontSize: { xs: 28, md: 30 }, pb: 2.5, borderBottom: `1px solid ${brand.stone}` }}>
         Olfactory pyramid
       </Typography>
-      {rows.map((row, i) => (
-        <Box key={row.label} sx={{ display: "grid", gridTemplateColumns: "84px 1fr", alignItems: "baseline", gap: 2, py: 2.25, borderBottom: `1px solid ${brand.stone}` }}>
-          <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-            <Box aria-hidden sx={{ display: "grid", gap: "2px" }}>
-              {[0, 1, 2].map((n) => (
-                <Box key={n} sx={{ width: 12, height: "1px", bgcolor: n < 3 - i ? brand.stone : brand.muted }} />
-              ))}
+      <Box component="ol" sx={{ listStyle: "none", m: 0, p: 0, pt: 2.5 }}>
+        {rows.map(({ key, label, hint, Icon, inset, notes }) => (
+          <Box
+            component="li"
+            key={key}
+            sx={{
+              mx: inset,
+              mb: 1,
+              px: { xs: 2, md: 3 },
+              py: 2,
+              textAlign: "center",
+              border: `1px solid ${brand.stone}`,
+              bgcolor: key === "top" ? brand.paper : key === "heart" ? "rgba(221,213,202,0.22)" : "rgba(221,213,202,0.4)",
+            }}
+          >
+            <Box sx={{ display: "inline-flex", alignItems: "center", gap: 1 }}>
+              <Icon size={14} strokeWidth={1.5} color={brand.cognac} aria-hidden />
+              <Eyebrow small tone="ink" component="span">
+                {label} notes
+              </Eyebrow>
+              <Typography component="span" sx={{ fontSize: 11, color: brand.muted }}>
+                · {hint}
+              </Typography>
             </Box>
-            <Eyebrow small tone="muted" component="span">
-              {row.label}
-            </Eyebrow>
+            <Typography sx={{ mt: 0.75, fontFamily: serif, fontSize: { xs: 19, md: 21 }, lineHeight: 1.35 }}>{notes.join(" · ")}</Typography>
           </Box>
-          <Typography sx={{ fontFamily: serif, fontSize: { xs: 19, md: 21 }, lineHeight: 1.35 }}>{row.notes.join(" · ")}</Typography>
-        </Box>
-      ))}
+        ))}
+      </Box>
     </Box>
   );
 };
@@ -289,6 +310,7 @@ export const FragranceClient = ({
     setWhatsAppPage(whatsappText(), whatsappClick, size ? { name: fragrance.name, price: size.price } : null);
     return () => setWhatsAppPage(null, null, null);
   }, [setWhatsAppPage, whatsappText, whatsappClick, fragrance.name, size]);
+  useEffect(() => recordRecentlyViewed(fragrance.slug), [fragrance.slug]);
   const hydrated = useBagHydrated();
   const wished = useBagStore((s) => s.wishlist.includes(fragrance.slug));
   const toggleWishlist = useBagStore((s) => s.toggleWishlist);
@@ -519,7 +541,7 @@ export const FragranceClient = ({
         {similar.length ? (
           <Box component="section" sx={{ borderTop: `1px solid ${brand.stone}`, py: { xs: 8, md: 10 } }}>
             <SectionHeading
-              title="Similar fragrances"
+              title="You may also like"
               action={fragrance.family ? <ActionLink href={`/shop?family=${fragrance.family}`}>All {fragrance.familyName}</ActionLink> : undefined}
             />
             <ProductRowGrid fragrances={similar} />
@@ -535,6 +557,8 @@ export const FragranceClient = ({
             <ProductRowGrid fragrances={moreFromHouse} />
           </Box>
         ) : null}
+
+        <RecentlyViewed exclude={fragrance.slug} />
       </Frame>
 
       {size ? (

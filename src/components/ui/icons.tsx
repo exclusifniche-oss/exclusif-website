@@ -31,6 +31,8 @@ export {
   SlidersHorizontal as FiltersIcon,
   Snowflake as SnowflakeIcon,
   Sparkles as SparklesIcon,
+  Trees as TreesIcon,
+  Wind as WindIcon,
   Star as StarIcon,
   Sun as SunIcon,
   Flower as FlowerIcon,

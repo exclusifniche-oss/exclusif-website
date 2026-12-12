@@ -4,6 +4,7 @@ import { FragranceClient } from "@/features/fragrance/fragrance-client";
 import { JsonLd } from "@/components/json-ld";
 import { buildMetadata } from "@/lib/metadata";
 import { productPageTitle } from "@/lib/seo";
+import { youMayAlsoLike } from "@/features/catalog/related";
 import { breadcrumbLd, productLd } from "@/lib/structured-data";
 import { getRequestOrigin } from "@/lib/site-origin";
 import {
@@ -51,10 +52,10 @@ export default async function FragrancePage({ params }: Props) {
     contentService.getSettingsBundle(),
     getRequestOrigin(),
   ]);
-  const others = fragrances.filter((f) => f.slug !== fragrance.slug);
-  const similar = others.filter((f) => fragrance.family && f.family === fragrance.family).slice(0, 4);
-  const moreFromHouse = others
-    .filter((f) => fragrance.house && f.house?.id === fragrance.house.id && !similar.includes(f))
+  const similar = youMayAlsoLike(fragrance, fragrances);
+  const moreFromHouse = fragrances
+    .filter((f) => f.slug !== fragrance.slug && fragrance.house && f.house?.id === fragrance.house.id)
+    .filter((f) => !similar.some((s) => s.slug === f.slug))
     .slice(0, 4);
 
   const crumbs = [

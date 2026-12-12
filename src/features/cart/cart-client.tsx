@@ -25,10 +25,14 @@ import { useMoney } from "@/hooks/use-currency-store";
 import { ApiError } from "@/services/api/client";
 import { couponService } from "@/services/coupons/coupon.service";
 import { orderService } from "@/services/orders/order.service";
+import { useSiteSettings } from "@/providers/settings-provider";
 import { isPhoneNumber, PHONE_HINT } from "@/utils/phone";
 import { brand } from "@/theme/tokens";
 
 const serif = "var(--font-cormorant), serif";
+
+/** The gift card's message, at most this long (HawiliERP keeps up to 500). */
+const GIFT_MESSAGE_MAX = 200;
 
 type Form = {
   name: string;
@@ -125,10 +129,16 @@ export const CartClient = () => {
   const formRef = useRef<HTMLFormElement>(null);
   const { unavailable } = useLiveBag(lines, hydrated);
 
+  const { checkout } = useSiteSettings();
+  // Gift wrap is offered only while HawiliERP → Settings → Checkout has it on
+  // (an order asking for it otherwise is refused); its price is set there too.
+  const giftWrapOffered = checkout.giftWrap.enabled;
+  const giftWrap = giftWrapOffered && form.giftWrap;
+  const giftWrapFee = giftWrap ? checkout.giftWrap.fee : 0;
   const subtotal = bagSubtotal(lines);
   const zone = zoneById(form.zone);
   const discount = applied ? Math.min(applied.discount, subtotal) : 0;
-  const total = Math.max(0, subtotal - discount) + (zone?.fee ?? 0);
+  const total = Math.max(0, subtotal - discount) + (zone?.fee ?? 0) + giftWrapFee;
   const blocked = lines.some((l) => unavailable(l.productId));
 
   // A coupon is priced against the subtotal it was checked with; re-check when that changes.
@@ -155,8 +165,8 @@ export const CartClient = () => {
         termsVersion: TERMS_VERSION,
         deliveryZone: zone?.label,
         deliveryAddress: form.address.trim(),
-        giftWrap: form.giftWrap,
-        giftMessage: form.giftWrap ? form.giftMessage.trim() : undefined,
+        giftWrap,
+        giftMessage: giftWrap ? form.giftMessage.trim().slice(0, GIFT_MESSAGE_MAX) || undefined : undefined,
       }),
     onSuccess: (created) => {
       saveLastOrder({
@@ -165,8 +175,8 @@ export const CartClient = () => {
           zoneLabel: zone?.label ?? null,
           fee: zone?.fee ?? 0,
           address: form.address.trim(),
-          giftWrap: form.giftWrap,
-          giftMessage: form.giftMessage.trim(),
+          giftWrap,
+          giftMessage: giftWrap ? form.giftMessage.trim() : "",
         },
         lines: lines.map((l) => ({
           productId: l.productId,
@@ -453,25 +463,35 @@ export const CartClient = () => {
               error={Boolean(errors.address)}
               helperText={errors.address}
             />
-            <Box sx={{ border: `1px solid ${brand.stone}`, bgcolor: brand.paper, px: 2, py: 1 }}>
-              <FormControlLabel
-                control={<Checkbox checked={form.giftWrap} onChange={(e) => set("giftWrap", e.target.checked)} />}
-                label="Gift wrap"
-                sx={{ "& .MuiFormControlLabel-label": { fontSize: 14 } }}
-              />
-              {form.giftWrap ? (
-                <TextField
-                  fullWidth
-                  multiline
-                  minRows={2}
-                  placeholder="A short message for the card (optional)"
-                  value={form.giftMessage}
-                  onChange={(e) => set("giftMessage", e.target.value.slice(0, 240))}
-                  sx={{ mb: 1.5 }}
-                  slotProps={{ htmlInput: { "aria-label": "Gift message" } }}
+            {giftWrapOffered ? (
+              <Box sx={{ border: `1px solid ${brand.stone}`, bgcolor: brand.paper, px: 2, py: 1 }}>
+                <FormControlLabel
+                  control={<Checkbox checked={form.giftWrap} onChange={(e) => set("giftWrap", e.target.checked)} />}
+                  label={
+                    <>
+                      Gift wrap{" "}
+                      <Box component="span" sx={{ color: brand.muted }}>
+                        · {checkout.giftWrap.fee > 0 ? format(checkout.giftWrap.fee) : "Complimentary"}
+                      </Box>
+                    </>
+                  }
+                  sx={{ "& .MuiFormControlLabel-label": { fontSize: 14 } }}
                 />
-              ) : null}
-            </Box>
+                {form.giftWrap ? (
+                  <TextField
+                    fullWidth
+                    multiline
+                    minRows={2}
+                    placeholder="A short message for the card (optional)"
+                    value={form.giftMessage}
+                    onChange={(e) => set("giftMessage", e.target.value.slice(0, GIFT_MESSAGE_MAX))}
+                    helperText={`${form.giftMessage.length}/${GIFT_MESSAGE_MAX}`}
+                    sx={{ mb: 1.5, "& .MuiFormHelperText-root": { textAlign: "right", mr: 0 } }}
+                    slotProps={{ htmlInput: { "aria-label": "Gift message", maxLength: GIFT_MESSAGE_MAX } }}
+                  />
+                ) : null}
+              </Box>
+            ) : null}
           </Box>
 
           <Box sx={{ mt: 6, border: `1px solid ${brand.stone}`, bgcolor: brand.paper, px: 2.5, py: 2.5 }}>
@@ -511,6 +531,7 @@ export const CartClient = () => {
             <SummaryRow label="Subtotal" value={format(subtotal)} />
             {discount ? <SummaryRow label={`Discount (${applied?.code})`} value={`− ${format(discount)}`} /> : null}
             <SummaryRow label="Delivery" value={zone ? format(zone.fee) : "—"} />
+            {giftWrap ? <SummaryRow label="Gift wrap" value={giftWrapFee > 0 ? format(giftWrapFee) : "Complimentary"} /> : null}
             <Box sx={{ mt: 1.5, pt: 2, borderTop: `1px solid ${brand.stone}`, display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
               <Eyebrow small tone="ink">
                 Total
