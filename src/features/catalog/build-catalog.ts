@@ -37,6 +37,8 @@ export type RawProduct = {
   seoTitle?: string | null;
   seoDescription?: string | null;
   sku?: string | null;
+  /** When the product last changed (ISO 8601), for the sitemap. */
+  updatedAt?: string | null;
 };
 
 const toNumber = (value: unknown): number => {
@@ -183,6 +185,12 @@ export const buildFragrance = (
     rank: Math.min(...members.map((m) => m.index)),
     seoTitle: firstFilled(ordered, (m) => m.product.seoTitle),
     seoDescription: firstFilled(ordered, (m) => m.product.seoDescription),
+    // The latest change to any of its sizes.
+    updatedAt:
+      members
+        .map((m) => m.product.updatedAt)
+        .filter((value): value is string => Boolean(value && !Number.isNaN(Date.parse(value))))
+        .sort((a, b) => Date.parse(b) - Date.parse(a))[0] ?? null,
   };
 };
 

@@ -11,7 +11,10 @@ import {
   ProductRow,
   PromiseBand,
 } from "@/features/home/home-sections";
+import { JsonLd } from "@/components/json-ld";
 import { buildMetadata } from "@/lib/metadata";
+import { getRequestOrigin } from "@/lib/site-origin";
+import { storeLd } from "@/lib/structured-data";
 import { SITE } from "@/constants/site";
 import { getCatalog } from "@/services/catalog/catalog.service";
 import { contentService } from "@/services/content/content.service";
@@ -21,9 +24,10 @@ export const dynamic = "force-dynamic";
 export const generateMetadata = (): Promise<Metadata> => buildMetadata({ path: "/" });
 
 export default async function HomePage() {
-  const [{ houses, fragrances }, settings] = await Promise.all([
+  const [{ houses, fragrances }, settings, origin] = await Promise.all([
     getCatalog(),
     contentService.getSettingsBundle(),
+    getRequestOrigin(),
   ]);
   const { homepage } = settings;
   const stocked = houses.filter((h) => h.fragranceCount > 0);
@@ -47,6 +51,7 @@ export default async function HomePage() {
 
   return (
     <>
+      <JsonLd data={storeLd(settings, origin)} />
       <HomeHero
         heading={homepage.heroHeading || "The art of rare fragrance"}
         subheading={homepage.heroSubheading}

@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { FragranceClient } from "@/features/fragrance/fragrance-client";
+import { JsonLd } from "@/components/json-ld";
 import { buildMetadata } from "@/lib/metadata";
+import { pageTitle, productTitle, sizePhrase } from "@/lib/seo";
+import { breadcrumbLd, productLd } from "@/lib/structured-data";
 import { getRequestOrigin } from "@/lib/site-origin";
 import {
   findFragrance,
@@ -19,14 +22,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const fragrance = await findFragrance(slug);
   if (!fragrance) return { title: "Not found" };
-  const by = fragrance.house ? ` by ${fragrance.house.name}` : "";
+  const houseName = fragrance.house?.name ?? null;
+  const by = houseName ? ` by ${houseName}` : "";
   return buildMetadata({
-    title: fragrance.seoTitle || `${fragrance.name}${by}`,
+    fullTitle: fragrance.seoTitle?.trim()
+      ? pageTitle(fragrance.seoTitle)
+      : productTitle(fragrance.name, houseName, sizePhrase(fragrance.sizes)),
     description:
       fragrance.seoDescription ||
-      [fragrance.tagline, fragrance.concentration, fragrance.keyNotes.join(", ")].filter(Boolean).join(" · "),
+      [`${fragrance.name}${by}`, fragrance.tagline, fragrance.concentration, fragrance.keyNotes.length ? `Notes of ${fragrance.keyNotes.join(", ")}` : null]
+        .filter((part): part is string => Boolean(part))
+        .map((part) => part.replace(/[.s]+$/, ""))
+        .join(". "),
     path: `/fragrance/${fragrance.slug}`,
     image: fragrance.images[0],
+    imageAlt: `${fragrance.name}${by}`,
   });
 }
 
@@ -49,31 +59,20 @@ export default async function FragrancePage({ params }: Props) {
     .filter((f) => fragrance.house && f.house?.id === fragrance.house.id && !similar.includes(f))
     .slice(0, 4);
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    name: fragrance.name,
-    description: fragrance.tagline || fragrance.story[0],
-    image: fragrance.images.map((src) => new URL(src, origin).toString()),
-    ...(fragrance.house ? { brand: { "@type": "Brand", name: fragrance.house.name } } : {}),
-    offers: fragrance.sizes.map((s) => ({
-      "@type": "Offer",
-      sku: s.sku ?? s.productId,
-      name: s.label,
-      price: s.price,
-      priceCurrency: "TZS",
-      availability:
-        s.stockStatus === "OUT_OF_STOCK" ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
-      url: `${origin}/fragrance/${fragrance.slug}`,
-    })),
-    ...(reviews.count
-      ? { aggregateRating: { "@type": "AggregateRating", ratingValue: reviews.average, reviewCount: reviews.count } }
-      : {}),
-  };
+  const crumbs = [
+    { name: "Home", path: "/" },
+    ...(fragrance.house
+      ? [
+          { name: "Houses", path: "/houses" },
+          { name: fragrance.house.name, path: `/houses/${fragrance.house.slug}` },
+        ]
+      : [{ name: "Shop", path: "/shop" }]),
+    { name: fragrance.name, path: `/fragrance/${fragrance.slug}` },
+  ];
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <JsonLd data={[productLd(fragrance, origin, reviews), breadcrumbLd(crumbs, origin)]} />
       <FragranceClient
         fragrance={fragrance}
         reviews={reviews}

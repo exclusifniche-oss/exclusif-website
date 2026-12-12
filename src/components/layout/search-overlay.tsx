@@ -150,7 +150,7 @@ export const SearchOverlay = () => {
                 }}
               >
                 <Box sx={{ position: "relative", width: 52, height: 64, flexShrink: 0, bgcolor: brand.stone }}>
-                  {f.image ? <Image src={f.image} alt="" fill sizes="52px" style={{ objectFit: "cover" }} /> : null}
+                  {f.image ? <Image src={f.image} alt={`${f.name}${f.houseName ? ` by ${f.houseName}` : ""}`} fill sizes="52px" style={{ objectFit: "cover" }} /> : null}
                 </Box>
                 <Box sx={{ flex: 1, minWidth: 0 }}>
                   {f.houseName ? (

@@ -8,14 +8,18 @@ import { SearchOverlay } from "@/components/layout/search-overlay";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { Toaster } from "@/components/layout/toaster";
+import { JsonLd } from "@/components/json-ld";
+import { getRequestOrigin } from "@/lib/site-origin";
+import { siteGraph } from "@/lib/structured-data";
 import { SettingsProvider } from "@/providers/settings-provider";
 import { contentService } from "@/services/content/content.service";
 
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
-  const settings = await contentService.getSettingsBundle();
+  const [settings, origin] = await Promise.all([contentService.getSettingsBundle(), getRequestOrigin()]);
 
   return (
     <SettingsProvider settings={settings}>
+      <JsonLd data={siteGraph(settings, origin)} />
       <Box
         component="a"
         href="#main"

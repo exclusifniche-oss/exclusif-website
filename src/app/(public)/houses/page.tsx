@@ -74,7 +74,7 @@ export default async function HousesPage() {
                 {house.imageUrl ? (
                   <Image
                     src={house.imageUrl}
-                    alt=""
+                    alt={house.name}
                     fill
                     sizes="(min-width: 1200px) 33vw, (min-width: 600px) 50vw, 100vw"
                     style={{ objectFit: "cover", transition: "transform .9s cubic-bezier(0.22,1,0.36,1)" }}

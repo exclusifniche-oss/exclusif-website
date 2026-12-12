@@ -183,7 +183,7 @@ export const ScentGuide = ({ picks }: { picks: GuidePick[] }) => {
                     sx={{ display: { xs: "flex", sm: "block" }, gap: 2, "&:hover .pick-name": { color: brand.cognac } }}
                   >
                     <Box sx={{ position: "relative", width: { xs: 88, sm: "100%" }, aspectRatio: "4 / 5", flexShrink: 0, bgcolor: brand.stone }}>
-                      {pick.image ? <Image src={pick.image} alt="" fill sizes="(min-width: 600px) 240px, 88px" style={{ objectFit: "cover" }} /> : null}
+                      {pick.image ? <Image src={pick.image} alt={`${pick.name}${pick.houseName ? ` by ${pick.houseName}` : ""}`} fill sizes="(min-width: 600px) 240px, 88px" style={{ objectFit: "cover" }} /> : null}
                     </Box>
                     <Box sx={{ pt: { sm: 1.5 } }}>
                       {pick.houseName ? (

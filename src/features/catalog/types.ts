@@ -87,6 +87,8 @@ export type Fragrance = {
   rank: number;
   seoTitle: string | null;
   seoDescription: string | null;
+  /** When it last changed in Hawili (ISO 8601), null when not sent. */
+  updatedAt: string | null;
 };
 
 export type Review = {

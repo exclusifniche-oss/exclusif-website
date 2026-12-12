@@ -327,7 +327,7 @@ export const FragranceClient = ({
         </Box>
 
         <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "1.05fr 1fr" }, gap: { xs: 4, md: 6, lg: 8 }, pb: { xs: 8, md: 10 } }}>
-          <FragranceGallery images={fragrance.images} name={fragrance.name} />
+          <FragranceGallery images={fragrance.images} name={`${fragrance.name}${fragrance.house ? ` by ${fragrance.house.name}` : ""}`} />
 
           <Box sx={{ pt: { md: 1 } }}>
             {fragrance.house ? (

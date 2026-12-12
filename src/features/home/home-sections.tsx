@@ -115,7 +115,7 @@ export const HomeHero = ({
       </Reveal>
     </Frame>
     <Box sx={{ position: "relative", height: { xs: "46vh", md: "64vh" }, minHeight: 280, overflow: "hidden" }}>
-      <Image src={imageUrl} alt="" fill priority sizes="100vw" style={{ objectFit: "cover" }} />
+      <Image src={imageUrl} alt={heading} fill priority sizes="100vw" style={{ objectFit: "cover" }} />
       {spotlight ? (
         <Box
           component={NextLink}
@@ -328,7 +328,7 @@ export const FamilyGrid = ({ families }: { families: Array<ScentFamily & { count
                 <Box sx={{ position: "relative", aspectRatio: "1", overflow: "hidden", bgcolor: "rgba(221,213,202,0.4)" }}>
                   <Image
                     src={family.image}
-                    alt=""
+                    alt={`${family.name} fragrances`}
                     fill
                     sizes="(min-width: 900px) 25vw, 50vw"
                     style={{ objectFit: "cover", transition: `transform .9s ${easeCss}` }}
@@ -369,7 +369,7 @@ export const FeaturedHouse = ({ house, signature }: { house: House; signature: s
           }}
         >
           {house.imageUrl ? (
-            <Image src={house.imageUrl} alt="" fill sizes="(min-width: 900px) 50vw, 100vw" style={{ objectFit: "cover" }} />
+            <Image src={house.imageUrl} alt={house.name} fill sizes="(min-width: 900px) 50vw, 100vw" style={{ objectFit: "cover" }} />
           ) : null}
         </Box>
         <Box sx={{ display: "flex", flexDirection: "column", justifyContent: "center", px: { xs: 2.5, md: 5, lg: 8 }, py: { xs: 7, md: 8, lg: 10 } }}>

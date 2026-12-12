@@ -108,7 +108,7 @@ export const ProductCard = ({
           {second ? (
             <Image
               src={second}
-              alt=""
+              alt={`${fragrance.name}${fragrance.house ? ` by ${fragrance.house.name}` : ""} — second photo`}
               fill
               sizes={sizes}
               className="card-image-alt"

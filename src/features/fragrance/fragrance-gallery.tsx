@@ -45,7 +45,7 @@ export const FragranceGallery = ({ images, name }: { images: string[]; name: str
                 "&:hover": { opacity: 1 },
               }}
             >
-              <Image src={src} alt="" fill sizes="68px" style={{ objectFit: "cover" }} />
+              <Image src={src} alt={`${name} — photo ${i + 1}`} fill sizes="68px" style={{ objectFit: "cover" }} />
             </ButtonBase>
           ))}
         </Box>

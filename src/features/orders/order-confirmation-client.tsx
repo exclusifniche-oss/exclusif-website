@@ -131,7 +131,7 @@ export const OrderConfirmationClient = ({ orderNumber }: { orderNumber: string }
             <Box key={line.productId} sx={{ display: "flex", gap: 2, py: 2, borderBottom: `1px solid ${brand.stone}` }}>
               {line.imageUrl ? (
                 <Box sx={{ position: "relative", width: 72, height: 96, flexShrink: 0, bgcolor: brand.stone }}>
-                  <Image src={line.imageUrl} alt="" fill sizes="72px" style={{ objectFit: "cover" }} />
+                  <Image src={line.imageUrl} alt={line.name} fill sizes="72px" style={{ objectFit: "cover" }} />
                 </Box>
               ) : null}
               <Box sx={{ flex: 1 }}>

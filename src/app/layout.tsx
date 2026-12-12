@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Jost } from "next/font/google";
 import { AppProviders } from "@/providers/app-providers";
 import { SITE } from "@/constants/site";
+import { BRAND_NAME, HOME_TITLE } from "@/lib/seo";
 import { brand } from "@/theme/tokens";
 
 const cormorant = Cormorant_Garamond({
@@ -21,9 +22,10 @@ const jost = Jost({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
-  title: { default: SITE.displayName, template: `%s | ${SITE.displayName}` },
+  title: { default: HOME_TITLE, template: `%s | ${BRAND_NAME}` },
   description: SITE.description,
-  icons: { icon: "/icon.svg" },
+  openGraph: { locale: SITE.locale, siteName: BRAND_NAME },
+  // The icons are files: app/icon.png, app/apple-icon.png and public/favicon.ico.
 };
 
 export const viewport: Viewport = {

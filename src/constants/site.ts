@@ -14,7 +14,7 @@ export const SITE = {
     (process.env.NODE_ENV === "production"
       ? "https://exclusifniche.co.tz"
       : "http://localhost:3000"),
-  locale: "en_US",
+  locale: "en_TZ",
   ogImage: "/images/editorial/hero.webp",
   heroImage: "/images/editorial/hero.webp",
 } as const;

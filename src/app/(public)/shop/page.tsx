@@ -14,8 +14,13 @@ const titleFor = (collection: string | null, q: string) =>
   q ? `Results for “${q}”` : collection === "new" ? "New in" : collection === "bestsellers" ? "Bestsellers" : "All fragrances";
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
-  const query = parseShopQuery(await searchParams);
+  const params = await searchParams;
+  const query = parseShopQuery(params);
+  // A filtered or sorted list (?family=, ?sort=, ?q=…) is the same page
+  // reshuffled: keep it out of the index, but let its links be followed.
+  const filtered = Object.values(params).some((value) => value !== undefined && value !== "");
   return buildMetadata({
+    noIndexFollow: filtered,
     title: titleFor(query.collection, query.q),
     description: "Shop authentic niche fragrances by house, scent family, gender and size.",
     path: "/shop",
