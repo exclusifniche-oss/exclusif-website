@@ -32,7 +32,9 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 export default async function ShopPage({ searchParams }: Props) {
   const query = parseShopQuery(await searchParams);
   const { houses, fragrances } = await getCatalog();
-  const { items, total } = runShopQuery(fragrances, query);
+  // Every match goes to the browser: the grid shows `query.limit` of them and
+  // reveals more as the visitor scrolls, without a new request or a jump to the top.
+  const { items, total } = runShopQuery(fragrances, { ...query, limit: Math.max(fragrances.length, query.limit) });
   const facets = shopFacets(fragrances, houses);
   const picks = guidePicks(fragrances);
 

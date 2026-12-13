@@ -40,7 +40,8 @@ export default async function HousePage({ params, searchParams }: Props) {
   const [{ fragrances }, origin] = await Promise.all([getCatalog(), getRequestOrigin()]);
   const own = fragrances.filter((f) => f.house?.id === house.id);
   const query = { ...parseShopQuery(await searchParams), houses: [house.slug] };
-  const { items, total } = runShopQuery(own, query);
+  // Every match goes to the browser; ShopClient reveals them as the visitor scrolls.
+  const { items, total } = runShopQuery(own, { ...query, limit: Math.max(own.length, query.limit) });
   const facets = shopFacets(own, [house]);
   const facts = [
     { label: "Country", value: house.country },

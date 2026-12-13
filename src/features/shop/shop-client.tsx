@@ -2,7 +2,7 @@
 
 import NextLink from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState, useTransition, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import Accordion from "@mui/material/Accordion";
 import AccordionDetails from "@mui/material/AccordionDetails";
 import AccordionSummary from "@mui/material/AccordionSummary";
@@ -55,6 +55,50 @@ const useShopNavigation = (basePath: string) => {
   const go = (next: ShopQuery) =>
     startTransition(() => router.replace(`${basePath}${shopQueryString(next)}`, { scroll: false }));
   return { go, pending };
+};
+
+/**
+ * Shows the matching fragrances `PAGE_SIZE` at a time and reveals the next
+ * batch when the visitor nears the end of the grid. It stays on the page —
+ * no navigation, so the scroll position never moves. The count is kept in the
+ * URL (history.replaceState) so a refresh or coming back from a product keeps it.
+ * A new filter or sort starts again from the query's own limit.
+ */
+const useReveal = (query: ShopQuery, matches: number) => {
+  const filterKey = shopQueryString({ ...query, limit: PAGE_SIZE });
+  const [view, setView] = useState({ key: filterKey, count: query.limit });
+  const count = Math.min(view.key === filterKey ? view.count : query.limit, matches);
+  const hasMore = count < matches;
+
+  const showMore = useCallback(
+    () => setView((v) => ({ key: filterKey, count: (v.key === filterKey ? v.count : query.limit) + PAGE_SIZE })),
+    [filterKey, query.limit],
+  );
+
+  // Keep the count in the address bar without navigating (no server request, no scroll).
+  useEffect(() => {
+    if (view.key !== filterKey || view.count === query.limit) return;
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set("limit", String(view.count));
+      window.history.replaceState(window.history.state, "", url);
+    } catch {
+      // The URL is a convenience; the grid works without it.
+    }
+  }, [view, filterKey, query.limit]);
+
+  const sentinel = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = sentinel.current;
+    if (!el || !hasMore || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && showMore(), {
+      rootMargin: "0px 0px 600px 0px",
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [hasMore, count, showMore]);
+
+  return { count, hasMore, showMore, sentinel };
 };
 
 const FilterGroup = ({
@@ -339,6 +383,8 @@ export const ShopClient = ({
   heading?: ReactNode;
 }) => {
   const { go, pending } = useShopNavigation(basePath);
+  const { count, hasMore, showMore, sentinel } = useReveal(query, items.length);
+  const shown = items.slice(0, count);
   const [sheetOpen, setSheetOpen] = useState(false);
   const pathname = usePathname();
   const filterCount =
@@ -379,7 +425,7 @@ export const ShopClient = ({
         </Box>
         <Box sx={{ opacity: pending ? 0.55 : 1, transition: "opacity .3s" }} aria-busy={pending}>
           {items.length ? (
-            <ProductGrid fragrances={items} />
+            <ProductGrid fragrances={shown} />
           ) : (
             <Box sx={{ py: 10, textAlign: "center", border: `1px solid ${brand.stone}`, bgcolor: brand.paper }}>
               <Typography sx={{ fontFamily: "var(--font-cormorant), serif", fontSize: 28 }}>
@@ -395,20 +441,16 @@ export const ShopClient = ({
           )}
         </Box>
 
-        {items.length < total ? (
-          <Box sx={{ mt: 7, textAlign: "center" }}>
-            <Button
-              variant="outlined"
-              onClick={() => go({ ...query, limit: query.limit + PAGE_SIZE })}
-              disabled={pending}
-            >
-              {pending ? "Loading…" : "Load more"}
+        {hasMore ? (
+          <Box ref={sentinel} sx={{ mt: 7, textAlign: "center" }}>
+            <Button variant="outlined" onClick={showMore}>
+              Load more
             </Button>
             <Typography sx={{ mt: 1.5, fontSize: 12, color: brand.muted }}>
-              Showing {items.length} of {total}
+              Showing {shown.length} of {total}
             </Typography>
           </Box>
-        ) : items.length > PAGE_SIZE ? (
+        ) : shown.length > PAGE_SIZE ? (
           <Typography sx={{ mt: 6, textAlign: "center", fontSize: 12, color: brand.muted }}>
             Showing all {total}
           </Typography>
