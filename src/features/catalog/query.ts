@@ -140,8 +140,8 @@ const genderKey = (value: string | null | undefined) => {
 };
 
 /**
- * How the shop names who a fragrance is for: "Gentlemen", "Ladies" or
- * "Unisex" (the owner's choice, 2026-12-13), on cards, the filter and the
+ * How the shop names who a fragrance is for: "Feminine", "Masculine" or
+ * "Unisex" (the owner's choice, 2026-12-13: they describe the scent, not who may wear it), on cards, the filter and the
  * product page alike. Display only: the stored value and the URL keep the
  * catalogue's own word.
  */
@@ -149,8 +149,8 @@ export const genderLabel = (value: string | null | undefined): string | null => 
   const key = genderKey(value);
   if (!key) return null;
   if (key === "unisex") return "Unisex";
-  if (["feminine", "woman", "ladies", "lady", "her"].includes(key)) return "Ladies";
-  if (["masculine", "man", "gentlemen", "gentleman", "him"].includes(key)) return "Gentlemen";
+  if (["feminine", "woman", "ladies", "lady", "her"].includes(key)) return "Feminine";
+  if (["masculine", "man", "gentlemen", "gentleman", "him"].includes(key)) return "Masculine";
   return value ?? null;
 };
 
