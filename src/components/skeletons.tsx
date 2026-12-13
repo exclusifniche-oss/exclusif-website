@@ -3,6 +3,7 @@ import Box from "@mui/material/Box";
 import Skeleton from "@mui/material/Skeleton";
 import { ProductCardSkeleton } from "@/components/product-card";
 import { Frame } from "@/components/ui/primitives";
+import { visuallyHidden } from "@/components/ui/visually-hidden";
 import { brand } from "@/theme/tokens";
 
 /**
@@ -11,14 +12,6 @@ import { brand } from "@/theme/tokens";
  * jumps when it arrives. Screen readers hear one "Loading …" line.
  */
 
-const hiddenText = {
-  position: "absolute",
-  width: "1px",
-  height: "1px",
-  overflow: "hidden",
-  clip: "rect(0 0 0 0)",
-  whiteSpace: "nowrap",
-} as const;
 
 const Loading = ({
   label,
@@ -28,7 +21,7 @@ const Loading = ({
   children: ReactNode;
 }) => (
   <Box role="status" aria-busy="true">
-    <Box component="span" sx={hiddenText}>
+    <Box component="span" sx={visuallyHidden}>
       {label}
     </Box>
     <Box aria-hidden>{children}</Box>

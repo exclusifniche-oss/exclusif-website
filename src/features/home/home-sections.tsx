@@ -115,7 +115,7 @@ export const HomeHero = ({
       </Reveal>
     </Frame>
     <Box sx={{ position: "relative", height: { xs: "46vh", md: "64vh" }, minHeight: 280, overflow: "hidden" }}>
-      <Image src={imageUrl} alt={heading} fill priority sizes="100vw" style={{ objectFit: "cover" }} />
+      <Image src={imageUrl} alt={heading} fill priority fetchPriority="high" sizes="100vw" style={{ objectFit: "cover" }} />
       {spotlight ? (
         <Box
           component={NextLink}

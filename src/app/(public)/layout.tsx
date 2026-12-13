@@ -9,6 +9,7 @@ import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { Toaster } from "@/components/layout/toaster";
 import { JsonLd } from "@/components/json-ld";
+import { hasTracking } from "@/lib/env";
 import { getRequestOrigin } from "@/lib/site-origin";
 import { siteGraph } from "@/lib/structured-data";
 import { SettingsProvider } from "@/providers/settings-provider";
@@ -36,7 +37,7 @@ export default async function PublicLayout({ children }: { children: React.React
       <Box component="main" id="main" sx={{ minHeight: "60vh" }}>
         {children}
       </Box>
-      <SiteFooter />
+      <SiteFooter cookieSettings={hasTracking} />
       <BagDrawer />
       <SearchOverlay />
       <MobileMenu />

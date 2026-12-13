@@ -7,6 +7,7 @@ import { FOOTER_NAV } from "@/components/layout/nav-links";
 import { InstagramIcon, MailIcon, MapPinIcon, PhoneIcon, TikTokIcon, WhatsAppIcon } from "@/components/ui/icons";
 import { ActionLink, Eyebrow, Wordmark } from "@/components/ui/primitives";
 import { NewsletterForm } from "@/components/newsletter-form";
+import { CookieSettingsLink } from "@/components/cookie-settings-link";
 import { SITE } from "@/constants/site";
 import { useSiteSettings } from "@/providers/settings-provider";
 import { whatsappLink } from "@/utils/whatsapp";
@@ -21,7 +22,8 @@ const contactLinkSx = {
   "&:hover": { color: brand.cognacLight },
 } as const;
 
-export const SiteFooter = () => {
+/** cookieSettings: the build measures visits (GA4 / Meta Pixel), so a visitor can change their answer. */
+export const SiteFooter = ({ cookieSettings = false }: { cookieSettings?: boolean }) => {
   const { brand: brandSettings, siteName, phoneNumber, whatsappNumber, emailAddress, socialLinks } =
     useSiteSettings();
   const tiktok = socialLinks.find((s) => s.platform.toLowerCase().includes("tiktok"));
@@ -149,8 +151,11 @@ export const SiteFooter = () => {
           <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
             <MapPinIcon size={14} strokeWidth={1.5} /> {SITE.city}
           </Box>
-          <Box>
-            © {new Date().getFullYear()} {siteName}. All rights reserved.
+          <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: { xs: 1.5, sm: 3 } }}>
+            {cookieSettings ? <CookieSettingsLink /> : null}
+            <Box component="span">
+              © {new Date().getFullYear()} {siteName}. All rights reserved.
+            </Box>
           </Box>
         </Box>
       </Box>

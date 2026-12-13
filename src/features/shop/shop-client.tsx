@@ -20,6 +20,7 @@ import Typography from "@mui/material/Typography";
 import { ProductGrid } from "@/components/product-card";
 import { ChevronDownIcon, CloseIcon, FiltersIcon, ICON, MinusIcon, PlusIcon } from "@/components/ui/icons";
 import { Eyebrow } from "@/components/ui/primitives";
+import { visuallyHidden } from "@/components/ui/visually-hidden";
 import {
   PAGE_SIZE,
   SORTS,
@@ -348,7 +349,7 @@ export const ShopClient = ({
   return (
     <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", lg: "236px 1fr" }, gap: { lg: 7 }, pt: { xs: 3, md: 4 }, pb: { xs: 10, md: 14 } }}>
       <Box component="aside" aria-label="Filters" sx={{ display: { xs: "none", lg: "block" } }}>
-        <Eyebrow small tone="ink" sx={{ pb: 2, borderBottom: `1px solid ${brand.stone}` }}>
+        <Eyebrow small tone="ink" component="h2" sx={{ pb: 2, borderBottom: `1px solid ${brand.stone}` }}>
           Filters
         </Eyebrow>
         <Filters query={query} facets={facets} hide={hide} go={go} />
@@ -372,6 +373,10 @@ export const ShopClient = ({
 
         <ActiveChips query={query} facets={facets} go={go} hide={hide} />
 
+        {/* The page title is the h1 and each card an h3: this keeps the outline whole. */}
+        <Box component="h2" sx={visuallyHidden}>
+          Fragrances
+        </Box>
         <Box sx={{ opacity: pending ? 0.55 : 1, transition: "opacity .3s" }} aria-busy={pending}>
           {items.length ? (
             <ProductGrid fragrances={items} />
@@ -417,7 +422,7 @@ export const ShopClient = ({
         slotProps={{ paper: { sx: { height: "92dvh", display: "flex" } } }}
       >
         <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", px: 2.5, py: 2, borderBottom: `1px solid ${brand.stone}` }}>
-          <Eyebrow small tone="ink">
+          <Eyebrow small tone="ink" component="h2">
             Filters
           </Eyebrow>
           <IconButton aria-label="Close filters" onClick={() => setSheetOpen(false)} sx={{ mr: -1.25 }}>

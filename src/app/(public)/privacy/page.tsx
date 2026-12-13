@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { LegalDocument, LegalList, LegalParagraph, type LegalSection } from "@/features/legal/legal-document";
 import { TERMS_LAST_UPDATED, operatorOf, retentionOf } from "@/features/legal/legal-identity";
+import { tracking } from "@/lib/env";
 import { buildMetadata } from "@/lib/metadata";
 import { resolveSiteName } from "@/lib/site-name";
 import { contentService } from "@/services/content/content.service";
@@ -18,7 +19,8 @@ export default async function PrivacyPage() {
   const operator = operatorOf(siteName, settings.legal);
   const email = settings.contact.emails[0]?.value;
   const address = settings.legal.address;
-  const usesAnalytics = Boolean(process.env.NEXT_PUBLIC_GA_ID);
+  const usesAnalytics = Boolean(tracking.ga4Id);
+  const usesPixel = Boolean(tracking.metaPixelId);
 
   const sections: LegalSection[] = [
     {
@@ -51,8 +53,9 @@ export default async function PrivacyPage() {
                 unsubscribe link.
               </>,
               <>
-                <strong>In your browser:</strong> your bag, wishlist and chosen currency are kept on your own device
-                (local storage) and never sent to us until you place an order.
+                <strong>In your browser:</strong> your bag, wishlist and chosen currency
+                {usesAnalytics || usesPixel ? ", and your cookie choice," : null} are kept on your own device (local
+                storage) and never sent to us until you place an order.
               </>,
             ]}
           />
@@ -70,9 +73,22 @@ export default async function PrivacyPage() {
           </LegalParagraph>
           {usesAnalytics ? (
             <LegalParagraph>
-              Google Analytics (<code>_ga</code> cookies) measures how many people visit and which pages they read.
-              It loads only if you press &ldquo;Accept&rdquo; in the cookie banner; if you decline, it is never
-              loaded.
+              <strong>Analytics:</strong> Google Analytics (<code>_ga</code> cookies) measures how many people visit
+              and which pages they read. It loads only if you allow analytics cookies in the cookie banner; if you
+              reject them, it is never loaded.
+            </LegalParagraph>
+          ) : null}
+          {usesPixel ? (
+            <LegalParagraph>
+              <strong>Marketing:</strong> the Meta Pixel (<code>_fbp</code> cookie) tells us whether our adverts on
+              Facebook and Instagram bring people to the shop. It loads only if you allow marketing cookies; if you
+              reject them, it is never loaded.
+            </LegalParagraph>
+          ) : null}
+          {usesAnalytics || usesPixel ? (
+            <LegalParagraph>
+              You can change your answer at any time with &ldquo;Cookie settings&rdquo; at the foot of every page.
+              Withdrawing it deletes those cookies from this site.
             </LegalParagraph>
           ) : null}
         </>
@@ -100,6 +116,13 @@ export default async function PrivacyPage() {
                 ? [
                     <>
                       <strong>Google Analytics</strong> — only if you accept analytics cookies.
+                    </>,
+                  ]
+                : []),
+              ...(usesPixel
+                ? [
+                    <>
+                      <strong>Meta (Facebook and Instagram)</strong> — only if you accept marketing cookies.
                     </>,
                   ]
                 : []),

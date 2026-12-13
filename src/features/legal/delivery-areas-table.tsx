@@ -4,19 +4,12 @@ import {
   deliveryCostText,
   deliveryTimeText,
 } from "@/constants/delivery";
+import { visuallyHidden } from "@/components/ui/visually-hidden";
 import { brand } from "@/theme/tokens";
 
 const tzs = (amount: number) =>
   `TZS ${Math.round(amount).toLocaleString("en-US")}`;
 
-const hiddenText = {
-  position: "absolute",
-  width: "1px",
-  height: "1px",
-  overflow: "hidden",
-  clip: "rect(0 0 0 0)",
-  whiteSpace: "nowrap",
-} as const;
 
 /** Where we deliver, how long and what it costs, from constants/delivery (the checkout reads the same list). */
 export const DeliveryAreasTable = () => (
@@ -45,7 +38,7 @@ export const DeliveryAreasTable = () => (
         "& td": { color: brand.muted },
       }}
     >
-      <Box component="caption" sx={hiddenText}>
+      <Box component="caption" sx={visuallyHidden}>
         Delivery areas, times and costs
       </Box>
       <thead>

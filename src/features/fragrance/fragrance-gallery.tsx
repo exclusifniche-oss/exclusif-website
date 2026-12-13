@@ -67,6 +67,7 @@ export const FragranceGallery = ({ images, name }: { images: string[]; name: str
           alt={`${name} — photo ${index + 1}`}
           fill
           priority
+          fetchPriority={index === 0 ? "high" : undefined}
           sizes="(min-width: 900px) 45vw, 100vw"
           style={{ objectFit: "cover" }}
         />

@@ -46,7 +46,8 @@ export default async function HousesPage() {
       </Frame>
 
       <Box component="nav" aria-label="Houses A to Z" sx={{ borderBlock: `1px solid ${brand.stone}` }}>
-        <Frame sx={{ display: "flex", flexWrap: "wrap", gap: { xs: 1.5, md: 2.25 }, py: 2 }}>
+        {/* Each letter a 24px square at least, so a thumb finds it (WCAG target size). */}
+        <Frame sx={{ display: "flex", flexWrap: "wrap", gap: { xs: 0, md: 0.5 }, py: 1.5, "& > *": { display: "inline-flex", alignItems: "center", justifyContent: "center", minWidth: 24, minHeight: 24 } }}>
           {"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map((letter) =>
             letters.has(letter) ? (
               <Box key={letter} component="a" href={`#${firstOf.get(letter)}`} sx={{ fontSize: 11, color: brand.ink, "&:hover": { color: brand.cognac } }}>
@@ -63,7 +64,7 @@ export default async function HousesPage() {
 
       <Frame sx={{ py: { xs: 6, md: 8 } }}>
         <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr", lg: "repeat(3, 1fr)" }, gap: { xs: 5, md: "56px 24px" } }}>
-          {houses.map((house) => (
+          {houses.map((house, index) => (
             <StaggerItem key={house.slug}>
               <Box
                 id={house.slug}
@@ -78,6 +79,10 @@ export default async function HousesPage() {
                       alt={house.name}
                       fill
                       sizes="(min-width: 1200px) 33vw, (min-width: 600px) 50vw, 100vw"
+                      // The first photo is the largest thing on a phone's first screen.
+                      priority={index === 0}
+                      fetchPriority={index === 0 ? "high" : undefined}
+                      loading={index > 0 && index < 3 ? "eager" : undefined}
                       style={{ objectFit: "cover", transition: "transform .9s cubic-bezier(0.22,1,0.36,1)" }}
                     />
                   ) : null}

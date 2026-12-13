@@ -55,7 +55,9 @@ it on purpose.
   ```
 
   plus any other `NEXT_PUBLIC_` line the server's env files hold
-  (`NEXT_PUBLIC_GA_ID=…`). It must match the server **exactly** (step 3).
+  (`NEXT_PUBLIC_GA4_ID=G-…`, `NEXT_PUBLIC_META_PIXEL_ID=…` — each loads only
+  after a visitor accepts it in the cookie banner). It must match the server
+  **exactly** (step 3).
 
 ### 2. cPanel: the app and the checkout
 
