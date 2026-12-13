@@ -1,5 +1,6 @@
 "use client";
 
+import { genderLabel } from "@/features/catalog/query";
 import NextLink from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -150,7 +151,7 @@ const Story = ({ paragraphs }: { paragraphs: string[] }) => {
 };
 
 const Profile = ({ fragrance }: { fragrance: Fragrance }) => {
-  const chips = [fragrance.familyName, fragrance.gender, fragrance.concentration].filter(Boolean) as string[];
+  const chips = [fragrance.familyName, genderLabel(fragrance.gender), fragrance.concentration].filter(Boolean) as string[];
   const hasMeters = fragrance.longevity || fragrance.sillage;
   const hasFacts = fragrance.seasons.length || fragrance.bestWorn || fragrance.perfumer || fragrance.year;
   if (!chips.length && !hasMeters && !hasFacts) return null;

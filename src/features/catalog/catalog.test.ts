@@ -143,6 +143,7 @@ describe("shop query", () => {
     expect(facets.houses).toHaveLength(8);
     expect(facets.families[0].value).toBe("woody");
     expect(facets.genders.map((g) => g.value)).toEqual(["Unisex", "Feminine", "Masculine"]);
+    expect(facets.genders.map((g) => g.label)).toEqual(["Unisex", "Ladies", "Gentlemen"]);
     expect(facets.priceMin).toBeGreaterThan(0);
   });
 

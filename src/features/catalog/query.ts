@@ -140,6 +140,21 @@ const genderKey = (value: string | null | undefined) => {
 };
 
 /**
+ * How the shop names who a fragrance is for: "Gentlemen", "Ladies" or
+ * "Unisex" (the owner's choice, 2026-12-13), on cards, the filter and the
+ * product page alike. Display only: the stored value and the URL keep the
+ * catalogue's own word.
+ */
+export const genderLabel = (value: string | null | undefined): string | null => {
+  const key = genderKey(value);
+  if (!key) return null;
+  if (key === "unisex") return "Unisex";
+  if (["feminine", "woman", "ladies", "lady", "her"].includes(key)) return "Ladies";
+  if (["masculine", "man", "gentlemen", "gentleman", "him"].includes(key)) return "Gentlemen";
+  return value ?? null;
+};
+
+/**
  * Whether a fragrance answers a gender filter. A Unisex fragrance is worn by
  * anyone, so it also shows under Masculine (Men) and Feminine (Women);
  * filtering by Unisex still shows Unisex alone.
@@ -261,7 +276,7 @@ export const shopFacets = (fragrances: Fragrance[], houses: House[]): ShopFacets
       .sort(
         ([a], [b]) => (GENDER_ORDER.indexOf(a) + 1 || 9) - (GENDER_ORDER.indexOf(b) + 1 || 9),
       )
-      .map(([value, n]) => ({ value, label: value, count: n })),
+      .map(([value, n]) => ({ value, label: genderLabel(value) ?? value, count: n })),
     concentrations: [...concentrationCounts.entries()]
       .sort(([a], [b]) => a.localeCompare(b))
       .map(([value, n]) => ({ value, label: value, count: n })),

@@ -9,6 +9,7 @@ import Typography from "@mui/material/Typography";
 import { useReveal } from "@/components/motion";
 import { HeartIcon } from "@/components/ui/icons";
 import { useAddToBag } from "@/features/cart/use-add-to-bag";
+import { genderLabel } from "@/features/catalog/query";
 import type { Fragrance } from "@/features/catalog/types";
 import { useBagHydrated, useBagStore } from "@/hooks/use-bag-store";
 import { useMoney } from "@/hooks/use-currency-store";
@@ -23,20 +24,6 @@ const badgeSx = {
   textTransform: "uppercase",
   lineHeight: 1.4,
 } as const;
-
-/**
- * Who a fragrance is made for, in the shopper's words, shown on every card so
- * nobody has to open a product to find out (the owner's ask, 2026-12-13).
- * The catalogue's own words vary ("Women", "Feminine", "female"…).
- */
-const wornBy = (gender: string | null): string | null => {
-  const key = (gender ?? "").trim().toLowerCase();
-  if (!key) return null;
-  if (["unisex", "shared", "all"].includes(key)) return "Unisex";
-  if (["feminine", "women", "woman", "female", "her", "ladies"].includes(key)) return "For her";
-  if (["masculine", "men", "man", "male", "him", "gents"].includes(key)) return "For him";
-  return gender;
-};
 
 export const WishlistButton = ({
   fragrance,
@@ -241,9 +228,9 @@ export const ProductCard = ({
             {fragrance.name}
           </Box>
         </Typography>
-        {fragrance.concentration || wornBy(fragrance.gender) ? (
+        {fragrance.concentration || genderLabel(fragrance.gender) ? (
           <Typography sx={{ mt: 0.25, fontSize: 12, color: brand.muted }}>
-            {[fragrance.concentration, wornBy(fragrance.gender)].filter(Boolean).join(" · ")}
+            {[fragrance.concentration, genderLabel(fragrance.gender)].filter(Boolean).join(" · ")}
           </Typography>
         ) : null}
         {fragrance.keyNotes.length ? (
