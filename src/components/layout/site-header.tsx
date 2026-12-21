@@ -8,10 +8,11 @@ import IconButton from "@mui/material/IconButton";
 import { keyframes } from "@mui/material/styles";
 import { CurrencyToggle } from "@/components/layout/currency-toggle";
 import { PRIMARY_NAV, isActiveNav } from "@/components/layout/nav-links";
-import { BagIcon, HeartIcon, ICON, MenuIcon, SearchIcon } from "@/components/ui/icons";
+import { BagIcon, HeartIcon, ICON, MenuIcon, SearchIcon, UserIcon } from "@/components/ui/icons";
 import { UnderlineLink, Wordmark } from "@/components/ui/primitives";
 import { bagCount, useBagHydrated, useBagStore } from "@/hooks/use-bag-store";
 import { useUiStore } from "@/hooks/use-ui-store";
+import { useShopper } from "@/features/account/use-shopper";
 import { alpha, brand } from "@/theme/tokens";
 
 // A bottle added: the bag gives one small beat and its number pops in.
@@ -92,6 +93,7 @@ export const SiteHeader = () => {
   const saved = hydrated ? wishlist.length : 0;
   const bagOpen = useUiStore((s) => s.bagOpen);
   const bump = useBagBump(count, hydrated, bagOpen);
+  const signedIn = Boolean(useShopper().data);
 
   return (
     <Box
@@ -138,6 +140,14 @@ export const SiteHeader = () => {
           </Box>
           <IconButton aria-label="Search" onClick={() => setSearchOpen(true)}>
             <SearchIcon {...ICON} />
+          </IconButton>
+          <IconButton
+            component={NextLink}
+            href={signedIn ? "/account" : "/login"}
+            aria-label={signedIn ? "Your account" : "Sign in"}
+            sx={{ display: { xs: "none", sm: "inline-flex" } }}
+          >
+            <UserIcon {...ICON} />
           </IconButton>
           <IconButton
             component={NextLink}

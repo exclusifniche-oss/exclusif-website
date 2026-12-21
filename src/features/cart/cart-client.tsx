@@ -20,6 +20,8 @@ import { QuantityStepper } from "@/components/ui/quantity-stepper";
 import { TERMS_VERSION } from "@/constants/site";
 import { DELIVERY_AREAS, deliveryAreaById, deliveryAreaHint, deliveryCostText, deliveryNote } from "@/constants/delivery";
 import { saveLastOrder } from "@/features/cart/last-order";
+import { useShopper } from "@/features/account/use-shopper";
+import { accountService } from "@/services/account/account.service";
 import { MAX_QUANTITY, bagSubtotal, useBagHydrated, useBagStore, type BagLine } from "@/hooks/use-bag-store";
 import { useMoney } from "@/hooks/use-currency-store";
 import { ApiError } from "@/services/api/client";
@@ -128,6 +130,30 @@ export const CartClient = () => {
   const [applied, setApplied] = useState<{ code: string; discount: number } | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const { unavailable } = useLiveBag(lines, hydrated);
+
+  // A signed-in shopper's details fill the form once; anything already typed stays.
+  const shopper = useShopper().data;
+  const profile = useQuery({
+    queryKey: ["account", "profile"],
+    queryFn: () => accountService.profile(),
+    enabled: Boolean(shopper),
+    staleTime: 60_000,
+  });
+  useEffect(() => {
+    if (!shopper) return;
+    const known = profile.data;
+    setForm((f) => {
+      const whatsapp = known?.whatsappNumber ?? "";
+      const differentWhatsapp = Boolean(whatsapp) && whatsapp !== (known?.phone ?? "");
+      return {
+        ...f,
+        name: f.name || known?.name || shopper.name || "",
+        phone: f.phone || known?.phone || "",
+        email: f.email || known?.email || shopper.email || "",
+        ...(f.whatsapp || !differentWhatsapp ? {} : { whatsapp, sameWhatsapp: false }),
+      };
+    });
+  }, [shopper, profile.data]);
 
   const { checkout } = useSiteSettings();
   // Gift wrap is offered only while HawiliERP → Settings → Checkout has it on

@@ -7,10 +7,11 @@ import Drawer from "@mui/material/Drawer";
 import IconButton from "@mui/material/IconButton";
 import { CurrencyToggle } from "@/components/layout/currency-toggle";
 import { GENDER_NAV, PRIMARY_NAV } from "@/components/layout/nav-links";
-import { CloseIcon, HeartIcon, ICON, ICON_SM, SearchIcon } from "@/components/ui/icons";
+import { CloseIcon, HeartIcon, ICON, ICON_SM, SearchIcon, UserIcon } from "@/components/ui/icons";
 import { Eyebrow } from "@/components/ui/primitives";
 import { useBagHydrated, useBagStore } from "@/hooks/use-bag-store";
 import { useUiStore } from "@/hooks/use-ui-store";
+import { useShopper } from "@/features/account/use-shopper";
 import { useSiteSettings } from "@/providers/settings-provider";
 import { SITE } from "@/constants/site";
 import { brand } from "@/theme/tokens";
@@ -21,6 +22,7 @@ export const MobileMenu = () => {
   const setSearchOpen = useUiStore((s) => s.setSearchOpen);
   const hydrated = useBagHydrated();
   const saved = useBagStore((s) => s.wishlist.length);
+  const signedIn = Boolean(useShopper().data);
   const { phoneNumber, emailAddress } = useSiteSettings();
   const close = () => setOpen(false);
 
@@ -120,6 +122,14 @@ export const MobileMenu = () => {
           sx={{ display: "flex", alignItems: "center", gap: 1.5, fontSize: 14, color: brand.muted }}
         >
           <HeartIcon {...ICON_SM} /> Wishlist ({hydrated ? saved : 0})
+        </Box>
+        <Box
+          component={NextLink}
+          href={signedIn ? "/account" : "/login"}
+          onClick={close}
+          sx={{ display: "flex", alignItems: "center", gap: 1.5, fontSize: 14, color: brand.muted }}
+        >
+          <UserIcon {...ICON_SM} /> {signedIn ? "Your account" : "Sign in"}
         </Box>
         <Box sx={{ pt: 2 }}>
           <Eyebrow small tone="ink" sx={{ mb: 1.5 }}>

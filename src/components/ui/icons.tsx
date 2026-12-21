@@ -37,6 +37,7 @@ export {
   Sun as SunIcon,
   Flower as FlowerIcon,
   Truck as TruckIcon,
+  UserRound as UserIcon,
   X as CloseIcon,
 } from "lucide-react";
 

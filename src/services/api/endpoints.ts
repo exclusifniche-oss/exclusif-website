@@ -42,7 +42,11 @@ export const API_ENDPOINTS = {
   enquiries: {
     create: "/storefront/contact",
   },
-  /** Customer accounts — not used by the site yet (Phase 2). */
+  /**
+   * A shopper's account at THIS shop: it lives in the shop's own business
+   * (HawiliERP, 2026-12-21), so the same email may have another account, with
+   * its own password, at another shop.
+   */
   customerAuth: {
     login: "/customer/auth/login",
     register: "/customer/auth/register",
@@ -52,5 +56,11 @@ export const API_ENDPOINTS = {
     resetPassword: "/customer/auth/reset-password",
     changePassword: "/customer/auth/change-password",
     googleRedirect: "/customer/auth/google/redirect",
+  },
+  account: {
+    profile: "/account/profile",
+    self: "/account/self",
+    orders: "/account/orders",
+    order: (orderNumber: string) => `/account/orders/${encodeURIComponent(orderNumber)}`,
   },
 } as const;
