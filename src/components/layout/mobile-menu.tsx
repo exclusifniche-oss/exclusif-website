@@ -6,7 +6,7 @@ import ButtonBase from "@mui/material/ButtonBase";
 import Drawer from "@mui/material/Drawer";
 import IconButton from "@mui/material/IconButton";
 import { CurrencyToggle } from "@/components/layout/currency-toggle";
-import { PRIMARY_NAV } from "@/components/layout/nav-links";
+import { GENDER_NAV, PRIMARY_NAV } from "@/components/layout/nav-links";
 import { CloseIcon, HeartIcon, ICON, ICON_SM, SearchIcon } from "@/components/ui/icons";
 import { Eyebrow } from "@/components/ui/primitives";
 import { useBagHydrated, useBagStore } from "@/hooks/use-bag-store";
@@ -51,22 +51,54 @@ export const MobileMenu = () => {
 
       <Box component="nav" aria-label="Menu" sx={{ px: 3, pt: 2 }}>
         {PRIMARY_NAV.map((item) => (
-          <Box
-            key={item.href}
-            component={NextLink}
-            href={item.href}
-            onClick={close}
-            sx={{
-              display: "block",
-              py: 2,
-              borderBottom: `1px solid ${brand.stone}`,
-              fontFamily: "var(--font-cormorant), serif",
-              fontSize: 26,
-              lineHeight: 1.1,
-              "&:hover": { color: brand.cognac },
-            }}
-          >
-            {item.label}
+          <Box key={item.href} sx={{ borderBottom: `1px solid ${brand.stone}` }}>
+            <Box
+              component={NextLink}
+              href={item.href}
+              onClick={close}
+              sx={{
+                display: "block",
+                py: 2,
+                fontFamily: "var(--font-cormorant), serif",
+                fontSize: 26,
+                lineHeight: 1.1,
+                "&:hover": { color: brand.cognac },
+              }}
+            >
+              {item.label}
+            </Box>
+            {/* Shop by gender (Unisex · Feminine · Masculine), straight from the menu. */}
+            {item.href === "/shop" ? (
+              <Box
+                component="ul"
+                aria-label="Shop by gender"
+                sx={{ listStyle: "none", m: 0, p: 0, mt: -0.5, pb: 2, display: "flex", flexWrap: "wrap", gap: 1 }}
+              >
+                {GENDER_NAV.map((link) => (
+                  <li key={link.href}>
+                    <Box
+                      component={NextLink}
+                      href={link.href}
+                      onClick={close}
+                      sx={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        minHeight: 40,
+                        px: 1.75,
+                        border: `1px solid ${brand.stone}`,
+                        bgcolor: brand.paper,
+                        fontSize: 11,
+                        letterSpacing: "0.16em",
+                        textTransform: "uppercase",
+                        "&:hover": { borderColor: brand.ink },
+                      }}
+                    >
+                      {link.label}
+                    </Box>
+                  </li>
+                ))}
+              </Box>
+            ) : null}
           </Box>
         ))}
       </Box>

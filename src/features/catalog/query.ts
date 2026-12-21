@@ -55,12 +55,13 @@ const num = (value: string | string[] | undefined): number | null => {
 const one = (value: string | string[] | undefined) =>
   (Array.isArray(value) ? value[0] : value) ?? "";
 
-/** The shop's own words for the URL's "men"/"women", so the filter shows them ticked. */
+/** The shop's own words for the URL's "men"/"women"/"unisex", so the filter shows them ticked. */
 const GENDER_WORDS: Record<string, string> = {
   men: "Masculine",
   male: "Masculine",
   women: "Feminine",
   female: "Feminine",
+  unisex: "Unisex",
 };
 
 const canonicalGender = (value: string) => GENDER_WORDS[value.trim().toLowerCase()] ?? value;
@@ -134,7 +135,8 @@ const GENDER_ALIASES: Record<string, string> = {
   female: "feminine",
 };
 
-const genderKey = (value: string | null | undefined) => {
+/** One key per gender, whatever word the URL or the catalogue used. */
+export const genderKey = (value: string | null | undefined) => {
   const key = norm(value);
   return GENDER_ALIASES[key] ?? key;
 };
@@ -244,6 +246,7 @@ const count = <T>(items: T[], keyOf: (item: T) => string[]) => {
   return map;
 };
 
+// The filter's order — the menu's links and the quick chips follow it.
 const GENDER_ORDER = ["Unisex", "Feminine", "Masculine"];
 
 /** The options each filter offers, from the whole catalogue (stable while filtering). */

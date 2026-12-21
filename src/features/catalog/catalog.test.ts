@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { buildCatalog, stripSizeFromName, type RawProduct } from "@/features/catalog/build-catalog";
 import { parseHouseDescription } from "@/features/catalog/house";
-import { matchesGender, parseShopQuery, runShopQuery, shopFacets, shopQueryString } from "@/features/catalog/query";
+import {
+  genderKey,
+  genderLabel,
+  matchesGender,
+  parseShopQuery,
+  runShopQuery,
+  shopFacets,
+  shopQueryString,
+} from "@/features/catalog/query";
 import { parseMl, parseSpecifications, slugify } from "@/features/catalog/specs";
 import demo from "@/lib/server/demo/demo-data.json";
 
@@ -169,6 +177,22 @@ describe("shop query", () => {
     it("men and women are the same as Masculine and Feminine", () => {
       expect(shown("men")).toEqual(shown("Masculine"));
       expect(shown("women")).toEqual(shown("Feminine"));
+    });
+
+    // The menu's links (/shop?gender=men|women|unisex) tick the filter's own box.
+    it("the menu's words read as the filter's values", () => {
+      expect(parseShopQuery({ gender: "men" }).genders).toEqual(["Masculine"]);
+      expect(parseShopQuery({ gender: "women" }).genders).toEqual(["Feminine"]);
+      expect(parseShopQuery({ gender: "unisex" }).genders).toEqual(["Unisex"]);
+      expect(shown("unisex")).toEqual(shown("Unisex"));
+    });
+
+    // The owner's words (2026-12-13), whatever word the URL used.
+    it("names each gender the same way everywhere", () => {
+      expect(genderLabel("men")).toBe("Masculine");
+      expect(genderLabel("women")).toBe("Feminine");
+      expect(genderLabel("unisex")).toBe("Unisex");
+      expect(genderKey("Male")).toBe(genderKey("Masculine"));
     });
 
     it("matchesGender keeps the rule in one place", () => {

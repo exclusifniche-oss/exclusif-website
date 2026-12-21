@@ -24,6 +24,7 @@ import { visuallyHidden } from "@/components/ui/visually-hidden";
 import {
   PAGE_SIZE,
   SORTS,
+  genderKey,
   shopQueryString,
   type FacetOption,
   type ShopFacets,
@@ -32,17 +33,20 @@ import {
 } from "@/features/catalog/query";
 import type { Fragrance } from "@/features/catalog/types";
 import { useCurrencyStore } from "@/hooks/use-currency-store";
-import { brand } from "@/theme/tokens";
+import { alpha, brand, frame } from "@/theme/tokens";
 import { convertFromBaseCurrency, convertToBaseCurrency } from "@/utils/currency";
 
 type ListKey = "houses" | "families" | "genders" | "concentrations" | "sizes";
 
-const GROUPS: Array<{ key: ListKey; title: string; open: boolean }> = [
-  { key: "houses", title: "House", open: true },
-  { key: "families", title: "Scent family", open: true },
-  { key: "genders", title: "Gender", open: true },
-  { key: "concentrations", title: "Concentration", open: false },
-  { key: "sizes", title: "Size", open: false },
+// Gender first, Price next (the owner, 2026-12-21: on a phone Gender sat
+// below every house). In the phone's sheet the long lists start closed, so
+// Gender and Price show without scrolling.
+const GROUPS: Array<{ key: ListKey; title: string; open: boolean; openInSheet: boolean }> = [
+  { key: "genders", title: "Gender", open: true, openInSheet: true },
+  { key: "houses", title: "House", open: true, openInSheet: false },
+  { key: "families", title: "Scent family", open: true, openInSheet: false },
+  { key: "concentrations", title: "Concentration", open: false, openInSheet: false },
+  { key: "sizes", title: "Size", open: false, openInSheet: false },
 ];
 
 const valuesOf = (query: ShopQuery, key: ListKey): string[] =>
@@ -215,11 +219,13 @@ const Filters = ({
   facets,
   hide,
   go,
+  inSheet = false,
 }: {
   query: ShopQuery;
   facets: ShopFacets;
   hide?: ListKey[];
   go: (next: ShopQuery) => void;
+  inSheet?: boolean;
 }) => {
   const currency = useCurrencyStore((s) => s.currency);
   const toggle = (key: ListKey, value: string) => {
@@ -232,22 +238,34 @@ const Filters = ({
     });
   };
 
+  const groups = GROUPS.filter((g) => !hide?.includes(g.key) && facets[g.key].length > 0);
+  // A closed group still says how much of it is chosen: "House · 2".
+  const list = (group: (typeof GROUPS)[number]) => {
+    const chosen = valuesOf(query, group.key).length;
+    return (
+      <FilterGroup
+        key={group.key}
+        title={chosen ? `${group.title} · ${chosen}` : group.title}
+        defaultOpen={inSheet ? group.openInSheet : group.open}
+      >
+        <CheckList
+          options={facets[group.key]}
+          selected={valuesOf(query, group.key)}
+          onToggle={(value) => toggle(group.key, value)}
+        />
+      </FilterGroup>
+    );
+  };
+
   return (
     <Box>
-      {GROUPS.filter((g) => !hide?.includes(g.key) && facets[g.key].length > 0).map((group) => (
-        <FilterGroup key={group.key} title={group.title} defaultOpen={group.open}>
-          <CheckList
-            options={facets[group.key]}
-            selected={valuesOf(query, group.key)}
-            onToggle={(value) => toggle(group.key, value)}
-          />
-        </FilterGroup>
-      ))}
+      {groups.filter((g) => g.key === "genders").map(list)}
       {facets.priceMax > 0 ? (
         <FilterGroup title={`Price (${currency})`} defaultOpen>
           <PriceRange query={query} facets={facets} onApply={(min, max) => go({ ...query, min, max, limit: PAGE_SIZE })} />
         </FilterGroup>
       ) : null}
+      {groups.filter((g) => g.key !== "genders").map(list)}
       <Box sx={{ pt: 2 }}>
         <FormControlLabel
           control={
@@ -274,13 +292,15 @@ const ActiveChips = ({
 }) => {
   const currency = useCurrencyStore((s) => s.currency);
   const rates = useCurrencyStore((s) => s.rates);
-  const chips: Array<{ label: string; remove: () => void }> = [];
+  // `wide`: shown from lg only — below it the gender row above already shows it.
+  const chips: Array<{ label: string; remove: () => void; wide?: boolean }> = [];
   for (const group of GROUPS) {
     if (hide?.includes(group.key)) continue;
     for (const value of valuesOf(query, group.key)) {
       const label = facets[group.key].find((o) => o.value === value)?.label ?? value;
       chips.push({
         label,
+        wide: group.key === "genders",
         remove: () => {
           const next = valuesOf(query, group.key).filter((v) => v !== value);
           go({ ...query, ...(group.key === "sizes" ? { sizes: next.map(Number) } : { [group.key]: next }) });
@@ -295,15 +315,17 @@ const ActiveChips = ({
   }
   if (query.inStock) chips.push({ label: "In stock", remove: () => go({ ...query, inStock: false }) });
   if (!chips.length) return null;
+  const narrow = chips.some((chip) => !chip.wide);
 
   return (
-    <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 1, mb: 3 }}>
+    <Box sx={{ display: { xs: narrow ? "flex" : "none", lg: "flex" }, flexWrap: "wrap", alignItems: "center", gap: 1, mb: 3 }}>
       {chips.map((chip) => (
         <ButtonBase
           key={chip.label}
           onClick={chip.remove}
           aria-label={`Remove filter ${chip.label}`}
           sx={{
+            display: chip.wide ? { xs: "none", lg: "inline-flex" } : "inline-flex",
             gap: 1,
             border: `1px solid ${brand.stone}`,
             bgcolor: brand.paper,
@@ -365,6 +387,69 @@ const SortSelect = ({ query, go }: { query: ShopQuery; go: (next: ShopQuery) => 
   </Select>
 );
 
+/**
+ * Who it is for, one tap above the grid on a phone or tablet (the owner,
+ * 2026-12-21: Gender sat in the Filters sheet, below every house). The same
+ * choice as the filter's Gender: one at a time here, "All" clears it, and the
+ * chosen one tapped again goes back to All.
+ */
+const GenderChips = ({
+  query,
+  facets,
+  go,
+}: {
+  query: ShopQuery;
+  facets: ShopFacets;
+  go: (next: ShopQuery) => void;
+}) => {
+  if (facets.genders.length < 2) return null;
+  const chosen = new Set(query.genders.map(genderKey));
+  const chips = [
+    { label: "All", on: chosen.size === 0, next: [] as string[] },
+    ...facets.genders.map((option) => {
+      const on = chosen.has(genderKey(option.value));
+      return { label: option.label, on, next: on && chosen.size === 1 ? [] : [option.value] };
+    }),
+  ];
+
+  return (
+    <Box
+      role="group"
+      aria-label="Who it is for"
+      sx={{
+        display: "flex",
+        gap: 1,
+        overflowX: "auto",
+        scrollbarWidth: "none",
+        "&::-webkit-scrollbar": { display: "none" },
+      }}
+    >
+      {chips.map((chip) => (
+        <ButtonBase
+          key={chip.label}
+          aria-pressed={chip.on}
+          onClick={() => go({ ...query, genders: chip.next, limit: PAGE_SIZE })}
+          sx={{
+            flexShrink: 0,
+            minHeight: 40,
+            px: 2,
+            border: `1px solid ${chip.on ? brand.ink : brand.stone}`,
+            bgcolor: chip.on ? brand.ink : brand.paper,
+            color: chip.on ? brand.ivory : brand.ink,
+            fontSize: 11,
+            letterSpacing: "0.16em",
+            textTransform: "uppercase",
+            transition: "background-color .2s, color .2s, border-color .2s",
+            "&:hover": { borderColor: brand.ink },
+          }}
+        >
+          {chip.label}
+        </ButtonBase>
+      ))}
+    </Box>
+  );
+};
+
 export const ShopClient = ({
   basePath,
   query,
@@ -402,19 +487,52 @@ export const ShopClient = ({
       </Box>
 
       <Box>
-        <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 2, mb: 3 }}>
+        {/* Wide screens: the heading beside Sort; the filters sit in the aside. */}
+        <Box
+          sx={{
+            display: { xs: heading ? "flex" : "none", lg: "flex" },
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 2,
+            mb: 3,
+          }}
+        >
           <Box sx={{ minWidth: 0 }}>{heading}</Box>
-          <Box sx={{ display: "flex", gap: 1, ml: "auto" }}>
+          <Box sx={{ display: { xs: "none", lg: "flex" }, ml: "auto" }}>
+            <SortSelect query={query} go={go} />
+          </Box>
+        </Box>
+
+        {/* Phones and tablets: Filters, Sort and who it is for stay in reach
+            while scrolling — the bar sticks under the header (64 / 80 px + its line). */}
+        <Box
+          sx={{
+            display: { xs: "grid", lg: "none" },
+            gap: 1.25,
+            position: "sticky",
+            top: { xs: 65, md: 81 },
+            zIndex: 30,
+            mx: { xs: -frame.gutter.xs, md: -frame.gutter.md },
+            px: frame.gutter,
+            py: 1.5,
+            mb: 3,
+            bgcolor: alpha.ivory90,
+            backdropFilter: "blur(12px)",
+            borderBottom: `1px solid ${brand.stone}`,
+          }}
+        >
+          <Box sx={{ display: "flex", gap: 1 }}>
             <Button
               variant="outlined"
               onClick={() => setSheetOpen(true)}
               startIcon={<FiltersIcon size={14} strokeWidth={1.5} />}
-              sx={{ display: { lg: "none" }, minHeight: 42, px: 2 }}
+              sx={{ flex: 1, minHeight: 42, px: 2 }}
             >
               Filters{filterCount ? ` (${filterCount})` : ""}
             </Button>
             <SortSelect query={query} go={go} />
           </Box>
+          {hide?.includes("genders") ? null : <GenderChips query={query} facets={facets} go={go} />}
         </Box>
 
         <ActiveChips query={query} facets={facets} go={go} hide={hide} />
@@ -472,7 +590,7 @@ export const ShopClient = ({
           </IconButton>
         </Box>
         <Box sx={{ flex: 1, overflowY: "auto", px: 2.5 }}>
-          <Filters query={query} facets={facets} hide={hide} go={go} />
+          <Filters query={query} facets={facets} hide={hide} go={go} inSheet />
         </Box>
         <Box sx={{ display: "flex", alignItems: "center", gap: 2, px: 2.5, py: 2, borderTop: `1px solid ${brand.stone}` }}>
           <Button
