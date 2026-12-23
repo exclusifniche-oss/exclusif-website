@@ -23,6 +23,8 @@ export type ShopCollection = "new" | "bestsellers";
 export const PAGE_SIZE = 8;
 
 export type ShopQuery = {
+  /** Groups of houses by slug (?segment=niche): a house's parent category in Hawili. */
+  segments: string[];
   houses: string[];
   families: string[];
   genders: string[];
@@ -71,6 +73,7 @@ export const parseShopQuery = (params: SearchParamsLike): ShopQuery => {
   const collection = one(params.collection);
   const limit = num(params.limit);
   return {
+    segments: list(params.segment),
     houses: list(params.house),
     families: list(params.family),
     genders: list(params.gender).map(canonicalGender),
@@ -94,6 +97,7 @@ export const shopQueryString = (query: Partial<ShopQuery>): string => {
   };
   if (query.collection) params.set("collection", query.collection);
   if (query.q) params.set("q", query.q);
+  put("segment", query.segments);
   put("house", query.houses);
   put("family", query.families);
   put("gender", query.genders);
@@ -179,6 +183,8 @@ export const filterFragrances = (
     if (query.collection === "new" && !f.isNew) return false;
     if (query.collection === "bestsellers" && !f.isBestseller) return false;
     if (query.q && !matchesSearch(f, query.q)) return false;
+    if (!skip("segments") && query.segments.length && !query.segments.includes(f.house?.segment?.slug ?? ""))
+      return false;
     if (!skip("houses") && query.houses.length && !query.houses.includes(f.house?.slug ?? "")) return false;
     if (!skip("families") && query.families.length && !query.families.includes(f.family ?? "")) return false;
     if (!skip("genders") && !matchesGender(f, query.genders)) return false;
@@ -228,9 +234,11 @@ export const runShopQuery = (fragrances: Fragrance[], query: ShopQuery): ShopRes
   return { items: matched.slice(0, query.limit), total: matched.length, limit: query.limit };
 };
 
-export type FacetOption = { value: string; label: string; count: number };
+/** `group`: the heading it is listed under (a house under its segment). */
+export type FacetOption = { value: string; label: string; count: number; group?: string };
 
 export type ShopFacets = {
+  segments: FacetOption[];
   houses: FacetOption[];
   families: FacetOption[];
   genders: FacetOption[];
@@ -249,8 +257,34 @@ const count = <T>(items: T[], keyOf: (item: T) => string[]) => {
 // The filter's order — the menu's links and the quick chips follow it.
 const GENDER_ORDER = ["Unisex", "Feminine", "Masculine"];
 
+/** Houses that sit in no group, listed after the groups' own. */
+export const UNGROUPED_HOUSES = "Other houses";
+
+/**
+ * The segments — the groups the business put its houses in ("Niche",
+ * "Designer": Hawili's parent categories) — the one with most fragrances
+ * first. Their names come from the catalogue, never from here.
+ */
+const segmentOptions = (fragrances: Fragrance[]): FacetOption[] => {
+  const names = new Map<string, string>();
+  for (const f of fragrances) {
+    const segment = f.house?.segment;
+    if (segment) names.set(segment.slug, segment.name);
+  }
+  const counts = count(fragrances, (f) => [f.house?.segment?.slug ?? ""]);
+  return [...names.entries()]
+    .map(([value, label]) => ({ value, label, count: counts.get(value) ?? 0 }))
+    .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
+};
+
+/** What the segment filter is called: its own options, "Niche / Designer". */
+export const segmentsTitle = (options: FacetOption[]): string =>
+  options.map((option) => option.label).join(" / ");
+
 /** The options each filter offers, from the whole catalogue (stable while filtering). */
 export const shopFacets = (fragrances: Fragrance[], houses: House[]): ShopFacets => {
+  const segments = segmentOptions(fragrances);
+  const segmentRank = new Map(segments.map((s, index) => [s.value, index] as const));
   const houseCounts = count(fragrances, (f) => [f.house?.slug ?? ""]);
   const familyCounts = count(fragrances, (f) => [f.family ?? ""]);
   const familyNames = new Map(fragrances.map((f) => [f.family ?? "", f.familyName ?? ""]));
@@ -264,10 +298,18 @@ export const shopFacets = (fragrances: Fragrance[], houses: House[]): ShopFacets
   const prices = fragrances.flatMap((f) => f.sizes.map((s) => s.price));
   const knownFamilyOrder = SCENT_FAMILIES.map((f) => f.slug);
 
+  // Each house under its segment, in the segments' order (a stable sort keeps
+  // the houses' own order within one); with no segments, the plain list.
+  const rankOf = (h: House) =>
+    h.segment ? (segmentRank.get(h.segment.slug) ?? segments.length) : segments.length;
+  const groupOf = (h: House) => (segments.length ? (h.segment?.name ?? UNGROUPED_HOUSES) : undefined);
+
   return {
-    houses: houses
+    segments,
+    houses: [...houses]
       .filter((h) => houseCounts.has(h.slug))
-      .map((h) => ({ value: h.slug, label: h.name, count: houseCounts.get(h.slug) ?? 0 })),
+      .sort((a, b) => rankOf(a) - rankOf(b))
+      .map((h) => ({ value: h.slug, label: h.name, count: houseCounts.get(h.slug) ?? 0, group: groupOf(h) })),
     families: [...familyCounts.entries()]
       .sort(
         ([a], [b]) =>

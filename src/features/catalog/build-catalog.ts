@@ -198,6 +198,7 @@ const houseSummary = (house: House): HouseSummary => ({
   id: house.id,
   slug: house.slug,
   name: house.name,
+  segment: house.segment ?? null,
 });
 
 /**

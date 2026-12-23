@@ -25,6 +25,7 @@ import {
   PAGE_SIZE,
   SORTS,
   genderKey,
+  segmentsTitle,
   shopQueryString,
   type FacetOption,
   type ShopFacets,
@@ -36,13 +37,16 @@ import { useCurrencyStore } from "@/hooks/use-currency-store";
 import { alpha, brand, frame } from "@/theme/tokens";
 import { convertFromBaseCurrency, convertToBaseCurrency } from "@/utils/currency";
 
-type ListKey = "houses" | "families" | "genders" | "concentrations" | "sizes";
+type ListKey = "segments" | "houses" | "families" | "genders" | "concentrations" | "sizes";
 
 // Gender first, Price next (the owner, 2026-12-21: on a phone Gender sat
 // below every house). In the phone's sheet the long lists start closed, so
 // Gender and Price show without scrolling.
 const GROUPS: Array<{ key: ListKey; title: string; open: boolean; openInSheet: boolean }> = [
   { key: "genders", title: "Gender", open: true, openInSheet: true },
+  // The groups the business put its houses in (Hawili's parent categories,
+  // 2026-12-24): titled by their own names, "Niche / Designer" (segmentsTitle).
+  { key: "segments", title: "Segment", open: true, openInSheet: true },
   { key: "houses", title: "House", open: true, openInSheet: false },
   { key: "families", title: "Scent family", open: true, openInSheet: false },
   { key: "concentrations", title: "Concentration", open: false, openInSheet: false },
@@ -135,20 +139,43 @@ const CheckList = ({
   options: FacetOption[];
   selected: string[];
   onToggle: (value: string) => void;
-}) => (
-  <Box sx={{ display: "grid", gap: 0.25 }}>
-    {options.map((option) => (
-      <FormControlLabel
-        key={option.value}
-        control={
-          <Checkbox checked={selected.includes(option.value)} onChange={() => onToggle(option.value)} />
-        }
-        label={option.label}
-        sx={{ m: 0, "& .MuiFormControlLabel-label": { fontSize: 14, color: brand.muted } }}
-      />
-    ))}
-  </Box>
-);
+}) => {
+  const box = (items: FacetOption[]) => (
+    <Box sx={{ display: "grid", gap: 0.25 }}>
+      {items.map((option) => (
+        <FormControlLabel
+          key={option.value}
+          control={
+            <Checkbox checked={selected.includes(option.value)} onChange={() => onToggle(option.value)} />
+          }
+          label={option.label}
+          sx={{ m: 0, "& .MuiFormControlLabel-label": { fontSize: 14, color: brand.muted } }}
+        />
+      ))}
+    </Box>
+  );
+  if (!options.some((option) => option.group)) return box(options);
+
+  // Houses under their segment ("Niche", "Designer"), in the facets' order.
+  const sections: Array<{ group: string; items: FacetOption[] }> = [];
+  for (const option of options) {
+    const last = sections[sections.length - 1];
+    if (last && last.group === (option.group ?? "")) last.items.push(option);
+    else sections.push({ group: option.group ?? "", items: [option] });
+  }
+  return (
+    <Box sx={{ display: "grid", gap: 2 }}>
+      {sections.map((section) => (
+        <Box key={section.group} role="group" aria-label={section.group}>
+          <Eyebrow small tone="muted" component="h4" sx={{ mb: 0.75 }}>
+            {section.group}
+          </Eyebrow>
+          {box(section.items)}
+        </Box>
+      ))}
+    </Box>
+  );
+};
 
 const PriceRange = ({
   query,
@@ -242,10 +269,11 @@ const Filters = ({
   // A closed group still says how much of it is chosen: "House · 2".
   const list = (group: (typeof GROUPS)[number]) => {
     const chosen = valuesOf(query, group.key).length;
+    const title = group.key === "segments" ? segmentsTitle(facets.segments) : group.title;
     return (
       <FilterGroup
         key={group.key}
-        title={chosen ? `${group.title} · ${chosen}` : group.title}
+        title={chosen ? `${title} · ${chosen}` : title}
         defaultOpen={inSheet ? group.openInSheet : group.open}
       >
         <CheckList
@@ -300,7 +328,7 @@ const ActiveChips = ({
       const label = facets[group.key].find((o) => o.value === value)?.label ?? value;
       chips.push({
         label,
-        wide: group.key === "genders",
+        wide: group.key === "genders" || group.key === "segments",
         remove: () => {
           const next = valuesOf(query, group.key).filter((v) => v !== value);
           go({ ...query, ...(group.key === "sizes" ? { sizes: next.map(Number) } : { [group.key]: next }) });
@@ -344,6 +372,7 @@ const ActiveChips = ({
         onClick={() =>
           go({
             ...query,
+            segments: hide?.includes("segments") ? query.segments : [],
             houses: hide?.includes("houses") ? query.houses : [],
             families: [],
             genders: [],
@@ -413,9 +442,25 @@ const GenderChips = ({
   ];
 
   return (
+    <ChipRow
+      label="Who it is for"
+      chips={chips.map((chip) => ({ ...chip, pick: () => go({ ...query, genders: chip.next, limit: PAGE_SIZE }) }))}
+    />
+  );
+};
+
+/** A row of one-at-a-time choices that scrolls sideways on a narrow screen. */
+const ChipRow = ({
+  label,
+  chips,
+}: {
+  label: string;
+  chips: Array<{ label: string; on: boolean; pick: () => void }>;
+}) => {
+  return (
     <Box
       role="group"
-      aria-label="Who it is for"
+      aria-label={label}
       sx={{
         display: "flex",
         gap: 1,
@@ -428,7 +473,7 @@ const GenderChips = ({
         <ButtonBase
           key={chip.label}
           aria-pressed={chip.on}
-          onClick={() => go({ ...query, genders: chip.next, limit: PAGE_SIZE })}
+          onClick={chip.pick}
           sx={{
             flexShrink: 0,
             minHeight: 40,
@@ -447,6 +492,37 @@ const GenderChips = ({
         </ButtonBase>
       ))}
     </Box>
+  );
+};
+
+/**
+ * The segments ("Niche", "Designer" — the business's own names) one tap above
+ * the grid on a phone or tablet, as Gender is: one at a time, "All" clears it,
+ * the chosen one tapped again goes back to All.
+ */
+const SegmentChips = ({
+  query,
+  facets,
+  go,
+}: {
+  query: ShopQuery;
+  facets: ShopFacets;
+  go: (next: ShopQuery) => void;
+}) => {
+  if (facets.segments.length < 2) return null;
+  const chosen = new Set(query.segments);
+  const chips = [
+    { label: "All", on: chosen.size === 0, next: [] as string[] },
+    ...facets.segments.map((option) => {
+      const on = chosen.has(option.value);
+      return { label: option.label, on, next: on && chosen.size === 1 ? [] : [option.value] };
+    }),
+  ];
+  return (
+    <ChipRow
+      label={segmentsTitle(facets.segments)}
+      chips={chips.map((chip) => ({ ...chip, pick: () => go({ ...query, segments: chip.next, limit: PAGE_SIZE }) }))}
+    />
   );
 };
 
@@ -533,6 +609,7 @@ export const ShopClient = ({
             <SortSelect query={query} go={go} />
           </Box>
           {hide?.includes("genders") ? null : <GenderChips query={query} facets={facets} go={go} />}
+          {hide?.includes("segments") ? null : <SegmentChips query={query} facets={facets} go={go} />}
         </Box>
 
         <ActiveChips query={query} facets={facets} go={go} hide={hide} />
@@ -597,7 +674,7 @@ export const ShopClient = ({
             variant="text"
             sx={{ fontSize: 10 }}
             onClick={() =>
-              go({ ...query, houses: hide?.includes("houses") ? query.houses : [], families: [], genders: [], concentrations: [], sizes: [], min: null, max: null, inStock: false, limit: PAGE_SIZE })
+              go({ ...query, segments: hide?.includes("segments") ? query.segments : [], houses: hide?.includes("houses") ? query.houses : [], families: [], genders: [], concentrations: [], sizes: [], min: null, max: null, inStock: false, limit: PAGE_SIZE })
             }
           >
             Clear all

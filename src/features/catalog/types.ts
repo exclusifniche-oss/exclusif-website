@@ -4,6 +4,7 @@
  * perfume houses. `build-catalog.ts` is the one place that maps between them:
  *
  *   Hawili category            → House
+ *   its parent category        → the house's Segment ("Niche", "Designer")
  *   Hawili product (one size)  → SizeOption
  *   products sharing house+name → one Fragrance with several SizeOptions
  *   product `specifications`    → the fragrance's profile ("Key: Value" lines)
@@ -13,10 +14,23 @@
 
 export type StockStatus = "IN_STOCK" | "LOW_STOCK" | "OUT_OF_STOCK";
 
+/**
+ * The group a house sits in: its Hawili category's parent ("Niche",
+ * "Designer" — whatever the business named them, never written here). A
+ * group holds houses, not fragrances; the shop filters by it (?segment=).
+ */
+export type Segment = {
+  id: string;
+  slug: string;
+  name: string;
+};
+
 export type HouseSummary = {
   id: string;
   slug: string;
   name: string;
+  /** Null when the house sits in no group. */
+  segment?: Segment | null;
 };
 
 export type House = HouseSummary & {

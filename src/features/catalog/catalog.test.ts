@@ -1,14 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { buildCatalog, stripSizeFromName, type RawProduct } from "@/features/catalog/build-catalog";
-import { parseHouseDescription } from "@/features/catalog/house";
+import { housesBySegment, parseHouseDescription } from "@/features/catalog/house";
 import {
   genderKey,
   genderLabel,
   matchesGender,
   parseShopQuery,
   runShopQuery,
+  segmentsTitle,
   shopFacets,
   shopQueryString,
+  UNGROUPED_HOUSES,
 } from "@/features/catalog/query";
 import { parseMl, parseSpecifications, slugify } from "@/features/catalog/specs";
 import demo from "@/lib/server/demo/demo-data.json";
@@ -206,5 +208,77 @@ describe("shop query", () => {
       const facets = shopFacets(fragrances, houses);
       for (const option of facets.genders) expect(option.count).toBe(shown(option.value).length);
     });
+  });
+});
+
+describe("segments (a house's parent category in Hawili)", () => {
+  // Two groups the business named itself, and one house in none.
+  const niche = { id: 90, name: "Niche", slug: "niche" };
+  const designer = { id: 91, name: "Designer", slug: "designer" };
+  const aurel = { ...house, id: 1, parentId: 90, parent: niche };
+  const noor = { id: 2, name: "Oud Noor", slug: "oud-noor", visible: true, sortOrder: 0, parentId: 90, parent: niche };
+  const dior = { id: 3, name: "Dior", slug: "dior", visible: true, sortOrder: 0, parentId: 91, parent: designer };
+  const loose = { id: 4, name: "Atelier Libre", slug: "atelier-libre", visible: true, sortOrder: 0, parentId: null };
+  const catalog = buildCatalog(
+    [aurel, noor, dior, loose],
+    [
+      product({ id: 10, name: "Velours d'Ivoire", category: aurel }),
+      product({ id: 11, name: "Ambre Nuit", slug: "ambre-nuit", category: aurel }),
+      product({ id: 12, name: "Rose Oud", slug: "rose-oud", category: noor }),
+      product({ id: 13, name: "Sauvage", slug: "sauvage", category: dior }),
+      product({ id: 14, name: "Vetiver Libre", slug: "vetiver-libre", category: loose }),
+    ],
+  );
+  const facets = shopFacets(catalog.fragrances, catalog.houses);
+
+  it("carries each house's segment onto its fragrances", () => {
+    expect(catalog.houses.find((h) => h.slug === "dior")?.segment).toEqual({ id: "91", slug: "designer", name: "Designer" });
+    expect(catalog.fragrances.find((f) => f.slug === "rose-oud")?.house?.segment?.name).toBe("Niche");
+    expect(catalog.fragrances.find((f) => f.slug === "vetiver-libre")?.house?.segment).toBeNull();
+  });
+
+  it("filters by segment from the URL, and round-trips", () => {
+    const query = parseShopQuery({ segment: "niche" });
+    expect(query.segments).toEqual(["niche"]);
+    expect(shopQueryString(query)).toBe("?segment=niche");
+    const { items, total } = runShopQuery(catalog.fragrances, { ...query, limit: 50 });
+    expect(total).toBe(3);
+    expect(items.map((f) => f.house?.slug).sort()).toEqual(["maison-aurel", "maison-aurel", "oud-noor"]);
+    expect(runShopQuery(catalog.fragrances, { ...parseShopQuery({ segment: "designer" }), limit: 50 }).total).toBe(1);
+    expect(runShopQuery(catalog.fragrances, { ...parseShopQuery({ segment: "niche,designer" }), limit: 50 }).total).toBe(4);
+  });
+
+  it("offers the business's own segment names, most fragrances first", () => {
+    expect(facets.segments).toEqual([
+      { value: "niche", label: "Niche", count: 3 },
+      { value: "designer", label: "Designer", count: 1 },
+    ]);
+    expect(segmentsTitle(facets.segments)).toBe("Niche / Designer");
+  });
+
+  it("lists houses under their segment, the ungrouped ones last", () => {
+    expect(facets.houses.map((h) => [h.label, h.group])).toEqual([
+      ["Maison Aurel", "Niche"],
+      ["Oud Noor", "Niche"],
+      ["Dior", "Designer"],
+      ["Atelier Libre", UNGROUPED_HOUSES],
+    ]);
+  });
+
+  it("keeps a shop with no segments exactly as it was", () => {
+    const plain = buildCatalog([house], [product({})]);
+    const plainFacets = shopFacets(plain.fragrances, plain.houses);
+    expect(plainFacets.segments).toEqual([]);
+    expect(plainFacets.houses.every((h) => h.group === undefined)).toBe(true);
+    expect(housesBySegment(plain.houses, UNGROUPED_HOUSES)).toEqual([{ title: null, houses: plain.houses }]);
+  });
+
+  it("sections the houses page by segment", () => {
+    const sections = housesBySegment(catalog.houses, UNGROUPED_HOUSES);
+    expect(sections.map((s) => [s.title, s.houses.map((h) => h.slug)])).toEqual([
+      ["Niche", ["maison-aurel", "oud-noor"]],
+      ["Designer", ["dior"]],
+      [UNGROUPED_HOUSES, ["atelier-libre"]],
+    ]);
   });
 });

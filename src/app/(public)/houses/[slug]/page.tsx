@@ -102,7 +102,7 @@ export default async function HousePage({ params, searchParams }: Props) {
           facets={facets}
           items={items}
           total={total}
-          hide={["houses"]}
+          hide={["houses", "segments"]}
           heading={
             <Box>
               <Typography variant="h2" sx={{ fontSize: { xs: 26, md: 32 } }}>

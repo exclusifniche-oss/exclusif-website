@@ -5,6 +5,9 @@ import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import { StaggerItem } from "@/components/motion";
 import { Eyebrow, Frame } from "@/components/ui/primitives";
+import { housesBySegment } from "@/features/catalog/house";
+import { UNGROUPED_HOUSES } from "@/features/catalog/query";
+import type { House } from "@/features/catalog/types";
 import { buildMetadata } from "@/lib/metadata";
 import { getHouses } from "@/services/catalog/catalog.service";
 import { brand } from "@/theme/tokens";
@@ -31,6 +34,53 @@ export default async function HousesPage() {
     if (letter && !firstOf.has(letter)) firstOf.set(letter, h.slug);
   }
   const count = NUMBER_WORDS[houses.length] ?? String(houses.length);
+  // Under each segment the business named ("Niche", "Designer"), when it has any.
+  const sections = housesBySegment(houses, UNGROUPED_HOUSES);
+  const firstThree = sections.flatMap((section) => section.houses).slice(0, 3).map((h) => h.slug);
+
+  const card = (house: House) => {
+    const position = firstThree.indexOf(house.slug);
+    return (
+      <StaggerItem key={house.slug}>
+        <Box
+          id={house.slug}
+          component={NextLink}
+          href={`/houses/${house.slug}`}
+          sx={{ scrollMarginTop: 120, display: "block", "&:hover img": { transform: "scale(1.04)" }, "&:hover .house-name": { color: brand.cognac } }}
+        >
+          <Box sx={{ position: "relative", aspectRatio: "4 / 5", overflow: "hidden", bgcolor: "rgba(221,213,202,0.4)" }}>
+            {house.imageUrl ? (
+              <Image
+                src={house.imageUrl}
+                alt={house.name}
+                fill
+                sizes="(min-width: 1200px) 33vw, (min-width: 600px) 50vw, 100vw"
+                // The first photo is the largest thing on a phone's first screen.
+                priority={position === 0}
+                fetchPriority={position === 0 ? "high" : undefined}
+                loading={position > 0 ? "eager" : undefined}
+                style={{ objectFit: "cover", transition: "transform .9s cubic-bezier(0.22,1,0.36,1)" }}
+              />
+            ) : null}
+          </Box>
+          <Box sx={{ mt: 2.5, display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 2 }}>
+            <Typography className="house-name" sx={{ fontFamily: "var(--font-cormorant), serif", fontSize: 24, lineHeight: 1.2 }}>
+              {house.name}
+            </Typography>
+            <Eyebrow small tone="muted" component="span" sx={{ flexShrink: 0 }}>
+              {house.fragranceCount} fragrance{house.fragranceCount === 1 ? "" : "s"}
+            </Eyebrow>
+          </Box>
+          {house.country || house.founded ? (
+            <Eyebrow small tone="muted" sx={{ mt: 0.75 }}>
+              {[house.country, house.founded].filter(Boolean).join(" · ")}
+            </Eyebrow>
+          ) : null}
+        </Box>
+      </StaggerItem>
+    );
+  };
+  const grid = { display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr", lg: "repeat(3, 1fr)" }, gap: { xs: 5, md: "56px 24px" } };
 
   return (
     <>
@@ -63,47 +113,35 @@ export default async function HousesPage() {
       </Box>
 
       <Frame sx={{ py: { xs: 6, md: 8 } }}>
-        <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr", lg: "repeat(3, 1fr)" }, gap: { xs: 5, md: "56px 24px" } }}>
-          {houses.map((house, index) => (
-            <StaggerItem key={house.slug}>
+        {sections.map((section, index) =>
+          section.title === null ? (
+            <Box key="all" sx={grid}>
+              {section.houses.map(card)}
+            </Box>
+          ) : (
+            <Box key={section.title} component="section" aria-label={section.title} sx={{ mt: index ? { xs: 8, md: 11 } : 0 }}>
               <Box
-                id={house.slug}
-                component={NextLink}
-                href={`/houses/${house.slug}`}
-                sx={{ scrollMarginTop: 120, display: "block", "&:hover img": { transform: "scale(1.04)" }, "&:hover .house-name": { color: brand.cognac } }}
+                sx={{
+                  display: "flex",
+                  alignItems: "baseline",
+                  justifyContent: "space-between",
+                  gap: 2,
+                  mb: { xs: 3, md: 4 },
+                  pb: 1.5,
+                  borderBottom: `1px solid ${brand.stone}`,
+                }}
               >
-                <Box sx={{ position: "relative", aspectRatio: "4 / 5", overflow: "hidden", bgcolor: "rgba(221,213,202,0.4)" }}>
-                  {house.imageUrl ? (
-                    <Image
-                      src={house.imageUrl}
-                      alt={house.name}
-                      fill
-                      sizes="(min-width: 1200px) 33vw, (min-width: 600px) 50vw, 100vw"
-                      // The first photo is the largest thing on a phone's first screen.
-                      priority={index === 0}
-                      fetchPriority={index === 0 ? "high" : undefined}
-                      loading={index > 0 && index < 3 ? "eager" : undefined}
-                      style={{ objectFit: "cover", transition: "transform .9s cubic-bezier(0.22,1,0.36,1)" }}
-                    />
-                  ) : null}
-                </Box>
-                <Box sx={{ mt: 2.5, display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 2 }}>
-                  <Typography className="house-name" sx={{ fontFamily: "var(--font-cormorant), serif", fontSize: 24, lineHeight: 1.2 }}>
-                    {house.name}
-                  </Typography>
-                  <Eyebrow small tone="muted" component="span" sx={{ flexShrink: 0 }}>
-                    {house.fragranceCount} fragrance{house.fragranceCount === 1 ? "" : "s"}
-                  </Eyebrow>
-                </Box>
-                {house.country || house.founded ? (
-                  <Eyebrow small tone="muted" sx={{ mt: 0.75 }}>
-                    {[house.country, house.founded].filter(Boolean).join(" · ")}
-                  </Eyebrow>
-                ) : null}
+                <Typography component="h2" sx={{ fontFamily: "var(--font-cormorant), serif", fontSize: { xs: 30, md: 38 }, lineHeight: 1.1 }}>
+                  {section.title}
+                </Typography>
+                <Eyebrow small tone="muted" component="span" sx={{ flexShrink: 0 }}>
+                  {section.houses.length} house{section.houses.length === 1 ? "" : "s"}
+                </Eyebrow>
               </Box>
-            </StaggerItem>
-          ))}
-        </Box>
+              <Box sx={grid}>{section.houses.map(card)}</Box>
+            </Box>
+          ),
+        )}
       </Frame>
     </>
   );

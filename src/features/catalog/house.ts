@@ -1,4 +1,4 @@
-import type { House } from "@/features/catalog/types";
+import type { House, Segment } from "@/features/catalog/types";
 
 /**
  * A house is a HawiliERP category. Its description carries the house facts
@@ -23,6 +23,18 @@ export type RawCategory = {
   imageUrl?: string | null;
   visible?: boolean | null;
   sortOrder?: number | null;
+  /** The group it sits in (Hawili's parent category), when it has one. */
+  parentId?: string | number | null;
+  parent?: { id?: string | number | null; name?: string | null; slug?: string | null } | null;
+};
+
+/** The house's group, or null — a parent with no name is no group at all. */
+export const segmentFromCategory = (category: RawCategory): Segment | null => {
+  const parent = category.parent;
+  const name = String(parent?.name ?? "").trim();
+  if (!parent || !name) return null;
+  const id = String(parent.id ?? category.parentId ?? "");
+  return { id, slug: String(parent.slug || id), name };
 };
 
 const FACT = /^(country|origin|founded|established|since|summary|tagline)\s*:\s*(.+)$/i;
@@ -54,6 +66,35 @@ export const parseHouseDescription = (description: string | null | undefined) =>
   };
 };
 
+/**
+ * The houses page's sections: each segment's houses under its name (the one
+ * with most houses first), then the houses in none. With no segments at all,
+ * one untitled section — the page as it always was.
+ */
+export const housesBySegment = <T extends Pick<House, "name" | "segment">>(
+  houses: T[],
+  ungroupedTitle: string,
+): Array<{ title: string | null; houses: T[] }> => {
+  const bySlug = new Map<string, { title: string; houses: T[] }>();
+  const loose: T[] = [];
+  for (const house of houses) {
+    const segment = house.segment;
+    if (!segment) {
+      loose.push(house);
+      continue;
+    }
+    const section = bySlug.get(segment.slug) ?? { title: segment.name, houses: [] };
+    section.houses.push(house);
+    bySlug.set(segment.slug, section);
+  }
+  if (bySlug.size === 0) return [{ title: null, houses }];
+  const sections: Array<{ title: string | null; houses: T[] }> = [...bySlug.values()].sort(
+    (a, b) => b.houses.length - a.houses.length || a.title.localeCompare(b.title),
+  );
+  if (loose.length) sections.push({ title: ungroupedTitle, houses: loose });
+  return sections;
+};
+
 export const houseFromCategory = (category: RawCategory): House => {
   const parsed = parseHouseDescription(category.description);
   return {
@@ -67,5 +108,6 @@ export const houseFromCategory = (category: RawCategory): House => {
     imageUrl: category.imageUrl || null,
     sortOrder: Number(category.sortOrder ?? 0),
     fragranceCount: 0,
+    segment: segmentFromCategory(category),
   };
 };
