@@ -46,6 +46,23 @@ export type PoliciesSettings = {
 export type CheckoutSettings = {
   guestCheckout: boolean;
   giftWrap: { enabled: boolean; fee: number };
+  /**
+   * "Shoppers pay first and send proof" (off by default): the shop then shows
+   * the ways to pay, asks a guest for an email, and lets the shopper send the
+   * payment reference or a photo of the receipt after ordering.
+   */
+  payFirst: boolean;
+  /** The business's ways to pay (Settings → Documents); always [] while payFirst is off. */
+  paymentMethods: PaymentMethod[];
+};
+
+/** One way to pay as GET storefront/settings → checkout sends it (blanks as null). */
+export type RawCheckoutPaymentMethod = {
+  kind?: string | null;
+  provider?: string | null;
+  accountName?: string | null;
+  accountNumber?: string | null;
+  branch?: string | null;
 };
 
 export type TaxSettings = {
@@ -106,7 +123,12 @@ export type PublicSettings = {
   homepage?: Partial<HomepageSettings>;
   policies?: Partial<PoliciesSettings>;
   tax?: Partial<TaxSettings>;
-  checkout?: Partial<{ guestCheckout: boolean; giftWrap: Partial<CheckoutSettings["giftWrap"]> }>;
+  checkout?: Partial<{
+    guestCheckout: boolean;
+    giftWrap: Partial<CheckoutSettings["giftWrap"]>;
+    payFirst: boolean;
+    paymentMethods: RawCheckoutPaymentMethod[] | null;
+  }>;
   legal?: Partial<LegalSettings>;
   /** The business's own settings only — the shop's public API has neither. */
   profile?: Partial<ProfileSettings>;

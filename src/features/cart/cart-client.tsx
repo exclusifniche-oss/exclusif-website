@@ -20,6 +20,7 @@ import { QuantityStepper } from "@/components/ui/quantity-stepper";
 import { TERMS_VERSION } from "@/constants/site";
 import { DELIVERY_AREAS, deliveryAreaById, deliveryAreaHint, deliveryCostText, deliveryNote } from "@/constants/delivery";
 import { saveLastOrder } from "@/features/cart/last-order";
+import { WaysToPay } from "@/features/payments/ways-to-pay";
 import { useShopper } from "@/features/account/use-shopper";
 import { accountService } from "@/services/account/account.service";
 import { MAX_QUANTITY, bagSubtotal, useBagHydrated, useBagStore, type BagLine } from "@/hooks/use-bag-store";
@@ -64,13 +65,17 @@ const EMPTY: Form = {
   terms: false,
 };
 
-const validate = (form: Form): Errors => {
+/** Where the business has shoppers pay first, a guest's email is how they send their payment proof. */
+const EMAIL_FOR_PROOF = "Give your email: you will need it to send your payment proof.";
+
+const validate = (form: Form, { emailRequired }: { emailRequired: boolean }): Errors => {
   const errors: Errors = {};
   if (!form.name.trim()) errors.name = "Please tell us your name.";
   if (!form.phone.trim()) errors.phone = "We need a number to confirm your order.";
   else if (!isPhoneNumber(form.phone)) errors.phone = PHONE_HINT;
   if (!form.sameWhatsapp && form.whatsapp.trim() && !isPhoneNumber(form.whatsapp)) errors.whatsapp = PHONE_HINT;
-  if (form.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) errors.email = "That email does not look right.";
+  if (emailRequired && !form.email.trim()) errors.email = EMAIL_FOR_PROOF;
+  else if (form.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) errors.email = "That email does not look right.";
   if (!form.zone) errors.zone = "Choose where we should deliver.";
   if (!form.address.trim()) errors.address = "A street, building or landmark helps our rider.";
   if (!form.terms) errors.terms = "Please accept the terms to place your order.";
@@ -156,6 +161,9 @@ export const CartClient = () => {
   }, [shopper, profile.data]);
 
   const { checkout } = useSiteSettings();
+  // Pay first (HawiliERP → Settings → Checkout, off by default): a guest must
+  // give an email, the one they will send their payment proof with.
+  const emailRequired = checkout.payFirst && !shopper;
   // Gift wrap is offered only while HawiliERP → Settings → Checkout has it on
   // (an order asking for it otherwise is refused); its price is set there too.
   const giftWrapOffered = checkout.giftWrap.enabled;
@@ -251,7 +259,7 @@ export const CartClient = () => {
   };
 
   const submit = () => {
-    const found = validate(form);
+    const found = validate(form, { emailRequired });
     setErrors(found);
     if (Object.keys(found).length) {
       const first = Object.keys(found)[0];
@@ -439,14 +447,19 @@ export const CartClient = () => {
             <TextField
               {...field}
               name="email"
-              label={label("Email (optional)")}
+              label={label(emailRequired ? "Email" : "Email (optional)")}
               type="email"
               autoComplete="email"
               placeholder="you@example.com"
               value={form.email}
               onChange={(e) => set("email", e.target.value)}
               error={Boolean(errors.email)}
-              helperText={errors.email ?? "For your order confirmation, and to look it up later."}
+              helperText={
+                errors.email ??
+                (emailRequired
+                  ? "Needed: you will use it to send your payment proof after you order, and to look the order up later."
+                  : "For your order confirmation, and to look it up later.")
+              }
               sx={{ gridColumn: { sm: "1 / -1" } }}
             />
           </Box>
@@ -539,14 +552,31 @@ export const CartClient = () => {
             ) : null}
           </Box>
 
-          <Box sx={{ mt: 6, border: `1px solid ${brand.stone}`, bgcolor: brand.paper, px: 2.5, py: 2.5 }}>
-            <Typography sx={{ fontFamily: serif, fontSize: 13, letterSpacing: "0.18em", textTransform: "uppercase", color: brand.cognac }}>
-              What happens next
-            </Typography>
-            <Typography sx={{ mt: 1, fontSize: 14, color: brand.muted }}>
-              We&apos;ll call or WhatsApp you to confirm your order, delivery and payment. Nothing is charged online.
-            </Typography>
-          </Box>
+          {checkout.payFirst ? (
+            <Box sx={{ mt: 6, border: `1px solid ${brand.stone}`, bgcolor: brand.paper, px: 2.5, py: 2.5 }}>
+              <Typography sx={{ fontFamily: serif, fontSize: 13, letterSpacing: "0.18em", textTransform: "uppercase", color: brand.cognac }}>
+                How to pay
+              </Typography>
+              <Typography sx={{ mt: 1, fontSize: 14, color: brand.muted }}>
+                Place your order, pay the total{checkout.paymentMethods.length ? " to one of these" : ""}, then send us the
+                reference — your order is delivered once the payment is confirmed.
+              </Typography>
+              {checkout.paymentMethods.length ? (
+                <Box sx={{ mt: 1.5 }}>
+                  <WaysToPay methods={checkout.paymentMethods} />
+                </Box>
+              ) : null}
+            </Box>
+          ) : (
+            <Box sx={{ mt: 6, border: `1px solid ${brand.stone}`, bgcolor: brand.paper, px: 2.5, py: 2.5 }}>
+              <Typography sx={{ fontFamily: serif, fontSize: 13, letterSpacing: "0.18em", textTransform: "uppercase", color: brand.cognac }}>
+                What happens next
+              </Typography>
+              <Typography sx={{ mt: 1, fontSize: 14, color: brand.muted }}>
+                We&apos;ll call or WhatsApp you to confirm your order, delivery and payment. Nothing is charged online.
+              </Typography>
+            </Box>
+          )}
 
           <FormControlLabel
             control={<Checkbox name="terms" checked={form.terms} onChange={(e) => set("terms", e.target.checked)} />}
@@ -560,7 +590,9 @@ export const CartClient = () => {
                 <Box component={NextLink} href="/privacy" target="_blank" sx={{ textDecoration: "underline" }}>
                   privacy policy
                 </Box>
-                , and understand that payment is arranged after confirmation.
+                {checkout.payFirst
+                  ? ", and understand that my order is delivered once my payment is confirmed."
+                  : ", and understand that payment is arranged after confirmation."}
               </span>
             }
             sx={{ mt: 3, alignItems: "flex-start", "& .MuiFormControlLabel-label": { fontSize: 14, color: brand.muted, pt: 0.6 } }}

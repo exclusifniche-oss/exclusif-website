@@ -6,8 +6,10 @@ import type {
   ContactSettings,
   HomepageSettings,
   LegalSettings,
+  PaymentMethod,
   PoliciesSettings,
   PublicSettings,
+  RawCheckoutPaymentMethod,
   SiteSettingsBundle,
   TaxSettings,
 } from "@/types/content";
@@ -56,14 +58,39 @@ export const normalizeTax = (data: Partial<TaxSettings> | null | undefined): Tax
   vrn: data?.vrn ?? "",
 });
 
-export const normalizeCheckout = (data: PublicSettings["checkout"] | null | undefined): CheckoutSettings => ({
-  guestCheckout: data?.guestCheckout !== false,
-  giftWrap: {
-    // HawiliERP refuses an order asking for gift wrap while it is off, so off unless it says on.
-    enabled: data?.giftWrap?.enabled === true,
-    fee: Math.max(0, Number(data?.giftWrap?.fee) || 0),
-  },
-});
+const trimmed = (value: unknown): string => (typeof value === "string" ? value.trim() : "");
+
+/**
+ * The ways to pay as the shop shows them: blanks (null) as "", a kind it does
+ * not know as a bank (HawiliERP's own default), and an entry with no number
+ * to pay to left out.
+ */
+export const normalizePaymentMethods = (data: RawCheckoutPaymentMethod[] | null | undefined): PaymentMethod[] =>
+  (Array.isArray(data) ? data : [])
+    .filter((method): method is RawCheckoutPaymentMethod => Boolean(method) && typeof method === "object")
+    .map((method) => ({
+      kind: method.kind === "mobile" ? ("mobile" as const) : ("bank" as const),
+      provider: trimmed(method.provider),
+      accountName: trimmed(method.accountName),
+      accountNumber: trimmed(method.accountNumber),
+      branch: trimmed(method.branch),
+    }))
+    .filter((method) => method.accountNumber !== "");
+
+export const normalizeCheckout = (data: PublicSettings["checkout"] | null | undefined): CheckoutSettings => {
+  // Off unless HawiliERP says on: off, the shop shows nothing about paying first.
+  const payFirst = data?.payFirst === true;
+  return {
+    guestCheckout: data?.guestCheckout !== false,
+    giftWrap: {
+      // HawiliERP refuses an order asking for gift wrap while it is off, so off unless it says on.
+      enabled: data?.giftWrap?.enabled === true,
+      fee: Math.max(0, Number(data?.giftWrap?.fee) || 0),
+    },
+    payFirst,
+    paymentMethods: payFirst ? normalizePaymentMethods(data?.paymentMethods) : [],
+  };
+};
 
 export const normalizeLegal = (data: Partial<LegalSettings> | null | undefined): LegalSettings => ({
   businessName: (data?.businessName ?? "").trim(),

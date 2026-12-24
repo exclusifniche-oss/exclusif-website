@@ -31,6 +31,13 @@ export const API_ENDPOINTS = {
     create: "/storefront/orders",
     confirmation: (orderNumber: string) =>
       `/storefront/orders/${encodeURIComponent(orderNumber)}/confirmation`,
+    /**
+     * Pay first, then show it: GET what the shopper sent and what the order
+     * still owes; POST (multipart) a payment reference and/or receipt photo.
+     * Theirs by account, or a guest's by the order's email.
+     */
+    paymentConfirmations: (orderNumber: string) =>
+      `/storefront/orders/${encodeURIComponent(orderNumber)}/payment-confirmations`,
   },
   coupons: {
     preview: "/storefront/coupons/preview",

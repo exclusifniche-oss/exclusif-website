@@ -9,7 +9,9 @@ import { ArrowLeftIcon } from "@/components/ui/icons";
 import { Eyebrow, Frame } from "@/components/ui/primitives";
 import { AccountLoading, useSignedInOnly } from "@/features/account/account-client";
 import { orderDate, orderStatusLabel } from "@/features/account/order-words";
+import { PayAndConfirm } from "@/features/payments/pay-and-confirm";
 import { useMoney } from "@/hooks/use-currency-store";
+import { useSiteSettings } from "@/providers/settings-provider";
 import { accountService } from "@/services/account/account.service";
 import { brand, fonts } from "@/theme/tokens";
 
@@ -23,6 +25,7 @@ const Row = ({ label, value, strong }: { label: string; value: string; strong?: 
 export const OrderDetailClient = ({ orderNumber }: { orderNumber: string }) => {
   const shopper = useSignedInOnly(`/account/orders/${encodeURIComponent(orderNumber)}`);
   const { format } = useMoney();
+  const { checkout } = useSiteSettings();
   const order = useQuery({
     queryKey: ["account", "order", orderNumber],
     queryFn: () => accountService.order(orderNumber),
@@ -92,12 +95,19 @@ export const OrderDetailClient = ({ orderNumber }: { orderNumber: string }) => {
             <Row label="Total" value={format(o.totalAmount)} strong />
           </Box>
           <Typography sx={{ mt: 2, fontSize: 13, color: brand.muted, lineHeight: 1.6 }}>
-            Nothing is charged online. We agree delivery and payment with you when we confirm.
+            {checkout.payFirst
+              ? "Nothing is charged online. You pay by bank or mobile money and send us the reference; we deliver once the payment is confirmed."
+              : "Nothing is charged online. We agree delivery and payment with you when we confirm."}
           </Typography>
           <Button component={NextLink} href="/contact" variant="outlined" sx={{ mt: 3 }}>
             Ask about this order
           </Button>
         </Box>
+      </Box>
+
+      {/* Signed in, the account shows the order is theirs: no email needed. */}
+      <Box sx={{ mt: { xs: 5, md: 7 }, "&:empty": { display: "none" } }}>
+        <PayAndConfirm orderNumber={o.orderNumber} orderStatus={o.status} />
       </Box>
     </Frame>
   );

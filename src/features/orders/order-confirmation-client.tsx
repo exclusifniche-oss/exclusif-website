@@ -11,6 +11,8 @@ import Typography from "@mui/material/Typography";
 import { CheckIcon, WhatsAppIcon } from "@/components/ui/icons";
 import { Eyebrow, Frame } from "@/components/ui/primitives";
 import { readLastOrder, type LastOrder } from "@/features/cart/last-order";
+import { PayAndConfirm } from "@/features/payments/pay-and-confirm";
+import { useSiteSettings } from "@/providers/settings-provider";
 import { useMoney } from "@/hooks/use-currency-store";
 import { useWhatsApp } from "@/features/whatsapp/use-whatsapp";
 import { formatTzs, orderMessage, WHATSAPP_WORDS } from "@/features/whatsapp/whatsapp";
@@ -33,6 +35,22 @@ const STEPS = [
   {
     title: "You pay as agreed",
     body: "We agree how you would like to pay when we confirm. Nothing has been charged online.",
+  },
+];
+
+/** Where the business has shoppers pay first (HawiliERP → Settings → Checkout). */
+const PAY_FIRST_STEPS = [
+  {
+    title: "You pay and send the reference",
+    body: "Pay the total to one of the ways above, then send the transaction reference or a photo of the receipt.",
+  },
+  {
+    title: "We confirm your payment",
+    body: "We check it and call or WhatsApp you about delivery. An order with no payment or proof 48 hours after it was placed is cancelled.",
+  },
+  {
+    title: "We pack and dispatch",
+    body: "Sealed box, wrapped by hand. Delivered in Dar es Salaam or by courier elsewhere in Tanzania, when we agreed.",
   },
 ];
 
@@ -92,6 +110,9 @@ export const OrderConfirmationClient = ({ orderNumber }: { orderNumber: string }
   const [state, setState] = useState<LastOrder | null | undefined>(undefined);
   const { format } = useMoney();
   const whatsapp = useWhatsApp();
+  const { checkout } = useSiteSettings();
+  const payFirst = checkout.payFirst;
+  const steps = payFirst ? PAY_FIRST_STEPS : STEPS;
 
   useEffect(() => setState(readLastOrder(orderNumber)), [orderNumber]);
 
@@ -118,8 +139,15 @@ export const OrderConfirmationClient = ({ orderNumber }: { orderNumber: string }
           <Box component="strong" sx={{ color: brand.ink, fontWeight: 500 }}>
             {order.orderNumber}
           </Box>{" "}
-          is with us. We will call or WhatsApp you to confirm delivery and payment. Nothing has been charged online.
+          {payFirst
+            ? "is with us. Pay for it below and send us the reference — we deliver once the payment is confirmed."
+            : "is with us. We will call or WhatsApp you to confirm delivery and payment. Nothing has been charged online."}
         </Typography>
+      </Box>
+
+      {/* The email the order was placed with (kept with it in this tab, or typed to find it) lets a guest send proof. */}
+      <Box sx={{ mt: { xs: 6, md: 8 }, mx: "auto", maxWidth: 976, "&:empty": { display: "none" } }}>
+        <PayAndConfirm orderNumber={order.orderNumber} orderStatus={order.status} email={order.customerEmail} />
       </Box>
 
       <Box sx={{ mt: { xs: 6, md: 8 }, mx: "auto", maxWidth: 976, display: "grid", gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" }, gap: { xs: 6, md: 5 } }}>
@@ -193,7 +221,7 @@ export const OrderConfirmationClient = ({ orderNumber }: { orderNumber: string }
           <Typography sx={{ fontFamily: serif, fontSize: 13, letterSpacing: "0.18em", textTransform: "uppercase", color: brand.muted, pb: 2, borderBottom: `1px solid ${brand.stone}` }}>
             Next steps
           </Typography>
-          {STEPS.map((step, i) => (
+          {steps.map((step, i) => (
             <Box key={step.title} sx={{ py: 2.5, borderBottom: `1px solid ${brand.stone}` }}>
               <Typography sx={{ fontSize: 10, letterSpacing: "0.18em" }}>0{i + 1}</Typography>
               <Typography sx={{ mt: 0.5, fontFamily: serif, fontSize: 22 }}>{step.title}</Typography>
