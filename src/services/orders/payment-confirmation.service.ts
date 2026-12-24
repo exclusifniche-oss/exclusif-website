@@ -29,6 +29,8 @@ export type PaymentConfirmation = {
 
 export type OrderPayments = {
   orderNumber: string;
+  /** The order's status now — a thank-you page holds the one it had at checkout. Null from an older server. */
+  orderStatus: string | null;
   /** TZS the order still owes. */
   outstanding: number;
   /** Newest first. */
@@ -82,6 +84,7 @@ export const normalizePaymentConfirmation = (raw: Raw | null | undefined): Payme
 
 export const normalizeOrderPayments = (raw: Raw | null | undefined, orderNumber: string): OrderPayments => ({
   orderNumber: asTextOrNull(raw?.orderNumber) ?? orderNumber,
+  orderStatus: asTextOrNull(raw?.orderStatus),
   outstanding: Math.max(0, asNumber(raw?.outstanding)),
   confirmations: Array.isArray(raw?.confirmations)
     ? (raw.confirmations as unknown[])

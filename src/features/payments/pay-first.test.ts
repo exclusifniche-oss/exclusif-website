@@ -9,6 +9,7 @@ import {
   parseAmount,
   paymentMethodChoices,
   paymentMethodDetail,
+  isPaidUp,
   paymentPanelMode,
   proofErrors,
   proofFormProblems,
@@ -59,6 +60,15 @@ describe("paymentMethodDetail", () => {
   });
 });
 
+describe("isPaidUp", () => {
+  it("counts below half a cent as paid, as the server does", () => {
+    expect(isPaidUp(0)).toBe(true);
+    expect(isPaidUp(0.004)).toBe(true);
+    expect(isPaidUp(0.005)).toBe(false);
+    expect(isPaidUp(25000)).toBe(false);
+  });
+});
+
 describe("paymentPanelMode", () => {
   const owed = { payFirst: true, orderStatus: "new", outstanding: 385000, sent: 0 };
 
@@ -67,10 +77,15 @@ describe("paymentPanelMode", () => {
     expect(paymentPanelMode({ ...owed, orderStatus: "confirmed", sent: 2 })).toBe("pay");
   });
 
-  it("shows nothing while pay first is off, or on a cancelled or refunded order", () => {
+  it("shows nothing while pay first is off, or on a cancelled or refunded order nothing was sent for", () => {
     expect(paymentPanelMode({ ...owed, payFirst: false })).toBe("hidden");
     expect(paymentPanelMode({ ...owed, orderStatus: "cancelled" })).toBe("hidden");
     expect(paymentPanelMode({ ...owed, orderStatus: "refunded" })).toBe("hidden");
+  });
+
+  it("on a cancelled order something was sent for, shows what was sent and no form", () => {
+    expect(paymentPanelMode({ ...owed, orderStatus: "cancelled", sent: 1 })).toBe("closed");
+    expect(paymentPanelMode({ ...owed, orderStatus: "refunded", outstanding: 0, sent: 2 })).toBe("closed");
   });
 
   it("once paid, shows only what was sent — or nothing if nothing was", () => {

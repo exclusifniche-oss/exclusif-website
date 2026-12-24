@@ -11,7 +11,8 @@ import Typography from "@mui/material/Typography";
 import { CheckIcon, WhatsAppIcon } from "@/components/ui/icons";
 import { Eyebrow, Frame } from "@/components/ui/primitives";
 import { readLastOrder, type LastOrder } from "@/features/cart/last-order";
-import { PayAndConfirm } from "@/features/payments/pay-and-confirm";
+import { PayAndConfirm, useOrderPayments } from "@/features/payments/pay-and-confirm";
+import { isPaidUp } from "@/features/payments/pay-first";
 import { useSiteSettings } from "@/providers/settings-provider";
 import { useMoney } from "@/hooks/use-currency-store";
 import { useWhatsApp } from "@/features/whatsapp/use-whatsapp";
@@ -112,7 +113,8 @@ export const OrderConfirmationClient = ({ orderNumber }: { orderNumber: string }
   const whatsapp = useWhatsApp();
   const { checkout } = useSiteSettings();
   const payFirst = checkout.payFirst;
-  const steps = payFirst ? PAY_FIRST_STEPS : STEPS;
+  // The same request as the payment panel's: it carries the order's status now.
+  const { payments } = useOrderPayments(orderNumber, state?.order.customerEmail);
 
   useEffect(() => setState(readLastOrder(orderNumber)), [orderNumber]);
 
@@ -120,6 +122,12 @@ export const OrderConfirmationClient = ({ orderNumber }: { orderNumber: string }
   if (state === null) return <Lookup orderNumber={orderNumber} onFound={setState} />;
 
   const { order, delivery, lines } = state;
+  // This tab holds the order as it was at checkout; the server's status wins once it answers.
+  const status = payments.data?.orderStatus ?? order.status;
+  const closed = status === "cancelled" || status === "refunded";
+  // Paid already (a proof the business confirmed): nothing is left to pay below.
+  const paid = payFirst && payments.data !== undefined && isPaidUp(payments.data.outstanding);
+  const steps = closed ? [] : payFirst ? PAY_FIRST_STEPS : STEPS;
   const firstName = order.customerName.trim().split(/\s+/)[0];
   const subtotal = lines.reduce((sum, l) => sum + l.unitPrice * l.quantity, 0);
   const total = order.totalAmount + delivery.fee;
@@ -139,9 +147,13 @@ export const OrderConfirmationClient = ({ orderNumber }: { orderNumber: string }
           <Box component="strong" sx={{ color: brand.ink, fontWeight: 500 }}>
             {order.orderNumber}
           </Box>{" "}
-          {payFirst
-            ? "is with us. Pay for it below and send us the reference — we deliver once the payment is confirmed."
-            : "is with us. We will call or WhatsApp you to confirm delivery and payment. Nothing has been charged online."}
+          {closed
+            ? `${status === "refunded" ? "was refunded" : "was cancelled"}. Nothing more needs to be paid for it.`
+            : paid
+              ? "is paid — thank you. We will call or WhatsApp you about delivery."
+              : payFirst
+                ? "is with us. Pay for it below and send us the reference — we deliver once the payment is confirmed."
+                : "is with us. We will call or WhatsApp you to confirm delivery and payment. Nothing has been charged online."}
         </Typography>
       </Box>
 
@@ -218,9 +230,11 @@ export const OrderConfirmationClient = ({ orderNumber }: { orderNumber: string }
         </Box>
 
         <Box>
-          <Typography sx={{ fontFamily: serif, fontSize: 13, letterSpacing: "0.18em", textTransform: "uppercase", color: brand.muted, pb: 2, borderBottom: `1px solid ${brand.stone}` }}>
-            Next steps
-          </Typography>
+          {steps.length > 0 ? (
+            <Typography sx={{ fontFamily: serif, fontSize: 13, letterSpacing: "0.18em", textTransform: "uppercase", color: brand.muted, pb: 2, borderBottom: `1px solid ${brand.stone}` }}>
+              Next steps
+            </Typography>
+          ) : null}
           {steps.map((step, i) => (
             <Box key={step.title} sx={{ py: 2.5, borderBottom: `1px solid ${brand.stone}` }}>
               <Typography sx={{ fontSize: 10, letterSpacing: "0.18em" }}>0{i + 1}</Typography>

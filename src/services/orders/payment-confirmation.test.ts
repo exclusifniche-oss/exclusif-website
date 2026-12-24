@@ -74,10 +74,12 @@ describe("normalizeOrderPayments", () => {
     );
     expect(payments.outstanding).toBe(120000);
     expect(payments.confirmations.map((c) => c.id)).toEqual([2, 1]);
+    expect(payments.orderStatus).toBeNull();
+    expect(normalizeOrderPayments({ orderStatus: "cancelled" }, "ORD-1").orderStatus).toBe("cancelled");
   });
 
   it("answers an empty list and nothing owed when the server leaves them out", () => {
-    expect(normalizeOrderPayments({}, "ORD-2")).toEqual({ orderNumber: "ORD-2", outstanding: 0, confirmations: [] });
+    expect(normalizeOrderPayments({}, "ORD-2")).toEqual({ orderNumber: "ORD-2", orderStatus: null, outstanding: 0, confirmations: [] });
     expect(normalizeOrderPayments({ outstanding: -5, confirmations: null }, "ORD-3").outstanding).toBe(0);
   });
 });

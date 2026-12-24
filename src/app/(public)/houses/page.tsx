@@ -17,7 +17,7 @@ export const dynamic = "force-dynamic";
 export const generateMetadata = (): Promise<Metadata> =>
   buildMetadata({
     title: "The houses",
-    description: "The independent perfume houses Exclusif carries, from Paris to Kyoto.",
+    description: "The perfume houses Exclusif carries, niche and designer, from Paris to Kyoto.",
     path: "/houses",
   });
 
@@ -37,6 +37,10 @@ export default async function HousesPage() {
   // Under each segment the business named ("Niche", "Designer"), when it has any.
   const sections = housesBySegment(houses, UNGROUPED_HOUSES);
   const firstThree = sections.flatMap((section) => section.houses).slice(0, 3).map((h) => h.slug);
+  // Not "independent": designer houses sit here too. The groups the business set name the mix.
+  const segmentNames = sections.flatMap((section) => (section.title && section.title !== UNGROUPED_HOUSES ? [section.title] : []));
+  const mix =
+    segmentNames.length > 1 ? `${segmentNames.slice(0, -1).join(", ")} and ${segmentNames[segmentNames.length - 1]}` : null;
 
   const card = (house: House) => {
     const position = firstThree.indexOf(house.slug);
@@ -87,11 +91,12 @@ export default async function HousesPage() {
       <Frame sx={{ pt: { xs: 6, md: 9 }, pb: { xs: 5, md: 6 } }}>
         <Eyebrow>The houses</Eyebrow>
         <Typography variant="h1" sx={{ mt: 2, maxWidth: 640, fontSize: { xs: 42, md: 58 }, lineHeight: 1.03 }}>
-          {count} independent house{houses.length === 1 ? "" : "s"}, one edit.
+          {count} perfume house{houses.length === 1 ? "" : "s"}, one edit.
         </Typography>
         <Typography sx={{ mt: 3, maxWidth: 560, fontSize: 15, color: brand.muted, lineHeight: 1.7 }}>
-          We work with perfumers who still compose by hand and bottle in small batches. Each house here was chosen
-          for a distinct point of view — nothing overlaps, nothing is filler.
+          {mix
+            ? `${mix} houses side by side, each chosen for a distinct point of view — nothing is filler.`
+            : "Each house here was chosen for a distinct point of view — nothing overlaps, nothing is filler."}
         </Typography>
       </Frame>
 

@@ -34,12 +34,17 @@ export const paymentMethodDetail = (method: PaymentMethod): string =>
 /** The server's own threshold: below half a cent the order counts as paid. */
 const PAID_BELOW = 0.005;
 
-export type PaymentPanelMode = "pay" | "history" | "hidden";
+/** Whether what an order still owes counts as nothing, as the server counts it. */
+export const isPaidUp = (outstanding: number): boolean => outstanding < PAID_BELOW;
+
+export type PaymentPanelMode = "pay" | "history" | "closed" | "hidden";
 
 /**
  * What an order's payment panel shows: the ways to pay and the form while
- * the order still owes money; only what was sent once it is paid; nothing on
- * a cancelled or refunded order, nor anywhere while pay-first is off.
+ * the order still owes money; only what was sent once it is paid; on a
+ * cancelled or refunded order, only what was sent (and why it was turned
+ * down) with no form, or nothing if nothing was sent; nothing anywhere while
+ * pay-first is off.
  */
 export const paymentPanelMode = ({
   payFirst,
@@ -52,8 +57,9 @@ export const paymentPanelMode = ({
   outstanding: number;
   sent: number;
 }): PaymentPanelMode => {
-  if (!payFirst || orderStatus === "cancelled" || orderStatus === "refunded") return "hidden";
-  if (outstanding >= PAID_BELOW) return "pay";
+  if (!payFirst) return "hidden";
+  if (orderStatus === "cancelled" || orderStatus === "refunded") return sent > 0 ? "closed" : "hidden";
+  if (!isPaidUp(outstanding)) return "pay";
   return sent > 0 ? "history" : "hidden";
 };
 
@@ -102,6 +108,12 @@ export const proofFormProblems = (form: ProofForm): Partial<Record<ProofField, s
   if (!(amount > 0)) problems.amount = "Give the amount you paid, in TZS.";
   if (form.note.trim().length > PROOF_LIMITS.note) problems.note = `Keep the note under ${PROOF_LIMITS.note} characters.`;
   return problems;
+};
+
+/** "Not on our statement" → "Not on our statement." — so a sentence may follow it. */
+export const asSentence = (text: string): string => {
+  const trimmed = text.trim();
+  return !trimmed || /[.!?]$/.test(trimmed) ? trimmed : `${trimmed}.`;
 };
 
 /** A sent proof's standing, in the shopper's words. */

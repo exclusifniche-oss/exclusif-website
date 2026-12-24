@@ -16,6 +16,7 @@ import { orderDate } from "@/features/account/order-words";
 import { useShopper } from "@/features/account/use-shopper";
 import {
   amountText,
+  asSentence,
   chosenMethod,
   confirmationStatus,
   OTHER_METHOD,
@@ -42,7 +43,7 @@ import { brand, fonts } from "@/theme/tokens";
 
 type Props = {
   orderNumber: string;
-  /** The order's status as this page knows it: nothing shows on a cancelled or refunded order. */
+  /** The order's status as this page knows it; the server's answer wins (a thank-you page keeps the one from checkout). */
   orderStatus: string;
   /** The email the order was placed with — how a guest shows the order is theirs. A signed-in shopper needs none. */
   email?: string | null;
@@ -80,7 +81,7 @@ const SentList = ({ items, mayResend }: { items: PaymentConfirmation[]; mayResen
                 ) : null}
                 {item.status === "rejected" ? (
                   <Typography sx={{ mt: 0.75, fontSize: 13, color: brand.muted, lineHeight: 1.6 }}>
-                    {status.reason ? `Not confirmed: ${status.reason}` : "Not confirmed."}
+                    {status.reason ? `Not confirmed: ${asSentence(status.reason)}` : "Not confirmed."}
                     {mayResend ? " You may send it again." : ""}
                   </Typography>
                 ) : null}
@@ -353,19 +354,17 @@ const ProofFormView = ({
 };
 
 /**
- * "Pay and confirm", where the business has shoppers pay first: what the
- * order still owes, the ways to pay, the form for the reference and/or a
- * photo of the receipt, and what was sent with where it stands. Sending
- * records nothing — the business confirms it in HawiliERP. Shows nothing
- * while pay-first is off, on a cancelled order, or once paid with nothing sent.
+ * An order's payments as its shopper may see them, while the business has
+ * shoppers pay first — known by the order's email, or as the signed-in
+ * shopper. The panel and the page around it share the one request (the
+ * page reads the order's status now from it).
  */
-export const PayAndConfirm = ({ orderNumber, orderStatus, email }: Props) => {
+export const useOrderPayments = (orderNumber: string, email?: string | null) => {
   const { checkout } = useSiteSettings();
-  const { format, isBase } = useMoney();
   const signedIn = Boolean(useShopper().data);
   const key = email?.trim() ?? "";
-  const closed = orderStatus === "cancelled" || orderStatus === "refunded";
-  const enabled = checkout.payFirst && !closed && (key !== "" || signedIn);
+  // Asked even on a cancelled order: the shopper may need to see why their proof was turned down.
+  const enabled = checkout.payFirst && (key !== "" || signedIn);
   // Asked as the signed-in shopper, it sits under "account", which signing in or out clears.
   const queryKey = key ? ["order-payments", orderNumber, key] : ["account", "order-payments", orderNumber];
   const payments = useQuery({
@@ -373,6 +372,21 @@ export const PayAndConfirm = ({ orderNumber, orderStatus, email }: Props) => {
     queryFn: () => paymentConfirmationService.list(orderNumber, key || undefined),
     enabled,
   });
+  return { payments, queryKey, enabled, key };
+};
+
+/**
+ * "Pay and confirm", where the business has shoppers pay first: what the
+ * order still owes, the ways to pay, the form for the reference and/or a
+ * photo of the receipt, and what was sent with where it stands. Sending
+ * records nothing — the business confirms it in HawiliERP. On a cancelled
+ * order only what was sent (and why it was turned down), no form. Shows
+ * nothing while pay-first is off, or when nothing was sent and none is owed.
+ */
+export const PayAndConfirm = ({ orderNumber, orderStatus, email }: Props) => {
+  const { checkout } = useSiteSettings();
+  const { format, isBase } = useMoney();
+  const { payments, queryKey, enabled, key } = useOrderPayments(orderNumber, email);
 
   if (!enabled) return null;
 
@@ -392,8 +406,21 @@ export const PayAndConfirm = ({ orderNumber, orderStatus, email }: Props) => {
   if (!payments.data) return null;
 
   const { outstanding, confirmations } = payments.data;
-  const mode = paymentPanelMode({ payFirst: checkout.payFirst, orderStatus, outstanding, sent: confirmations.length });
+  // The server's status wins: the page may hold the one from checkout.
+  const status = payments.data.orderStatus ?? orderStatus;
+  const mode = paymentPanelMode({ payFirst: checkout.payFirst, orderStatus: status, outstanding, sent: confirmations.length });
   if (mode === "hidden") return null;
+
+  if (mode === "closed") {
+    return (
+      <Panel title="Payment">
+        <Typography sx={{ fontSize: 14, color: brand.muted, lineHeight: 1.7 }}>
+          {status === "refunded" ? "This order was refunded." : "This order is cancelled."} Nothing more needs to be paid for it.
+        </Typography>
+        <SentList items={confirmations} mayResend={false} />
+      </Panel>
+    );
+  }
 
   if (mode === "history") {
     return (
