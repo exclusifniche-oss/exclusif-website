@@ -91,6 +91,13 @@ BFF_STATEFUL_ORIGIN=https://exclusifniche.co.tz
 BFF_LEGACY_COOKIE_DOMAIN=
 ```
 
+Add `STOREFRONT_REVALIDATE_SECRET=` with the SAME value as the backend's
+`.env` (Lightsail). Hawili then posts to `/api/revalidate` whenever a
+product, price, stock level, category, delivery zone or setting changes,
+and the shop shows it within seconds. Without it that route answers 401
+and changes still show, only later: settings within 30 seconds, the
+catalogue within a minute. Restart the app after adding it.
+
 `BFF_SESSION_SECRET` is generated into it by the first `./deploy.sh` and
 kept (`chmod 600`). The `NEXT_PUBLIC_` lines here and in
 `STOREFRONT_PUBLIC_ENV` must be the same — otherwise every deploy stops with

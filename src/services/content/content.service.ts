@@ -119,9 +119,14 @@ export const normalizeSettings = (data: PublicSettings | null | undefined): Reso
   legal: normalizeLegal(data?.legal),
 });
 
-const SETTINGS_CACHE_TTL_MS = 5 * 60 * 1000;
+// Short, so a change reaches the shop soon even when Hawili's ping
+// (POST /api/revalidate) does not arrive.
+const SETTINGS_CACHE_TTL_MS = 30 * 1000;
 const SETTINGS_CACHE_MAX_ENTRIES = 200;
 const settingsCache = new Map<string, { data: SiteSettingsBundle; expiresAt: number }>();
+
+/** Hawili said the settings changed (POST /api/revalidate). */
+export const resetSettingsCache = () => settingsCache.clear();
 
 const settingsCacheKey = async (): Promise<string> => {
   if (typeof window !== "undefined") return window.location.host;
@@ -142,7 +147,7 @@ export const contentService = {
     return normalizeSettings(response?.data);
   },
 
-  /** Settings for this host, cached 5 minutes; `{}` pieces when the API is down. */
+  /** Settings for this host, cached 30 seconds; `{}` pieces when the API is down. */
   async getSettingsBundle(): Promise<ResolvedSettings> {
     const key = await settingsCacheKey();
     const now = Date.now();
