@@ -1,7 +1,7 @@
-# Exclusif — niche perfume storefront
+# Exclusif — niche and designer perfume storefront
 
 The customer-facing shop for **Exclusif**, a Dar es Salaam boutique of
-independent niche perfume houses. Built from the approved Base44 design
+niche and designer perfume houses. Built from the approved Base44 design
 (exclusif-scent-edit.base44.app) with the same stack as the Zurie storefront:
 Next.js 15 (App Router), TypeScript, MUI 7 + Emotion, TanStack Query,
 Zustand, zod and motion.

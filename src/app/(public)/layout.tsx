@@ -32,7 +32,7 @@ export default async function PublicLayout({ children }: { children: React.React
       >
         Skip to content
       </Box>
-      <AnnouncementBar items={["Authentic niche fragrances", "Delivery across Tanzania"]} narrow="Delivery across Tanzania" />
+      <AnnouncementBar items={["100% authentic fragrances", "Delivery across Tanzania"]} narrow="Delivery across Tanzania" />
       <SiteHeader />
       <Box component="main" id="main" sx={{ minHeight: "60vh" }}>
         {children}

@@ -88,7 +88,7 @@ export default function AuthenticityPage() {
           100% authentic. Sourced with care.
         </Typography>
         <Typography sx={{ mt: 3, fontSize: 16, color: brand.muted, lineHeight: 1.8 }}>
-          Niche fragrance is expensive, and the market is full of bottles that are not what they claim to be. Here is
+          Fine fragrance is expensive, and the market is full of bottles that are not what they claim to be. Here is
           exactly how Exclusif buys, stores and hands over every bottle.
         </Typography>
       </Box>

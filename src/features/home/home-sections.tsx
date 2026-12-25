@@ -49,7 +49,7 @@ export const HomeHero = ({
   <Box component="section" sx={{ borderBottom: `1px solid ${alpha.stone70}` }}>
     <Frame sx={{ textAlign: "center", pt: { xs: 7, md: 12 }, pb: { xs: 5, md: 7 } }}>
       <Reveal>
-        <Eyebrow>Niche perfume · Dar es Salaam</Eyebrow>
+        <Eyebrow>Niche & designer · Dar&nbsp;es&nbsp;Salaam</Eyebrow>
         <Typography
           variant="h1"
           sx={{

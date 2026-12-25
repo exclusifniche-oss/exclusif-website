@@ -59,9 +59,9 @@ export const sizePhrase = (sizes: { ml: number | null; label: string }[]): strin
 };
 
 const DESCRIPTION_FILLERS = [
-  "Authentic niche perfume, delivered across Tanzania.",
+  "Authentic niche and designer perfume, delivered across Tanzania.",
   `Shop with confidence at ${BRAND_NAME}, Dar es Salaam.`,
-  "Rare fragrances from independent perfume houses, chosen with care.",
+  "Fragrances chosen with care, house by house.",
 ];
 
 /** 120–160 characters: long text is cut at a word, short text is topped up. */

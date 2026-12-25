@@ -5,7 +5,7 @@
 export const SITE = {
   displayName: "Exclusif",
   description:
-    "Authentic niche fragrances from independent perfume houses, delivered across Tanzania.",
+    "Authentic niche and designer fragrances, delivered across Tanzania.",
   tagline: "A quiet house for rare fragrance, in Dar es Salaam.",
   city: "Dar es Salaam, Tanzania",
   // The live address: exclusifniche.co.tz (www. redirects to it).

@@ -24,7 +24,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   return buildMetadata({
     noIndexFollow: filtered,
     title: titleFor(query.collection, query.q),
-    description: "Shop authentic niche fragrances by house, scent family, gender and size.",
+    description: "Shop every fragrance by house, scent family, gender and size.",
     path: "/shop",
   });
 }
