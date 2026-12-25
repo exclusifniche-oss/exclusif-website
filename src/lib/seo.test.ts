@@ -11,6 +11,7 @@ import {
   productTitle,
   sizePhrase,
 } from "./seo";
+import { SITE } from "@/constants/site";
 
 describe("titles", () => {
   it("home title is the brand line and fits", () => {
@@ -82,6 +83,11 @@ describe("descriptions", () => {
     const text = fitDescription("Saffron and jasmine over ambergris and cedar, ".repeat(10));
     within(text);
     expect(text.endsWith("…")).toBe(true);
+  });
+
+  // The home page falls back to it: topped up, it read the same sentence twice.
+  it("the default description needs no filler", () => {
+    expect(fitDescription(SITE.description)).toBe(SITE.description);
   });
 
   it("keeps one already in range", () => {
