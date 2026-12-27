@@ -6,6 +6,9 @@ import { resetSettingsCache } from "@/services/content/content.service";
 import { verifyRevalidation } from "@/lib/server/revalidate-signature";
 
 export const runtime = "nodejs";
+
+/** A cached read is read again at most this often, however often Hawili calls. */
+const REREAD_AT_MOST_EVERY_MS = 10_000;
 export const dynamic = "force-dynamic";
 
 /**
@@ -32,7 +35,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: false }, { status: 401 });
   }
 
-  expireAllPublicReads();
+  expireAllPublicReads(REREAD_AT_MOST_EVERY_MS);
   markDetailsStale();
   resetSettingsCache();
   revalidatePath("/", "layout");

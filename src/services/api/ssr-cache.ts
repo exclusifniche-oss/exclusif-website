@@ -1,4 +1,4 @@
-type Entry = { data: unknown; expiresAt: number };
+type Entry = { data: unknown; expiresAt: number; loadedAt: number };
 
 const stores = new Map<string, Map<string, Entry>>();
 
@@ -74,7 +74,11 @@ export const cachedPublicRead = async <T>(
     if (oldest === undefined) break;
     store.delete(oldest);
   }
-  store.set(cacheKey, { data, expiresAt: now + (ttlFor ? Math.min(ttlMs, ttlFor(data)) : ttlMs) });
+  store.set(cacheKey, {
+    data,
+    expiresAt: now + (ttlFor ? Math.min(ttlMs, ttlFor(data)) : ttlMs),
+    loadedAt: now,
+  });
 
   return data;
 };
@@ -93,15 +97,19 @@ export const resetPublicReadCache = () => stores.clear();
  * Marks a namespace's reads stale, so the next one loads again — but keeps
  * them, so a load that fails still answers with what was there.
  */
-export const expirePublicRead = (namespace: string) => {
-  for (const entry of stores.get(namespace)?.values() ?? []) entry.expiresAt = 0;
+export const expirePublicRead = (namespace: string, notBeforeMs = 0) => {
+  for (const entry of stores.get(namespace)?.values() ?? []) {
+    entry.expiresAt = Math.min(entry.expiresAt, entry.loadedAt + notBeforeMs);
+  }
 };
 
 /**
  * Every namespace's reads stale at once (Hawili said something changed):
  * the next page reads again, and a read that fails — a 429 — still answers
- * with what was there, instead of with nothing.
+ * with what was there, instead of with nothing. A read younger than
+ * `notBeforeMs` stays until then: Hawili sends this on every stock
+ * movement, and a busy shop must not re-read its catalogue at each one.
  */
-export const expireAllPublicReads = () => {
-  for (const namespace of stores.keys()) expirePublicRead(namespace);
+export const expireAllPublicReads = (notBeforeMs = 0) => {
+  for (const namespace of stores.keys()) expirePublicRead(namespace, notBeforeMs);
 };

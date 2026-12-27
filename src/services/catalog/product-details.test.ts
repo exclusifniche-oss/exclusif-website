@@ -175,6 +175,21 @@ describe("the catalogue's details", () => {
     expect(calls()).toBe(afterFirst); // still within the Retry-After
   });
 
+  it("re-reads kept details only a few a minute after Hawili marks them stale", async () => {
+    vi.stubEnv("STOREFRONT_DETAIL_BUDGET", "200");
+    vi.stubEnv("STOREFRONT_DETAIL_STALE_BUDGET", "10");
+    const { details } = await load();
+    const rows = many(60);
+    const calls = serve(rows, (slug) => ({ data: { ...detail, id: slug, slug, name: slug } }));
+    expect((await details.withKeptDetails(rows)).complete).toBe(true);
+    expect(calls()).toBe(60);
+
+    details.markDetailsStale(); // a sale moved stock
+    const again = await details.withKeptDetails(rows);
+    expect(again.complete).toBe(true); // the kept copies still answer
+    expect(calls()).toBe(70);
+  });
+
   it("lets the list's price and stock win over a kept detail", async () => {
     vi.stubEnv("STOREFRONT_DETAIL_BUDGET", "45");
     const { details } = await load();

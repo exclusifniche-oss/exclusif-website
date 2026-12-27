@@ -1,6 +1,7 @@
 import { describe, expect, it, beforeEach } from "vitest";
 import {
   cachedPublicRead,
+  expireAllPublicReads,
   resetPublicReadCache,
   stableKey,
 } from "@/services/api/ssr-cache";
@@ -114,5 +115,34 @@ describe("cachedPublicRead", () => {
 
     await expect(cachedPublicRead("ns", "k", load, 10_000)).rejects.toThrow();
     expect(await cachedPublicRead("ns", "k", load, 10_000)).toBe("second try");
+  });
+});
+
+describe("expireAllPublicReads", () => {
+  beforeEach(() => resetPublicReadCache());
+
+  it("makes every read due, but keeps one younger than the floor", async () => {
+    let calls = 0;
+    const load = async () => {
+      calls += 1;
+      return calls;
+    };
+    await cachedPublicRead("a", "k", load, 60_000);
+
+    expireAllPublicReads(10_000);
+    expect(await cachedPublicRead("a", "k", load, 60_000)).toBe(1);
+
+    expireAllPublicReads();
+    expect(await cachedPublicRead("a", "k", load, 60_000)).toBe(2);
+  });
+
+  it("answers with the last read when the new one fails", async () => {
+    await cachedPublicRead("a", "k", async () => "kept", 60_000);
+    expireAllPublicReads();
+    expect(
+      await cachedPublicRead("a", "k", async () => {
+        throw new Error("429");
+      }, 60_000),
+    ).toBe("kept");
   });
 });

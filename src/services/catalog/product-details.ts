@@ -27,8 +27,9 @@ import type { RawProduct } from "@/features/catalog/build-catalog";
 type Entry = { data: RawProduct; readAt: number; stale: boolean };
 
 const entries = new Map<string, Entry>();
-/** When background reads were made, for the per-minute budget. */
+/** When background reads were made, for the per-minute budgets. */
 let backgroundReads: number[] = [];
+let staleReads: number[] = [];
 /** No background read before this (a 429 said to wait). */
 let backoffUntil = 0;
 
@@ -42,6 +43,13 @@ const envNumber = (name: string, fallback: number) => {
 /** Background detail reads a minute (the catalogue filling in). */
 export const detailBudgetPerMinute = () =>
   envNumber("STOREFRONT_DETAIL_BUDGET", 45);
+/**
+ * Of those, the ones re-reading a detail already kept (stale, or old): few,
+ * since Hawili marks every copy stale at each stock movement and a page
+ * re-reads its own product anyway.
+ */
+export const staleBudgetPerMinute = () =>
+  envNumber("STOREFRONT_DETAIL_STALE_BUDGET", 10);
 /** A detail older than this is read again in the background. */
 const detailMaxAgeMs = () => envNumber("STOREFRONT_DETAIL_MAX_AGE_SECONDS", 1800) * 1000;
 /** A product page reads its own sizes again once its copy is this old. */
@@ -115,6 +123,7 @@ export const markDetailsStale = () => {
 export const resetProductDetails = () => {
   entries.clear();
   backgroundReads = [];
+  staleReads = [];
   backoffUntil = 0;
 };
 
@@ -202,7 +211,8 @@ const refreshInBackgroundBudget = async (scope: string, rows: RawProduct[]) => {
   const now = Date.now();
   if (now < backoffUntil) return;
   backgroundReads = backgroundReads.filter((at) => now - at < MINUTE);
-  let left = detailBudgetPerMinute() - backgroundReads.length;
+  staleReads = staleReads.filter((at) => now - at < MINUTE);
+  const left = detailBudgetPerMinute() - backgroundReads.length;
   if (left <= 0) return;
 
   const maxAge = detailMaxAgeMs();
@@ -213,14 +223,21 @@ const refreshInBackgroundBudget = async (scope: string, rows: RawProduct[]) => {
     .sort((a, b) => (a.entry?.readAt ?? -1) - (b.entry?.readAt ?? -1));
   if (due.length === 0) return;
 
-  const queue = due.slice(0, left);
+  const missing = due.filter(({ entry }) => !entry);
+  const kept = due.filter(({ entry }) => entry);
+  const staleLeft = Math.max(0, staleBudgetPerMinute() - staleReads.length);
+  const queue = [
+    ...missing.slice(0, left),
+    ...kept.slice(0, Math.max(0, Math.min(left - missing.length, staleLeft))),
+  ];
+  if (queue.length === 0) return;
   let stopped = false;
   const worker = async () => {
     while (queue.length > 0 && !stopped) {
       const next = queue.shift();
       if (!next) break;
-      left -= 1;
       backgroundReads.push(Date.now());
+      if (next.entry) staleReads.push(Date.now());
       try {
         // One try: the next round picks up what this one could not.
         store(scope, next.slug, await readDetail(next.slug, 1));
