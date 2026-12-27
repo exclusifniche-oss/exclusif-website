@@ -1,3 +1,4 @@
+import { ONE_SIZE } from "@/features/catalog/size-text";
 import { familyBySlug, familySlugFor } from "@/features/catalog/families";
 import { houseFromCategory, type RawCategory } from "@/features/catalog/house";
 import {
@@ -67,16 +68,19 @@ export const sizeFromProduct = (
       ? null
       : toNumber(product.salePrice);
   const onSale = sale !== null && sale > 0 && sale < regular;
-  const label =
+  const said =
     profile.size ??
     product.sizes?.find((s) => typeof s === "string" && s.trim()) ??
     (parseMl(product.name) !== null ? `${parseMl(product.name)} ml` : null) ??
-    "One size";
+    null;
+  const label = said ?? ONE_SIZE;
 
   return {
     productId: String(product.id),
     productSlug: String(product.slug ?? product.id),
     label,
+    // Always set, so a detail folded in over a list row clears it.
+    placeholder: said === null,
     ml: parseMl(label),
     price: onSale ? sale : regular,
     compareAt: onSale ? regular : null,

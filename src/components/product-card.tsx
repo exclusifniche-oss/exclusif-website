@@ -10,6 +10,7 @@ import { useReveal } from "@/components/motion";
 import { HeartIcon } from "@/components/ui/icons";
 import { useAddToBag } from "@/features/cart/use-add-to-bag";
 import { genderLabel } from "@/features/catalog/query";
+import { sizeText } from "@/features/catalog/size-text";
 import type { Fragrance } from "@/features/catalog/types";
 import { useBagHydrated, useBagStore } from "@/hooks/use-bag-store";
 import { useMoney } from "@/hooks/use-currency-store";
@@ -191,7 +192,7 @@ export const ProductCard = ({
                     key={size.productId}
                     disabled={out}
                     onClick={() => addToBag(fragrance, size)}
-                    aria-label={`Add ${fragrance.name} ${size.label} to bag`}
+                    aria-label={`Add ${fragrance.name} ${sizeText(size) || format(size.price)} to bag`}
                     sx={{
                       flex: 1,
                       border: `1px solid ${brand.stone}`,
@@ -205,7 +206,8 @@ export const ProductCard = ({
                       "&.Mui-disabled": { color: alpha.ink25, textDecoration: "line-through" },
                     }}
                   >
-                    {size.label}
+                    {/* A size not known yet is told apart by its price, never called "One size". */}
+                    {sizeText(size) || format(size.price)}
                   </ButtonBase>
                 );
               })}

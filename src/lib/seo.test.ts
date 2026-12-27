@@ -63,6 +63,17 @@ describe("titles", () => {
     expect(sizePhrase([{ ml: null, label: "Gift set" }])).toBe("Gift set");
     expect(sizePhrase([])).toBeNull();
   });
+
+  it("never states a size nobody gave: the One size stand-in leaves the size out", () => {
+    const standIn = { ml: null, label: "One size", placeholder: true };
+    expect(sizePhrase([standIn])).toBeNull();
+    // One size known and one not: no half-true range either.
+    expect(sizePhrase([{ ml: 50, label: "50 ml", placeholder: false }, standIn])).toBeNull();
+    expect(productPageTitle(null, "Bloom", "Gucci", [standIn])).toBe("Bloom by Gucci | Exclusif Niche");
+    expect(productPageTitle(null, "Bloom", "Gucci", [{ ml: 100, label: "100ml", placeholder: false }])).toBe(
+      "Bloom by Gucci – 100 ml | Exclusif Niche",
+    );
+  });
 });
 
 describe("descriptions", () => {

@@ -1,18 +1,12 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { FragranceClient } from "@/features/fragrance/fragrance-client";
+import { fragranceMetadata } from "@/features/fragrance/fragrance-metadata";
 import { JsonLd } from "@/components/json-ld";
-import { buildMetadata } from "@/lib/metadata";
-import { productPageTitle } from "@/lib/seo";
 import { youMayAlsoLike } from "@/features/catalog/related";
 import { breadcrumbLd, productLd } from "@/lib/structured-data";
 import { getRequestOrigin } from "@/lib/site-origin";
-import {
-  findFragrance,
-  getCatalog,
-  getFragrance,
-  getReviews,
-} from "@/services/catalog/catalog.service";
+import { getCatalog, getFragrance, getReviews } from "@/services/catalog/catalog.service";
 import { contentService } from "@/services/content/content.service";
 
 export const dynamic = "force-dynamic";
@@ -21,22 +15,7 @@ type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const fragrance = await findFragrance(slug);
-  if (!fragrance) return { title: "Not found" };
-  const houseName = fragrance.house?.name ?? null;
-  const by = houseName ? ` by ${houseName}` : "";
-  return buildMetadata({
-    fullTitle: productPageTitle(fragrance.seoTitle, fragrance.name, houseName, fragrance.sizes),
-    description:
-      fragrance.seoDescription ||
-      [`${fragrance.name}${by}`, fragrance.tagline, fragrance.concentration, fragrance.keyNotes.length ? `Notes of ${fragrance.keyNotes.join(", ")}` : null]
-        .filter((part): part is string => Boolean(part))
-        .map((part) => part.replace(/[.s]+$/, ""))
-        .join(". "),
-    path: `/fragrance/${fragrance.slug}`,
-    image: fragrance.images[0],
-    imageAlt: `${fragrance.name}${by}`,
-  });
+  return fragranceMetadata(slug);
 }
 
 export default async function FragrancePage({ params }: Props) {

@@ -21,6 +21,7 @@ import { TERMS_VERSION } from "@/constants/site";
 import { DELIVERY_AREAS, deliveryAreaById, deliveryAreaHint, deliveryCostText, deliveryNote } from "@/constants/delivery";
 import { saveLastOrder } from "@/features/cart/last-order";
 import { rememberOrderAccess } from "@/features/orders/order-access";
+import { orderVariantLabel } from "@/features/catalog/size-text";
 import { WaysToPay } from "@/features/payments/ways-to-pay";
 import { useShopper } from "@/features/account/use-shopper";
 import { accountService } from "@/services/account/account.service";
@@ -98,9 +99,11 @@ const useLiveBag = (lines: BagLine[], enabled: boolean) => {
   useEffect(() => {
     for (const line of lines) {
       const current = live.get(line.productId);
-      if (current && current.price !== line.unitPrice) {
+      // A line added while its size was not known yet takes the size once the catalogue knows it.
+      const betterSize = Boolean(current?.sizeLabel) && current?.sizeLabel !== line.sizeLabel;
+      if (current && (current.price !== line.unitPrice || betterSize)) {
         const { quantity, ...rest } = line;
-        add({ ...rest, unitPrice: current.price }, 0);
+        add({ ...rest, unitPrice: current.price, sizeLabel: betterSize ? current.sizeLabel : rest.sizeLabel }, 0);
         void quantity;
       }
     }
@@ -193,7 +196,7 @@ export const CartClient = () => {
         customerPhone: form.phone.trim(),
         whatsappNumber: (form.sameWhatsapp ? form.phone : form.whatsapp).trim() || undefined,
         customerEmail: form.email.trim() || null,
-        items: lines.map((l) => ({ productId: Number(l.productId), quantity: l.quantity, variantLabel: l.sizeLabel })),
+        items: lines.map((l) => ({ productId: Number(l.productId), quantity: l.quantity, variantLabel: orderVariantLabel(l.sizeLabel) })),
         couponCode: applied?.code,
         acceptTerms: true,
         termsVersion: TERMS_VERSION,

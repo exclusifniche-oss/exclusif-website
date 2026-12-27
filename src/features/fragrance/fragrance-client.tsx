@@ -30,6 +30,7 @@ import { Reveal } from "@/components/motion";
 import { ActionLink, Eyebrow, Frame, SectionHeading } from "@/components/ui/primitives";
 import { QuantityStepper } from "@/components/ui/quantity-stepper";
 import { useAddToBag } from "@/features/cart/use-add-to-bag";
+import { sizeText } from "@/features/catalog/size-text";
 import type { Fragrance, ReviewSummary, SizeOption } from "@/features/catalog/types";
 import { FragranceGallery } from "@/features/fragrance/fragrance-gallery";
 import { Stars } from "@/features/fragrance/stars";
@@ -294,7 +295,7 @@ export const FragranceClient = ({
             {
               shopName: whatsapp.shopName,
               productName: fragrance.house ? `${fragrance.name} by ${fragrance.house.name}` : fragrance.name,
-              variant: size.label,
+              variant: sizeText(size) || null,
               price: formatTzs(size.price),
               quantity,
               url: `${window.location.origin}/fragrance/${fragrance.slug}`,
@@ -424,7 +425,7 @@ export const FragranceClient = ({
                           "&:hover": { borderColor: brand.ink },
                         }}
                       >
-                        <Box sx={{ fontSize: 14 }}>{option.label}</Box>
+                        {sizeText(option) ? <Box sx={{ fontSize: 14 }}>{option.label}</Box> : null}
                         <Box sx={{ fontSize: 14, mt: 0.5 }}>
                           {format(option.price)}
                           {option.compareAt ? (
@@ -588,7 +589,7 @@ export const FragranceClient = ({
         >
           <Box>
             <Eyebrow small tone="muted">
-              {size.label} · {stockText(size)}
+              {[sizeText(size), stockText(size)].filter(Boolean).join(" · ")}
             </Eyebrow>
             <Typography sx={{ fontFamily: serif, fontSize: 22, lineHeight: 1.2 }}>{format(size.price)}</Typography>
           </Box>

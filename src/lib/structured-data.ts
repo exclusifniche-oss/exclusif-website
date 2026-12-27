@@ -151,7 +151,8 @@ export const productLd = (
     offers: fragrance.sizes.map((size) => ({
       "@type": "Offer",
       sku: size.sku ?? size.productId,
-      name: size.label,
+      // A size nobody gave ("One size", its detail not read) is not stated.
+      name: size.placeholder ? fragrance.name : size.label,
       price: size.price,
       priceCurrency: "TZS",
       availability:

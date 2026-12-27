@@ -48,8 +48,13 @@ export const productTitle = (name: string, house: string | null, size: string | 
   return `${fits ?? clip(squash(name), room)}${SUFFIX}`;
 };
 
-/** A product's sizes as one short phrase: "50 ml", "10–100 ml", or the label. */
-export const sizePhrase = (sizes: { ml: number | null; label: string }[]): string | null => {
+/**
+ * A product's sizes as one short phrase: "50 ml", "10–100 ml", or the label.
+ * Null — the title then has no size — while any size is only the "One size"
+ * stand-in (its detail not read yet): a title never states a size nobody gave.
+ */
+export const sizePhrase = (sizes: { ml: number | null; label: string; placeholder?: boolean }[]): string | null => {
+  if (sizes.some((s) => s.placeholder)) return null;
   const mls = [...new Set(sizes.map((s) => s.ml).filter((ml): ml is number => typeof ml === "number" && ml > 0))].sort(
     (a, b) => a - b,
   );
@@ -84,7 +89,7 @@ export const productPageTitle = (
   seoTitle: string | null | undefined,
   name: string,
   house: string | null,
-  sizes: { ml: number | null; label: string }[],
+  sizes: { ml: number | null; label: string; placeholder?: boolean }[],
 ): string => {
   const own = squash(seoTitle ?? "");
   if (own) {

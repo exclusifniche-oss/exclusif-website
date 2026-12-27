@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { sizeText } from "@/features/catalog/size-text";
 import { getCatalog } from "@/services/catalog/catalog.service";
 
 export const dynamic = "force-dynamic";
@@ -32,7 +33,7 @@ export async function GET(request: NextRequest) {
         lines.push({
           productId: size.productId,
           name: fragrance.name,
-          sizeLabel: size.label,
+          sizeLabel: sizeText(size),
           price: size.price,
           stockStatus: size.stockStatus,
         });

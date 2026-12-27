@@ -51,6 +51,12 @@ export type SizeOption = {
   productSlug: string;
   /** As shown: "50 ml", "Travel spray 10 ml". */
   label: string;
+  /**
+   * True when nothing said the size — the list carries no specifications
+   * and the detail was not read — so `label` is only the "One size"
+   * stand-in. Shown on the page, never written into a title or an offer.
+   */
+  placeholder?: boolean;
   ml: number | null;
   /** What the customer pays now (the sale price when there is one). */
   price: number;
