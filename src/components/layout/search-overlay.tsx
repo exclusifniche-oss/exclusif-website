@@ -42,7 +42,11 @@ export const SearchOverlay = () => {
       return (await response.json()) as SearchResult;
     },
     enabled: open && query.length >= 2,
-    staleTime: 60_000,
+    // A result is kept a minute; "nothing" is asked again every time.
+    staleTime: (cached) => {
+      const found = cached.state.data;
+      return found && (found.fragrances.length > 0 || found.houses.length > 0) ? 60_000 : 0;
+    },
   });
 
   const close = () => setOpen(false);

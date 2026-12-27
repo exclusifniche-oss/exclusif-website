@@ -114,8 +114,19 @@ export const shopQueryString = (query: Partial<ShopQuery>): string => {
 
 const norm = (value: string | null | undefined) => (value ?? "").trim().toLowerCase();
 
+/**
+ * Search words: no case, no accents, no punctuation — "ganymede" finds
+ * "Ganymède", "angels share" finds "Angels' Share".
+ */
+const searchNorm = (value: string | null | undefined) =>
+  norm(value)
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+
 export const matchesSearch = (fragrance: Fragrance, q: string): boolean => {
-  const needle = norm(q);
+  const needle = searchNorm(q);
   if (!needle) return true;
   const haystack = [
     fragrance.name,
@@ -127,16 +138,26 @@ export const matchesSearch = (fragrance: Fragrance, q: string): boolean => {
     ...fragrance.notes.heart,
     ...fragrance.notes.base,
   ]
-    .map(norm)
+    .map(searchNorm)
     .join(" | ");
   return needle.split(/\s+/).every((word) => haystack.includes(word));
 };
 
+// Every word the catalogue may use for one gender, so "Man" and "Masculine"
+// are one filter, not two (2026-12-27: the filter listed Masculine twice).
 const GENDER_ALIASES: Record<string, string> = {
   men: "masculine",
   male: "masculine",
+  man: "masculine",
+  gentleman: "masculine",
+  gentlemen: "masculine",
+  him: "masculine",
   women: "feminine",
   female: "feminine",
+  woman: "feminine",
+  ladies: "feminine",
+  lady: "feminine",
+  her: "feminine",
 };
 
 /** One key per gender, whatever word the URL or the catalogue used. */
@@ -155,8 +176,8 @@ export const genderLabel = (value: string | null | undefined): string | null => 
   const key = genderKey(value);
   if (!key) return null;
   if (key === "unisex") return "Unisex";
-  if (["feminine", "woman", "ladies", "lady", "her"].includes(key)) return "Feminine";
-  if (["masculine", "man", "gentlemen", "gentleman", "him"].includes(key)) return "Masculine";
+  if (key === "feminine") return "Feminine";
+  if (key === "masculine") return "Masculine";
   return value ?? null;
 };
 
@@ -289,7 +310,14 @@ export const shopFacets = (fragrances: Fragrance[], houses: House[]): ShopFacets
   const familyCounts = count(fragrances, (f) => [f.family ?? ""]);
   const familyNames = new Map(fragrances.map((f) => [f.family ?? "", f.familyName ?? ""]));
   // Unisex counts towards Masculine and Feminine too, as the filter shows it there.
-  const genderValues = [...new Set(fragrances.map((f) => f.gender ?? "").filter(Boolean))];
+  // One option per gender, however the catalogue spelt it.
+  const genderByKey = new Map<string, string>();
+  for (const f of fragrances) {
+    if (!f.gender?.trim()) continue;
+    const key = genderKey(f.gender);
+    if (!genderByKey.has(key)) genderByKey.set(key, genderLabel(f.gender) ?? f.gender.trim());
+  }
+  const genderValues = [...genderByKey.values()];
   const genderCounts = new Map(
     genderValues.map((g) => [g, fragrances.filter((f) => matchesGender(f, [g])).length] as const),
   );

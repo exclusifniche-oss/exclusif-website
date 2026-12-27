@@ -5,6 +5,7 @@ import {
   genderKey,
   genderLabel,
   matchesGender,
+  matchesSearch,
   parseShopQuery,
   runShopQuery,
   segmentsTitle,
@@ -280,5 +281,33 @@ describe("segments (a house's parent category in Hawili)", () => {
       ["Designer", ["dior"]],
       [UNGROUPED_HOUSES, ["atelier-libre"]],
     ]);
+  });
+});
+
+describe("search and gender words (2026-12-27)", () => {
+  const catalog = buildCatalog(
+    [house],
+    [
+      product({ id: 1, name: "Ganymède", slug: "ganymede-100ml", specifications: ["Size: 100 ml", "Gender: Men"] }),
+      product({ id: 2, name: "Angels' Share", slug: "angels-share-50ml", specifications: ["Size: 50 ml", "Gender: Masculine"] }),
+      product({ id: 3, name: "Halwa Kiss", slug: "halwa-kiss-100ml", specifications: ["Size: 100 ml", "Gender: Woman"] }),
+    ],
+  );
+  const named = (name: string) => catalog.fragrances.find((f) => f.name === name)!;
+
+  it("finds a name without its accents, punctuation or case", () => {
+    expect(matchesSearch(named("Ganymède"), "ganymede")).toBe(true);
+    expect(matchesSearch(named("Angels' Share"), "angels share")).toBe(true);
+    expect(matchesSearch(named("Halwa Kiss"), "HALWA")).toBe(true);
+    expect(matchesSearch(named("Halwa Kiss"), "halwa ganymede")).toBe(false);
+  });
+
+  it("lists each gender once, however the catalogue spelt it", () => {
+    const facets = shopFacets(catalog.fragrances, catalog.houses);
+    expect(facets.genders.map((g) => g.label)).toEqual(["Feminine", "Masculine"]);
+    expect(facets.genders.find((g) => g.label === "Masculine")?.count).toBe(2);
+    const men = runShopQuery(catalog.fragrances, parseShopQuery({ gender: "Masculine", limit: "50" }));
+    expect(men.items.map((f) => f.name).sort()).toEqual(["Angels' Share", "Ganymède"]);
+    expect(genderKey("Woman")).toBe("feminine");
   });
 });

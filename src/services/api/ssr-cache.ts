@@ -78,3 +78,11 @@ export const stableKey = (query: Record<string, unknown>): string =>
   );
 
 export const resetPublicReadCache = () => stores.clear();
+
+/**
+ * Marks a namespace's reads stale, so the next one loads again — but keeps
+ * them, so a load that fails still answers with what was there.
+ */
+export const expirePublicRead = (namespace: string) => {
+  for (const entry of stores.get(namespace)?.values() ?? []) entry.expiresAt = 0;
+};

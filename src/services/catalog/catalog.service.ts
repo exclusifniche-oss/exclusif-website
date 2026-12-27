@@ -2,13 +2,14 @@ import "server-only";
 import { cache } from "react";
 import { apiClient } from "@/services/api/client";
 import { API_ENDPOINTS } from "@/services/api/endpoints";
-import { cachedPublicRead } from "@/services/api/ssr-cache";
+import { cachedPublicRead, expirePublicRead } from "@/services/api/ssr-cache";
 import {
   buildCatalog,
   withDetail,
   type RawProduct,
 } from "@/features/catalog/build-catalog";
 import type { RawCategory } from "@/features/catalog/house";
+import { matchesSearch } from "@/features/catalog/query";
 import type {
   Catalog,
   Fragrance,
@@ -88,7 +89,7 @@ const fetchCategories = async (): Promise<RawCategory[]> => {
 
 const EMPTY: Catalog = { houses: [], fragrances: [] };
 
-export const getCatalog = cache(async (): Promise<Catalog> => {
+const loadCatalog = async (): Promise<Catalog> => {
   try {
     return await cachedPublicRead("catalog", "all", async () => {
       const [categories, products] = await Promise.all([
@@ -101,7 +102,51 @@ export const getCatalog = cache(async (): Promise<Catalog> => {
     console.error("[catalog] could not load the catalogue", error);
     return EMPTY;
   }
-});
+};
+
+export const getCatalog = cache(loadCatalog);
+
+/** Per server process: when HawiliERP was last asked, and the catalogue last reloaded, for a search. */
+let lastSearchCheck = 0;
+let lastSearchReload = 0;
+const SEARCH_CHECK_EVERY_MS = 3_000;
+const SEARCH_RELOAD_EVERY_MS = 15_000;
+
+/**
+ * The catalogue for a search (2026-12-27: "Halwa Kiss" was on sale, yet the
+ * search said nothing matched — the cached catalogue was older than the
+ * product). When the cache finds nothing, HawiliERP's own search is asked
+ * once; if it knows a product the cache does not, the cache is behind, so
+ * the catalogue is read again now and the shopper finds the new scent at
+ * once. A search that truly matches nothing costs one small request; the
+ * checks and reloads are spaced out so a flood of searches cannot flood the
+ * API.
+ */
+export const getCatalogForSearch = async (q: string): Promise<Catalog> => {
+  const catalog = await getCatalog();
+  const needle = q.trim().slice(0, 80);
+  if (needle.length < 2 || catalog.fragrances.some((f) => matchesSearch(f, needle))) return catalog;
+
+  const now = Date.now();
+  if (now - lastSearchCheck < SEARCH_CHECK_EVERY_MS || now - lastSearchReload < SEARCH_RELOAD_EVERY_MS) {
+    return catalog;
+  }
+  lastSearchCheck = now;
+  try {
+    const response = await apiClient.get<ListResponse<RawProduct>>(API_ENDPOINTS.products.list, {
+      query: { search: needle, pageSize: 12 },
+    });
+    const rows = Array.isArray(response?.data) ? response.data : [];
+    const known = new Set(catalog.fragrances.flatMap((f) => f.sizes.map((size) => size.productSlug)));
+    if (!rows.some((row) => !known.has(String(row.slug ?? row.id)))) return catalog;
+
+    lastSearchReload = Date.now();
+    expirePublicRead("catalog");
+    return await loadCatalog();
+  } catch {
+    return catalog;
+  }
+};
 
 export const getHouses = async (): Promise<House[]> => (await getCatalog()).houses;
 

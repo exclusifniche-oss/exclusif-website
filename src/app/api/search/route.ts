@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { matchesSearch } from "@/features/catalog/query";
-import { getCatalog } from "@/services/catalog/catalog.service";
+import { getCatalogForSearch } from "@/services/catalog/catalog.service";
 
 export const dynamic = "force-dynamic";
 
@@ -22,7 +22,8 @@ export async function GET(request: NextRequest) {
   const q = (request.nextUrl.searchParams.get("q") ?? "").trim().slice(0, 80);
   if (q.length < 2) return NextResponse.json({ fragrances: [], houses: [] } satisfies SearchResult);
 
-  const { fragrances, houses } = await getCatalog();
+  // Reads the catalogue again when it is behind HawiliERP (a scent just added).
+  const { fragrances, houses } = await getCatalogForSearch(q);
   const needle = q.toLowerCase();
   const result: SearchResult = {
     fragrances: fragrances
@@ -42,5 +43,9 @@ export async function GET(request: NextRequest) {
       .slice(0, 3)
       .map((h) => ({ slug: h.slug, name: h.name, country: h.country })),
   };
-  return NextResponse.json(result, { headers: { "cache-control": "private, max-age=30" } });
+  // "Nothing" is never kept: the next try must ask again.
+  const found = result.fragrances.length > 0 || result.houses.length > 0;
+  return NextResponse.json(result, {
+    headers: { "cache-control": found ? "private, max-age=30" : "no-store" },
+  });
 }

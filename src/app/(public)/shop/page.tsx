@@ -6,7 +6,7 @@ import { ScentGuide } from "@/features/shop/scent-guide";
 import { guidePicks } from "@/features/shop/scent-guide-logic";
 import { ShopClient } from "@/features/shop/shop-client";
 import { buildMetadata } from "@/lib/metadata";
-import { getCatalog } from "@/services/catalog/catalog.service";
+import { getCatalog, getCatalogForSearch } from "@/services/catalog/catalog.service";
 
 export const dynamic = "force-dynamic";
 
@@ -31,7 +31,8 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 
 export default async function ShopPage({ searchParams }: Props) {
   const query = parseShopQuery(await searchParams);
-  const { houses, fragrances } = await getCatalog();
+  // A search reads the catalogue again when it is behind (a scent just added).
+  const { houses, fragrances } = query.q ? await getCatalogForSearch(query.q) : await getCatalog();
   // Every match goes to the browser: the grid shows `query.limit` of them and
   // reveals more as the visitor scrolls, without a new request or a jump to the top.
   const { items, total } = runShopQuery(fragrances, { ...query, limit: Math.max(fragrances.length, query.limit) });
