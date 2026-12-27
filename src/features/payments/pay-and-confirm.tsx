@@ -8,7 +8,7 @@ import ButtonBase from "@mui/material/ButtonBase";
 import MenuItem from "@mui/material/MenuItem";
 import Typography from "@mui/material/Typography";
 import { BotGuardField, useBotGuard } from "@/components/bot-guard";
-import { CloseIcon, PaperclipIcon } from "@/components/ui/icons";
+import { CloseIcon, PaperclipIcon, WhatsAppIcon } from "@/components/ui/icons";
 import { Eyebrow } from "@/components/ui/primitives";
 import { visuallyHidden } from "@/components/ui/visually-hidden";
 import { Field, FormNote, Panel } from "@/features/account/account-ui";
@@ -31,6 +31,9 @@ import {
 } from "@/features/payments/pay-first";
 import { fileSizeText, prepareProof, PROOF_ACCEPT, ProofFileProblem, type PreparedProof } from "@/features/payments/proof-file";
 import { WaysToPay } from "@/features/payments/ways-to-pay";
+import { useWhatsApp } from "@/features/whatsapp/use-whatsapp";
+import { formatTzs, receiptMessage, WHATSAPP_WORDS } from "@/features/whatsapp/whatsapp";
+import { WHATSAPP_LANGUAGE } from "@/constants/whatsapp";
 import { useMoney } from "@/hooks/use-currency-store";
 import { useSiteSettings } from "@/providers/settings-provider";
 import {
@@ -93,6 +96,42 @@ const SentList = ({ items, mayResend }: { items: PaymentConfirmation[]; mayResen
           );
         })}
       </Box>
+    </Box>
+  );
+};
+
+/**
+ * "Send your receipt on WhatsApp" while a payment the shopper sent waits to
+ * be checked: the order, amount, method and reference, prefilled to the
+ * shop's own WhatsApp — so the business hears of it even when nobody has
+ * HawiliERP open. The shopper attaches the receipt's photo in the chat
+ * (wa.me carries words only). Hidden while the shop has no WhatsApp number.
+ */
+const ReceiptOnWhatsApp = ({ orderNumber, payment }: { orderNumber: string; payment: PaymentConfirmation }) => {
+  const whatsapp = useWhatsApp();
+  if (!whatsapp.number) return null;
+  const words = WHATSAPP_WORDS[WHATSAPP_LANGUAGE];
+  const text = receiptMessage(
+    {
+      shopName: whatsapp.shopName,
+      orderNumber,
+      amount: formatTzs(payment.amount),
+      method: payment.method,
+      reference: payment.reference,
+    },
+    WHATSAPP_LANGUAGE,
+  );
+  return (
+    <Box sx={{ mt: 4, display: "grid", gap: 1, justifyItems: "start" }}>
+      <Button
+        variant="outlined"
+        onClick={() => whatsapp.open(text, { orderNumber })}
+        aria-label={`${words.sendReceipt}: ${orderNumber}`}
+        startIcon={<WhatsAppIcon size={16} strokeWidth={1.5} aria-hidden />}
+      >
+        {words.sendReceipt}
+      </Button>
+      <FormNote>{words.receiptHint}</FormNote>
     </Box>
   );
 };
@@ -432,6 +471,8 @@ export const PayAndConfirm = ({ orderNumber, orderStatus, email }: Props) => {
   }
 
   const methods = checkout.paymentMethods;
+  // Newest first: the payment the shop is about to check.
+  const pending = confirmations.find((item) => item.status === "pending");
   return (
     <Panel
       title="Pay and confirm"
@@ -474,6 +515,7 @@ export const PayAndConfirm = ({ orderNumber, orderStatus, email }: Props) => {
           queryKey={queryKey}
         />
       </Box>
+      {pending ? <ReceiptOnWhatsApp orderNumber={orderNumber} payment={pending} /> : null}
       <SentList items={confirmations} mayResend />
     </Panel>
   );

@@ -57,6 +57,20 @@ type OrderWords = {
   total: string;
 };
 
+/**
+ * A payment the shopper sent the shop on its website (pay first,
+ * 2026-12-24), told again on WhatsApp so the business sees it at once,
+ * even when nobody has Hawili open. wa.me carries words only: the shopper
+ * attaches the receipt's photo in the chat.
+ */
+type ReceiptWords = {
+  shopName: string;
+  orderNumber: string;
+  amount: string;
+  method?: string | null;
+  reference?: string | null;
+};
+
 const orderLines = (items: OrderWords["items"]) =>
   items
     .map(
@@ -84,6 +98,10 @@ export const WHATSAPP_WORDS = {
       const lines = orderLines(items);
       return `Hello ${shopName}, I've just placed order ${orderNumber}${lines ? ` (${lines})` : ""}, total ${total}. Could you confirm it?`;
     },
+    sendReceipt: "Send your receipt on WhatsApp",
+    receiptHint: "Attach the photo of your receipt in the chat, so we can check it sooner.",
+    receipt: ({ shopName, orderNumber, amount, method, reference }: ReceiptWords) =>
+      `Hello ${shopName}, I've paid ${amount} for order ${orderNumber}${method ? ` by ${method}` : ""}${reference ? ` (reference ${reference})` : ""}. I've sent the details on your website — here is the receipt.`,
   },
   sw: {
     productButton: "Uliza kuhusu manukato haya",
@@ -98,6 +116,10 @@ export const WHATSAPP_WORDS = {
       const lines = orderLines(items);
       return `Habari ${shopName}, nimeweka oda ${orderNumber}${lines ? ` — ${lines}` : ""} — jumla ${total}.`;
     },
+    sendReceipt: "Tuma risiti kwa WhatsApp",
+    receiptHint: "Ambatisha picha ya risiti kwenye chat ili tuikague mapema.",
+    receipt: ({ shopName, orderNumber, amount, method, reference }: ReceiptWords) =>
+      `Habari ${shopName}, nimelipa ${amount} kwa oda ${orderNumber}${method ? ` kupitia ${method}` : ""}${reference ? ` (kumbukumbu ${reference})` : ""}. Nimetuma taarifa kwenye website — hii hapa risiti.`,
   },
 } as const;
 
@@ -116,6 +138,14 @@ export const generalMessage = (
 export const orderMessage = (words: OrderWords, lang: WhatsAppLanguage = "en"): string =>
   WHATSAPP_WORDS[lang].order(words);
 
+/** "Hello Zuriè, I've paid TSh 190,000 for order ORD-000123 by M-Pesa (reference QK7…). I've sent the details on your website — here is the receipt." */
+export const receiptMessage = (words: ReceiptWords, lang: WhatsAppLanguage = "en"): string =>
+  WHATSAPP_WORDS[lang].receipt({
+    ...words,
+    method: words.method?.trim() || null,
+    reference: words.reference?.trim() || null,
+  });
+
 /** What a click tells Hawili (POST storefront/enquiries/whatsapp). */
 export type WhatsAppClick = {
   productId?: number | null;
@@ -126,7 +156,11 @@ export type WhatsAppClick = {
   message?: string | null;
 };
 
-/** The same click twice within this many ms is recorded once. */
+/**
+ * The same click twice within this many ms is recorded once. The words are
+ * part of "the same": confirming an order and then sending its receipt
+ * from one page are two chats, and both are recorded.
+ */
 export const CLICK_DEDUPE_MS = 30_000;
 
 export const clickKey = (click: WhatsAppClick): string =>
@@ -135,6 +169,7 @@ export const clickKey = (click: WhatsAppClick): string =>
     click.variantLabel ?? "",
     click.orderNumber ?? "",
     click.pageUrl ?? "",
+    click.message ?? "",
   ].join("|");
 
 /**

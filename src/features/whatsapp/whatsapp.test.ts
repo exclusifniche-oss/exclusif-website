@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
+  clickKey,
   formatTzs,
   generalMessage,
   orderMessage,
   pickWhatsAppPhone,
   productMessage,
+  receiptMessage,
   toWhatsAppNumber,
   whatsappUrl,
 } from "@/features/whatsapp/whatsapp";
@@ -78,6 +80,32 @@ describe("whatsapp", () => {
     expect(orderMessage(order, "sw")).toBe(
       "Habari Zuriè, nimeweka oda ORD-000123 — Saddle Bag (Brown) ×2, Tote ×1 — jumla TSh 190,000.",
     );
+  });
+
+  it("tells the shop about a payment sent on the website", () => {
+    const paid = {
+      shopName: "Exclusif",
+      orderNumber: "ORD-000123",
+      amount: "TSh 190,000",
+      method: "M-Pesa",
+      reference: "QK7ABC123",
+    };
+    expect(receiptMessage(paid)).toBe(
+      "Hello Exclusif, I've paid TSh 190,000 for order ORD-000123 by M-Pesa (reference QK7ABC123). I've sent the details on your website — here is the receipt.",
+    );
+    expect(receiptMessage(paid, "sw")).toBe(
+      "Habari Exclusif, nimelipa TSh 190,000 kwa oda ORD-000123 kupitia M-Pesa (kumbukumbu QK7ABC123). Nimetuma taarifa kwenye website — hii hapa risiti.",
+    );
+    // A photo alone, no reference typed: nothing empty is said.
+    expect(receiptMessage({ ...paid, reference: "  ", method: null })).toBe(
+      "Hello Exclusif, I've paid TSh 190,000 for order ORD-000123. I've sent the details on your website — here is the receipt.",
+    );
+  });
+
+  it("records confirming an order and sending its receipt as two chats", () => {
+    const page = { orderNumber: "ORD-000123", pageUrl: "https://shop/x" };
+    expect(clickKey({ ...page, message: "confirm" })).not.toBe(clickKey({ ...page, message: "receipt" }));
+    expect(clickKey({ ...page, message: "confirm" })).toBe(clickKey({ ...page, message: "confirm" }));
   });
 
   it("builds the wa.me link", () => {
