@@ -82,6 +82,16 @@ describe("whatsapp", () => {
     );
   });
 
+  it("carries the order's own link, so the shopper can come back to it", () => {
+    const url = "https://exclusifniche.co.tz/order-confirmation/ORD-000123?key=abc123";
+    expect(orderMessage({ ...order, url })).toBe(
+      `Hello Zuriè, I've just placed order ORD-000123 (Saddle Bag (Brown) ×2, Tote ×1), total TSh 190,000. Could you confirm it? My order: ${url}`,
+    );
+    expect(orderMessage({ ...order, url }, "sw")).toBe(
+      `Habari Zuriè, nimeweka oda ORD-000123 — Saddle Bag (Brown) ×2, Tote ×1 — jumla TSh 190,000. Oda yangu: ${url}`,
+    );
+  });
+
   it("tells the shop about a payment sent on the website", () => {
     const paid = {
       shopName: "Exclusif",

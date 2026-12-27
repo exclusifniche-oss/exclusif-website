@@ -26,11 +26,9 @@ const method = (overrides: Partial<PaymentMethod>): PaymentMethod => ({
 });
 
 const form = (overrides: Partial<ProofForm> = {}): ProofForm => ({
+  message: "QX12AB Confirmed. Tsh385,000.00 sent to THE SHOP",
   method: "Bank A",
-  otherMethod: "",
-  reference: "QX12AB",
   amount: "385000",
-  note: "",
   hasProof: false,
   ...overrides,
 });
@@ -113,28 +111,28 @@ describe("amounts", () => {
 });
 
 describe("proofFormProblems", () => {
-  it("passes a full form, and a photo without a reference", () => {
+  it("passes the message alone, and a photo without one", () => {
     expect(proofFormProblems(form())).toEqual({});
-    expect(proofFormProblems(form({ reference: "", hasProof: true }))).toEqual({});
+    expect(proofFormProblems(form({ message: "", hasProof: true }))).toEqual({});
   });
 
-  it("needs a reference or a photo", () => {
-    expect(proofFormProblems(form({ reference: " " })).reference).toBe("Give the transaction reference, or a photo of the receipt.");
+  it("needs the message, its code or a photo", () => {
+    expect(proofFormProblems(form({ message: " " })).message).toBe(
+      "Paste the payment message or type its code — or add a photo of the receipt.",
+    );
   });
 
   it("needs how they paid; Other needs it typed", () => {
     expect(proofFormProblems(form({ method: "" })).method).toBeTruthy();
-    expect(proofFormProblems(form({ method: OTHER_METHOD, otherMethod: "" })).method).toBeTruthy();
-    expect(proofFormProblems(form({ method: OTHER_METHOD, otherMethod: "Cash deposit" }))).toEqual({});
+    expect(proofFormProblems(form({ method: chosenMethod({ method: OTHER_METHOD, otherMethod: "" }) })).method).toBeTruthy();
     expect(chosenMethod({ method: OTHER_METHOD, otherMethod: " Cash deposit " })).toBe("Cash deposit");
+    expect(chosenMethod({ method: "Bank A", otherMethod: "ignored" })).toBe("Bank A");
   });
 
   it("needs an amount above nothing, and keeps to the server's limits", () => {
     expect(proofFormProblems(form({ amount: "0" })).amount).toBeTruthy();
     expect(proofFormProblems(form({ amount: "abc" })).amount).toBeTruthy();
-    expect(proofFormProblems(form({ reference: "x".repeat(101) })).reference).toBeTruthy();
     expect(proofFormProblems(form({ method: "x".repeat(81) })).method).toBeTruthy();
-    expect(proofFormProblems(form({ note: "x".repeat(501) })).note).toBeTruthy();
   });
 });
 
@@ -151,9 +149,12 @@ describe("proofErrors", () => {
   it("puts the server's field messages beside their fields", () => {
     const error = new ApiError("x", { reference: ["Give the transaction reference, or a photo of the receipt."], amount: ["Too much."] }, 422);
     expect(proofErrors(error)).toEqual({
-      fields: { reference: "Give the transaction reference, or a photo of the receipt.", amount: "Too much." },
+      fields: { message: "Give the transaction reference, or a photo of the receipt.", amount: "Too much." },
       form: null,
     });
+    // The note is read from the same box: its message shows there too, the first one kept.
+    const both = new ApiError("x", { reference: ["Too long."], note: ["Note too long."] }, 422);
+    expect(proofErrors(both).fields).toEqual({ message: "Too long." });
   });
 
   it("says an order-wide refusal in one line", () => {
@@ -163,8 +164,8 @@ describe("proofErrors", () => {
     expect(proofErrors(honeypot).form).toBe("We could not verify this submission. Reload the page and try again.");
   });
 
-  it("explains a wrong email, someone else's order and too many tries", () => {
-    expect(proofErrors(new ApiError("Not found", undefined, 404)).form).toMatch(/could not find this order/);
+  it("explains a link that no longer opens the order, someone else's order and too many tries", () => {
+    expect(proofErrors(new ApiError("Not found", undefined, 404)).form).toMatch(/could not find this order\. Open it again from your order link/);
     expect(proofErrors(new ApiError("Forbidden", undefined, 403)).form).toMatch(/another account/);
     expect(proofErrors(new ApiError("Too Many Attempts.", undefined, 429)).form).toMatch(/Too many tries/);
     expect(proofErrors(new Error("offline")).form).toMatch(/connection/);

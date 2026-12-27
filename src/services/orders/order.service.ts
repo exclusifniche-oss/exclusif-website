@@ -63,6 +63,23 @@ export type OrderResponse = {
     lineTotal: number;
   }>;
   createdAt: string;
+  /**
+   * The order's own key (2026-12-27): sent once, with the checkout's
+   * answer, and only then. With it the order's page opens — and its
+   * payment is sent — without an email. Absent from an older server.
+   */
+  accessKey?: string | null;
+};
+
+/** How a guest shows an order is theirs: its key from checkout, or the email it was placed with. */
+export type OrderAccess = { key?: string | null; email?: string | null };
+
+/** The key wins: it needs nothing typed. Blanks are left out. */
+export const accessQuery = (access: OrderAccess = {}): { key?: string; email?: string } => {
+  const key = access.key?.trim();
+  if (key) return { key };
+  const email = access.email?.trim();
+  return email ? { email } : {};
 };
 
 export const orderService = {
@@ -74,11 +91,11 @@ export const orderService = {
     );
   },
 
-  /** A guest's own order, when the email matches the one on it. */
-  getConfirmation(orderNumber: string, email: string): Promise<OrderResponse> {
+  /** A guest's own order, by its key or the email on it. */
+  getConfirmation(orderNumber: string, access: OrderAccess): Promise<OrderResponse> {
     return apiClient
       .get<{ data: OrderResponse }>(API_ENDPOINTS.orders.confirmation(orderNumber), {
-        query: { email },
+        query: accessQuery(access),
       })
       .then((response) => response.data);
   },

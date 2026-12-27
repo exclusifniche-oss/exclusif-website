@@ -11,6 +11,7 @@ import Typography from "@mui/material/Typography";
 import { CheckIcon, WhatsAppIcon } from "@/components/ui/icons";
 import { Eyebrow, Frame } from "@/components/ui/primitives";
 import { readLastOrder, type LastOrder } from "@/features/cart/last-order";
+import { orderLink, recallOrderAccess, rememberOrderAccess } from "@/features/orders/order-access";
 import { PayAndConfirm, useOrderPayments } from "@/features/payments/pay-and-confirm";
 import { isPaidUp } from "@/features/payments/pay-first";
 import { useSiteSettings } from "@/providers/settings-provider";
@@ -19,7 +20,7 @@ import { useWhatsApp } from "@/features/whatsapp/use-whatsapp";
 import { formatTzs, orderMessage, WHATSAPP_WORDS } from "@/features/whatsapp/whatsapp";
 import { WHATSAPP_LANGUAGE } from "@/constants/whatsapp";
 import { ApiError } from "@/services/api/client";
-import { orderService } from "@/services/orders/order.service";
+import { orderService, type OrderAccess, type OrderResponse } from "@/services/orders/order.service";
 import { brand } from "@/theme/tokens";
 
 const serif = "var(--font-cormorant), serif";
@@ -42,8 +43,8 @@ const STEPS = [
 /** Where the business has shoppers pay first (HawiliERP → Settings → Checkout). */
 const PAY_FIRST_STEPS = [
   {
-    title: "You pay and send the reference",
-    body: "Pay the total to one of the ways above, then send the transaction reference or a photo of the receipt.",
+    title: "You pay and send the message",
+    body: "Pay the total to one of the ways above, then paste the message you get back — or add a photo of the receipt.",
   },
   {
     title: "We confirm your payment",
@@ -55,24 +56,26 @@ const PAY_FIRST_STEPS = [
   },
 ];
 
-const Lookup = ({ orderNumber, onFound }: { orderNumber: string; onFound: (o: LastOrder) => void }) => {
+/** An order as the server gives it back, shown as this page shows the one just placed. */
+const fromOrder = (order: OrderResponse): LastOrder => ({
+  order,
+  delivery: { zoneLabel: null, fee: 0, address: "", giftWrap: false, giftMessage: "" },
+  lines: order.items.map((item) => ({
+    productId: String(item.productId),
+    name: item.productName,
+    houseName: null,
+    sizeLabel: item.variantLabel ?? "",
+    imageUrl: null,
+    quantity: item.quantity,
+    unitPrice: item.unitSellingPrice,
+  })),
+});
+
+const Lookup = ({ orderNumber, onFound }: { orderNumber: string; onFound: (o: LastOrder, email: string) => void }) => {
   const [email, setEmail] = useState("");
   const lookup = useMutation({
-    mutationFn: () => orderService.getConfirmation(orderNumber, email.trim()),
-    onSuccess: (order) =>
-      onFound({
-        order,
-        delivery: { zoneLabel: null, fee: 0, address: "", giftWrap: false, giftMessage: "" },
-        lines: order.items.map((item) => ({
-          productId: String(item.productId),
-          name: item.productName,
-          houseName: null,
-          sizeLabel: item.variantLabel ?? "",
-          imageUrl: null,
-          quantity: item.quantity,
-          unitPrice: item.unitSellingPrice,
-        })),
-      }),
+    mutationFn: () => orderService.getConfirmation(orderNumber, { email: email.trim() }),
+    onSuccess: (order) => onFound(fromOrder(order), email.trim()),
   });
   return (
     <Frame sx={{ py: { xs: 10, md: 14 }, maxWidth: 560 }}>
@@ -81,7 +84,7 @@ const Lookup = ({ orderNumber, onFound }: { orderNumber: string; onFound: (o: La
         Order {orderNumber}
       </Typography>
       <Typography sx={{ mt: 2, color: brand.muted, fontSize: 15 }}>
-        Enter the email you ordered with to see this order.
+        Open the link from your order message on WhatsApp, or enter the email you ordered with to see this order.
       </Typography>
       <Box
         component="form"
@@ -113,13 +116,61 @@ export const OrderConfirmationClient = ({ orderNumber }: { orderNumber: string }
   const whatsapp = useWhatsApp();
   const { checkout } = useSiteSettings();
   const payFirst = checkout.payFirst;
+  // How the order is opened: its key (from checkout, this device, or the
+  // link in the shopper's WhatsApp) and/or the email it was placed with.
+  // A guest's payment is sent with it, so nothing is asked twice.
+  const [access, setAccess] = useState<OrderAccess>({});
+  const [origin, setOrigin] = useState("");
   // The same request as the payment panel's: it carries the order's status now.
-  const { payments } = useOrderPayments(orderNumber, state?.order.customerEmail);
+  const { payments } = useOrderPayments(orderNumber, access);
 
-  useEffect(() => setState(readLastOrder(orderNumber)), [orderNumber]);
+  useEffect(() => {
+    let active = true;
+    const last = readLastOrder(orderNumber);
+    const linkKey = new URLSearchParams(window.location.search).get("key") ?? "";
+    // The key leaves the address bar once read: kept on this device
+    // instead, so the page still opens on a reload.
+    if (linkKey) {
+      try {
+        window.history.replaceState(null, "", window.location.pathname);
+      } catch {}
+    }
+    const recalled = recallOrderAccess(orderNumber);
+    const found: OrderAccess = {
+      key: last?.order.accessKey || linkKey || recalled.key || undefined,
+      email: last?.order.customerEmail || recalled.email || undefined,
+    };
+    setAccess(found);
+    setOrigin(window.location.origin);
+    rememberOrderAccess(orderNumber, found);
+    if (last) {
+      setState(last);
+    } else if (!found.key && !found.email) {
+      setState(null);
+    } else {
+      orderService
+        .getConfirmation(orderNumber, found)
+        .then((order) => active && setState(fromOrder(order)))
+        .catch(() => active && setState(null));
+    }
+    return () => {
+      active = false;
+    };
+  }, [orderNumber]);
 
   if (state === undefined) return <Frame sx={{ minHeight: "60vh" }} />;
-  if (state === null) return <Lookup orderNumber={orderNumber} onFound={setState} />;
+  if (state === null) {
+    return (
+      <Lookup
+        orderNumber={orderNumber}
+        onFound={(found, email) => {
+          setAccess((prev) => ({ ...prev, email }));
+          rememberOrderAccess(orderNumber, { email });
+          setState(found);
+        }}
+      />
+    );
+  }
 
   const { order, delivery, lines } = state;
   // This tab holds the order as it was at checkout; the server's status wins once it answers.
@@ -127,6 +178,8 @@ export const OrderConfirmationClient = ({ orderNumber }: { orderNumber: string }
   const closed = status === "cancelled" || status === "refunded";
   // Paid already (a proof the business confirmed): nothing is left to pay below.
   const paid = payFirst && payments.data !== undefined && isPaidUp(payments.data.outstanding);
+  // A payment sent and waiting: the panel's "Send your receipt on WhatsApp" speaks for it.
+  const paymentWaiting = Boolean(payments.data?.confirmations.some((item) => item.status === "pending"));
   const steps = closed ? [] : payFirst ? PAY_FIRST_STEPS : STEPS;
   const firstName = order.customerName.trim().split(/\s+/)[0];
   const subtotal = lines.reduce((sum, l) => sum + l.unitPrice * l.quantity, 0);
@@ -152,14 +205,14 @@ export const OrderConfirmationClient = ({ orderNumber }: { orderNumber: string }
             : paid
               ? "is paid — thank you. We will call or WhatsApp you about delivery."
               : payFirst
-                ? "is with us. Pay for it below and send us the reference — we deliver once the payment is confirmed."
+                ? "is with us. Pay for it below and paste the payment message — we deliver once the payment is confirmed."
                 : "is with us. We will call or WhatsApp you to confirm delivery and payment. Nothing has been charged online."}
         </Typography>
       </Box>
 
-      {/* The email the order was placed with (kept with it in this tab, or typed to find it) lets a guest send proof. */}
+      {/* The order's key or email (from checkout, this device, the link, or typed to find it) lets a guest send proof. */}
       <Box sx={{ mt: { xs: 6, md: 8 }, mx: "auto", maxWidth: 976, "&:empty": { display: "none" } }}>
-        <PayAndConfirm orderNumber={order.orderNumber} orderStatus={order.status} email={order.customerEmail} />
+        <PayAndConfirm orderNumber={order.orderNumber} orderStatus={order.status} access={access} />
       </Box>
 
       <Box sx={{ mt: { xs: 6, md: 8 }, mx: "auto", maxWidth: 976, display: "grid", gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" }, gap: { xs: 6, md: 5 } }}>
@@ -243,7 +296,7 @@ export const OrderConfirmationClient = ({ orderNumber }: { orderNumber: string }
             </Box>
           ))}
           <Box sx={{ mt: 3.5, display: "grid", gap: 1.25 }}>
-            {whatsapp.number ? (
+            {whatsapp.number && !paymentWaiting ? (
               <Button
                 variant="contained"
                 onClick={() =>
@@ -254,6 +307,7 @@ export const OrderConfirmationClient = ({ orderNumber }: { orderNumber: string }
                         orderNumber: order.orderNumber,
                         items: lines.map((line) => ({ name: line.name, quantity: line.quantity, variant: line.sizeLabel })),
                         total: formatTzs(total),
+                        url: origin && access.key ? orderLink(origin, order.orderNumber, access.key) : null,
                       },
                       WHATSAPP_LANGUAGE,
                     ),

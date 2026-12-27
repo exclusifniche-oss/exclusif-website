@@ -125,8 +125,10 @@ const createOrder = (body: Json): DemoResponse => {
     items: lines,
     createdAt: now.toISOString(),
   };
-  orders.set(orderNumber, order);
-  return { status: 201, body: { success: true, data: order } };
+  // The order's own key, as HawiliERP sends it: with the checkout's answer only.
+  const accessKey = Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+  orders.set(orderNumber, { ...order, accessKey });
+  return { status: 201, body: { success: true, data: { ...order, accessKey } } };
 };
 
 /** Answers one API call; null when the path is not part of the demo. */
@@ -161,10 +163,13 @@ export const demoApiResponse = (
   }
   if (m === "POST" && clean === "storefront/orders") return createOrder(body);
   if (m === "GET" && (match = clean.match(/^storefront\/orders\/([^/]+)\/confirmation$/))) {
-    const order = orders.get(decodeURIComponent(match[1]));
-    return order && String(order.customerEmail ?? "").toLowerCase() === String(query.email ?? "").toLowerCase()
-      ? ok(order)
-      : notFound("We could not find that order.");
+    const stored = orders.get(decodeURIComponent(match[1]));
+    const byKey = Boolean(stored && query.key && query.key === stored.accessKey);
+    const byEmail = Boolean(stored?.customerEmail && String(stored.customerEmail).toLowerCase() === String(query.email ?? "").toLowerCase());
+    if (!stored || (!byKey && !byEmail)) return notFound("We could not find that order.");
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { accessKey, ...order } = stored;
+    return ok(order);
   }
   if (m === "POST" && (clean === "storefront/newsletter" || clean === "storefront/contact")) {
     return ok({ received: true });

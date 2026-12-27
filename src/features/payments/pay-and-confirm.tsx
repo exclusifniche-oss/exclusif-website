@@ -1,14 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import ButtonBase from "@mui/material/ButtonBase";
-import MenuItem from "@mui/material/MenuItem";
 import Typography from "@mui/material/Typography";
 import { BotGuardField, useBotGuard } from "@/components/bot-guard";
-import { CloseIcon, PaperclipIcon, WhatsAppIcon } from "@/components/ui/icons";
+import { CheckIcon, CloseIcon, PaperclipIcon, WhatsAppIcon } from "@/components/ui/icons";
 import { Eyebrow } from "@/components/ui/primitives";
 import { visuallyHidden } from "@/components/ui/visually-hidden";
 import { Field, FormNote, Panel } from "@/features/account/account-ui";
@@ -27,8 +26,8 @@ import {
   proofErrors,
   proofFormProblems,
   type ProofField,
-  type ProofForm,
 } from "@/features/payments/pay-first";
+import { findPaymentMethod, findTransactionCode, paymentFieldsFromMessage } from "@/features/payments/payment-message";
 import { fileSizeText, prepareProof, PROOF_ACCEPT, ProofFileProblem, type PreparedProof } from "@/features/payments/proof-file";
 import { WaysToPay } from "@/features/payments/ways-to-pay";
 import { useWhatsApp } from "@/features/whatsapp/use-whatsapp";
@@ -41,6 +40,7 @@ import {
   type OrderPayments,
   type PaymentConfirmation,
 } from "@/services/orders/payment-confirmation.service";
+import type { OrderAccess } from "@/services/orders/order.service";
 import { BASE_CURRENCY, formatMoney } from "@/utils/currency";
 import { brand, fonts } from "@/theme/tokens";
 
@@ -48,8 +48,8 @@ type Props = {
   orderNumber: string;
   /** The order's status as this page knows it; the server's answer wins (a thank-you page keeps the one from checkout). */
   orderStatus: string;
-  /** The email the order was placed with — how a guest shows the order is theirs. A signed-in shopper needs none. */
-  email?: string | null;
+  /** How a guest shows the order is theirs: its key from checkout, or its email. A signed-in shopper needs neither. */
+  access?: OrderAccess;
 };
 
 const TONE = { muted: brand.muted, success: brand.success, error: brand.error } as const;
@@ -136,57 +136,112 @@ const ReceiptOnWhatsApp = ({ orderNumber, payment }: { orderNumber: string; paym
   );
 };
 
-type FormState = Omit<ProofForm, "hasProof">;
+/** A one-tap choice, as the shop's own filter chips look. */
+const ChoiceChip = ({ label, on, onPick }: { label: string; on: boolean; onPick: () => void }) => (
+  <ButtonBase
+    type="button"
+    aria-pressed={on}
+    onClick={onPick}
+    sx={{
+      minHeight: 40,
+      px: 2,
+      border: `1px solid ${on ? brand.ink : brand.stone}`,
+      bgcolor: on ? brand.ink : brand.paper,
+      color: on ? brand.ivory : brand.ink,
+      fontSize: 11,
+      letterSpacing: "0.16em",
+      textTransform: "uppercase",
+      transition: "background-color .2s, color .2s, border-color .2s",
+      "&:hover": { borderColor: brand.ink },
+    }}
+  >
+    {label}
+  </ButtonBase>
+);
 
+/** A small text-only action beside a line of words ("Change", "I paid a different amount"). */
+const InlineAction = ({ children, onClick }: { children: ReactNode; onClick: () => void }) => (
+  <ButtonBase
+    type="button"
+    onClick={onClick}
+    sx={{ fontSize: 13, color: brand.ink, textDecoration: "underline", textUnderlineOffset: 3, "&:hover": { color: brand.muted } }}
+  >
+    {children}
+  </ButtonBase>
+);
+
+/**
+ * The shopper's payment proof, in as few steps as it takes (2026-12-27):
+ * ONE box for the message their bank or mobile money sent (or just its
+ * code) — the code and the service are read from it; the amount is what is
+ * owed unless they say otherwise; a photo of the receipt may go instead of
+ * the message, or with it. "Paid with" is asked only when the message does
+ * not say and the shop has more than one way. Sending records nothing —
+ * the shop checks it.
+ */
 const ProofFormView = ({
   orderNumber,
-  email,
+  access,
   outstanding,
   choices,
   queryKey,
 }: {
   orderNumber: string;
-  email: string;
+  /** The order's key or email — sent for a guest; a signed-in shopper needs neither. */
+  access?: OrderAccess;
   outstanding: number;
   choices: string[];
   queryKey: readonly unknown[];
 }) => {
   const queryClient = useQueryClient();
   const guard = useBotGuard();
-  const [form, setForm] = useState<FormState>(() => ({
-    method: choices.length === 1 ? choices[0] : "",
-    otherMethod: "",
-    reference: "",
-    amount: amountText(outstanding),
-    note: "",
-  }));
+  const [message, setMessage] = useState("");
+  const [picked, setPicked] = useState("");
+  const [changingMethod, setChangingMethod] = useState(false);
+  const [otherMethod, setOtherMethod] = useState("");
+  const [otherAmount, setOtherAmount] = useState(false);
+  const [amount, setAmount] = useState(() => amountText(outstanding));
   const [proof, setProof] = useState<PreparedProof | null>(null);
   const [preparing, setPreparing] = useState(false);
   const [problems, setProblems] = useState<Partial<Record<ProofField, string>>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [thanks, setThanks] = useState(false);
 
-  const set = <K extends keyof FormState>(key: K, value: FormState[K]) => {
-    setForm((f) => ({ ...f, [key]: value }));
+  const code = useMemo(() => findTransactionCode(message), [message]);
+  const detected = useMemo(() => findPaymentMethod(message, choices), [message, choices]);
+  const onlyChoice = choices.length === 1 ? choices[0] : "";
+  const method = picked
+    ? chosenMethod({ method: picked, otherMethod })
+    : (detected ?? onlyChoice) || (choices.length === 0 ? otherMethod.trim() : "");
+  // Asked only when nothing says it: no message naming it, no single way.
+  const asksMethod = changingMethod || (!picked && !detected && !onlyChoice);
+  const typesOwnMethod = picked === OTHER_METHOD || (choices.length === 0 && asksMethod);
+
+  const preview = useMemo(
+    () => (proof && proof.file.type.startsWith("image/") ? URL.createObjectURL(proof.file) : null),
+    [proof],
+  );
+  useEffect(
+    () => () => {
+      if (preview) URL.revokeObjectURL(preview);
+    },
+    [preview],
+  );
+
+  const clear = (field: ProofField) => {
     setThanks(false);
-    const field: ProofField = key === "otherMethod" ? "method" : (key as ProofField);
     if (problems[field]) setProblems((p) => ({ ...p, [field]: undefined }));
   };
 
   const send = useMutation({
-    mutationFn: () =>
-      paymentConfirmationService.submit(
+    mutationFn: () => {
+      const { reference, note } = paymentFieldsFromMessage(message, PROOF_LIMITS);
+      return paymentConfirmationService.submit(
         orderNumber,
-        {
-          method: chosenMethod(form),
-          reference: form.reference,
-          amount: parseAmount(form.amount),
-          note: form.note,
-          proof: proof?.file ?? null,
-          email,
-        },
+        { method, reference, amount: parseAmount(amount), note, proof: proof?.file ?? null, access },
         guard.payload(),
-      ),
+      );
+    },
     onSuccess: (confirmation) => {
       queryClient.setQueryData<OrderPayments>(queryKey, (current) =>
         current
@@ -194,7 +249,7 @@ const ProofFormView = ({
           : current,
       );
       void queryClient.invalidateQueries({ queryKey });
-      setForm((f) => ({ ...f, reference: "", note: "" }));
+      setMessage("");
       setProof(null);
       setProblems({});
       setFormError(null);
@@ -204,6 +259,8 @@ const ProofFormView = ({
       const found = proofErrors(error);
       setProblems(found.fields);
       setFormError(found.form);
+      if (found.fields.method) setChangingMethod(true);
+      if (found.fields.amount) setOtherAmount(true);
       // The order may have been paid or closed meanwhile: read it again.
       if (!Object.keys(found.fields).length) void queryClient.invalidateQueries({ queryKey });
     },
@@ -217,7 +274,7 @@ const ProofFormView = ({
     try {
       const prepared = await prepareProof(file);
       setProof(prepared);
-      setProblems((p) => ({ ...p, reference: undefined }));
+      setProblems((p) => ({ ...p, message: undefined }));
     } catch (error) {
       setProof(null);
       setProblems((p) => ({ ...p, proof: error instanceof ProofFileProblem ? error.message : "We could not read that file. Please choose another." }));
@@ -229,13 +286,17 @@ const ProofFormView = ({
   const submit = () => {
     setThanks(false);
     setFormError(null);
-    const found = proofFormProblems({ ...form, hasProof: Boolean(proof) });
+    const found = proofFormProblems({ message, method, amount, hasProof: Boolean(proof) });
     setProblems(found);
+    if (found.method) setChangingMethod(true);
+    if (found.amount) setOtherAmount(true);
     if (Object.keys(found).length || preparing) return;
     send.mutate();
   };
 
   const busy = send.isPending || preparing;
+  const typed = parseAmount(amount);
+  const shownAmount = typed > 0 ? typed : outstanding;
 
   return (
     <Box
@@ -248,84 +309,114 @@ const ProofFormView = ({
       sx={{ position: "relative", display: "grid", gap: 2.5 }}
     >
       <BotGuardField value={guard.decoy} onChange={guard.setDecoy} />
-      {choices.length ? (
+      <Box>
         <Field
-          select
-          name="method"
-          label="Paid with"
-          value={form.method}
-          onChange={(e) => set("method", e.target.value)}
-          error={Boolean(problems.method) && form.method !== OTHER_METHOD}
-          helperText={form.method !== OTHER_METHOD ? problems.method : undefined}
-          slotProps={{
-            select: {
-              displayEmpty: true,
-              renderValue: (value) =>
-                value === OTHER_METHOD ? (
-                  "Other"
-                ) : value ? (
-                  String(value)
-                ) : (
-                  <Box component="span" sx={{ color: brand.muted }}>
-                    Choose how you paid
-                  </Box>
-                ),
-              MenuProps: { PaperProps: { sx: { borderRadius: 0 } } },
-            },
+          name="message"
+          label="Payment message or code"
+          placeholder="Paste the message you got after paying, or type its transaction code"
+          multiline
+          minRows={3}
+          autoComplete="off"
+          value={message}
+          onChange={(e) => {
+            setMessage(e.target.value);
+            clear("message");
           }}
-        >
-          <MenuItem value="" disabled sx={{ fontSize: 14 }}>
-            Choose how you paid
-          </MenuItem>
-          {choices.map((choice) => (
-            <MenuItem key={choice} value={choice} sx={{ fontSize: 14 }}>
-              {choice}
-            </MenuItem>
-          ))}
-          <MenuItem value={OTHER_METHOD} sx={{ fontSize: 14 }}>
-            Other
-          </MenuItem>
-        </Field>
+          error={Boolean(problems.message)}
+          helperText={problems.message ?? (code ? undefined : "One of the two is enough: the message, or a photo below.")}
+          slotProps={{ htmlInput: { spellCheck: false } }}
+        />
+        {code ? (
+          <Box role="status" sx={{ mt: 1, display: "flex", alignItems: "center", flexWrap: "wrap", gap: 1, color: brand.success }}>
+            <CheckIcon size={16} strokeWidth={1.5} aria-hidden />
+            <Typography sx={{ fontSize: 13, color: brand.ink, overflowWrap: "anywhere" }}>
+              Code{" "}
+              <Box component="strong" sx={{ fontWeight: 500 }}>
+                {code}
+              </Box>
+              {method && !asksMethod ? ` · ${method}` : null}
+            </Typography>
+            {method && !asksMethod && choices.length > 0 ? <InlineAction onClick={() => setChangingMethod(true)}>Change</InlineAction> : null}
+          </Box>
+        ) : null}
+      </Box>
+
+      {asksMethod && choices.length > 0 ? (
+        <Box role="group" aria-label="Paid with">
+          <Typography variant="eyebrowSm" component="p" sx={{ color: problems.method ? brand.error : brand.ink, mb: 1 }}>
+            {problems.method ?? "Paid with"}
+          </Typography>
+          <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
+            {[...choices, OTHER_METHOD].map((option) => (
+              <ChoiceChip
+                key={option}
+                label={option === OTHER_METHOD ? "Other" : option}
+                on={picked === option}
+                onPick={() => {
+                  setPicked(option);
+                  setChangingMethod(option === OTHER_METHOD);
+                  clear("method");
+                }}
+              />
+            ))}
+          </Box>
+        </Box>
       ) : null}
-      {!choices.length || form.method === OTHER_METHOD ? (
+
+      {typesOwnMethod ? (
         <Field
-          name={choices.length ? "otherMethod" : "method"}
-          label={choices.length ? "How you paid" : "Paid with"}
+          name="method"
+          label={choices.length ? "How did you pay?" : "Paid with"}
           placeholder="The bank or mobile money service you used"
-          value={choices.length ? form.otherMethod : form.method}
-          onChange={(e) => set(choices.length ? "otherMethod" : "method", e.target.value)}
+          value={otherMethod}
+          onChange={(e) => {
+            setOtherMethod(e.target.value);
+            clear("method");
+          }}
           error={Boolean(problems.method)}
           helperText={problems.method}
           slotProps={{ htmlInput: { maxLength: PROOF_LIMITS.method } }}
         />
       ) : null}
-      <Field
-        name="reference"
-        label="Transaction reference"
-        placeholder="The code on your payment message"
-        autoComplete="off"
-        value={form.reference}
-        onChange={(e) => set("reference", e.target.value)}
-        error={Boolean(problems.reference)}
-        helperText={problems.reference}
-        slotProps={{ htmlInput: { maxLength: PROOF_LIMITS.reference } }}
-      />
-      <Field
-        name="amount"
-        label="Amount paid (TZS)"
-        value={form.amount}
-        onChange={(e) => set("amount", e.target.value)}
-        error={Boolean(problems.amount)}
-        helperText={problems.amount}
-        slotProps={{ htmlInput: { inputMode: "decimal", autoComplete: "off" } }}
-      />
+
+      {otherAmount ? (
+        <Field
+          name="amount"
+          label="Amount paid (TZS)"
+          value={amount}
+          onChange={(e) => {
+            setAmount(e.target.value);
+            clear("amount");
+          }}
+          error={Boolean(problems.amount)}
+          helperText={problems.amount}
+          slotProps={{ htmlInput: { inputMode: "decimal", autoComplete: "off" } }}
+        />
+      ) : (
+        <Box sx={{ display: "flex", alignItems: "baseline", flexWrap: "wrap", gap: 1.5 }}>
+          <Typography sx={{ fontSize: 14, color: brand.muted }}>
+            Amount paid:{" "}
+            <Box component="strong" sx={{ color: brand.ink, fontWeight: 500 }}>
+              {formatMoney(shownAmount, BASE_CURRENCY)}
+            </Box>
+          </Typography>
+          <InlineAction onClick={() => setOtherAmount(true)}>I paid a different amount</InlineAction>
+        </Box>
+      )}
+
       <Box>
-        <Typography variant="eyebrowSm" component="p" sx={{ color: brand.ink, mb: 1 }}>
-          Photo of the receipt
-        </Typography>
         {proof ? (
           <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, border: `1px solid ${brand.stone}`, px: 2, py: 1.25 }}>
-            <PaperclipIcon size={16} strokeWidth={1.5} aria-hidden />
+            {preview ? (
+              <Box
+                component="img"
+                src={preview}
+                alt="Your receipt"
+                sx={{ width: 48, height: 48, objectFit: "cover", border: `1px solid ${brand.stone}`, flexShrink: 0 }}
+              />
+            ) : (
+              <PaperclipIcon size={16} strokeWidth={1.5} aria-hidden />
+            )}
             <Typography sx={{ flex: 1, minWidth: 0, fontSize: 14, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
               {proof.file.name}
             </Typography>
@@ -350,7 +441,7 @@ const ProofFormView = ({
             disabled={busy}
             startIcon={<PaperclipIcon size={16} strokeWidth={1.5} aria-hidden />}
           >
-            {preparing ? "Preparing your photo…" : "Add a photo or PDF"}
+            {preparing ? "Preparing your photo…" : "Add a photo (optional)"}
             <input
               type="file"
               name="proof"
@@ -367,22 +458,11 @@ const ProofFormView = ({
         )}
         <Box sx={{ mt: 0.75 }}>
           <FormNote tone={problems.proof ? "error" : "muted"}>
-            {problems.proof ?? "A screenshot or photo of the payment message, or the bank's PDF. Photos are made smaller before they are sent."}
+            {problems.proof ?? "A screenshot or photo of the receipt, or your bank's PDF. Photos are made smaller before they are sent."}
           </FormNote>
         </Box>
       </Box>
-      <Field
-        name="note"
-        label="Note (optional)"
-        multiline
-        minRows={2}
-        value={form.note}
-        onChange={(e) => set("note", e.target.value)}
-        error={Boolean(problems.note)}
-        helperText={problems.note}
-        slotProps={{ htmlInput: { maxLength: PROOF_LIMITS.note } }}
-      />
-      <FormNote>A reference or a photo of the receipt is needed — or both.</FormNote>
+
       {formError ? <FormNote tone="error">{formError}</FormNote> : null}
       {thanks ? <FormNote tone="success">Thank you — we have it. We will check it and confirm.</FormNote> : null}
       <Button type="submit" variant="contained" disabled={busy}>
@@ -394,38 +474,40 @@ const ProofFormView = ({
 
 /**
  * An order's payments as its shopper may see them, while the business has
- * shoppers pay first — known by the order's email, or as the signed-in
- * shopper. The panel and the page around it share the one request (the
- * page reads the order's status now from it).
+ * shoppers pay first — opened by the order's key or email, or as the
+ * signed-in shopper. The panel and the page around it share the one request
+ * (the page reads the order's status now from it).
  */
-export const useOrderPayments = (orderNumber: string, email?: string | null) => {
+export const useOrderPayments = (orderNumber: string, access: OrderAccess = {}) => {
   const { checkout } = useSiteSettings();
   const signedIn = Boolean(useShopper().data);
-  const key = email?.trim() ?? "";
+  const key = access.key?.trim() ?? "";
+  const email = access.email?.trim() ?? "";
+  const guest = key !== "" || email !== "";
   // Asked even on a cancelled order: the shopper may need to see why their proof was turned down.
-  const enabled = checkout.payFirst && (key !== "" || signedIn);
+  const enabled = checkout.payFirst && (guest || signedIn);
   // Asked as the signed-in shopper, it sits under "account", which signing in or out clears.
-  const queryKey = key ? ["order-payments", orderNumber, key] : ["account", "order-payments", orderNumber];
+  const queryKey = guest ? ["order-payments", orderNumber, key, email] : ["account", "order-payments", orderNumber];
   const payments = useQuery({
     queryKey,
-    queryFn: () => paymentConfirmationService.list(orderNumber, key || undefined),
+    queryFn: () => paymentConfirmationService.list(orderNumber, guest ? { key, email } : undefined),
     enabled,
   });
-  return { payments, queryKey, enabled, key };
+  return { payments, queryKey, enabled };
 };
 
 /**
  * "Pay and confirm", where the business has shoppers pay first: what the
- * order still owes, the ways to pay, the form for the reference and/or a
- * photo of the receipt, and what was sent with where it stands. Sending
+ * order still owes, the ways to pay, the one-box form for the payment
+ * message and/or a photo of the receipt, and what was sent with where it stands. Sending
  * records nothing — the business confirms it in HawiliERP. On a cancelled
  * order only what was sent (and why it was turned down), no form. Shows
  * nothing while pay-first is off, or when nothing was sent and none is owed.
  */
-export const PayAndConfirm = ({ orderNumber, orderStatus, email }: Props) => {
+export const PayAndConfirm = ({ orderNumber, orderStatus, access }: Props) => {
   const { checkout } = useSiteSettings();
   const { format, isBase } = useMoney();
-  const { payments, queryKey, enabled, key } = useOrderPayments(orderNumber, email);
+  const { payments, queryKey, enabled } = useOrderPayments(orderNumber, access);
 
   if (!enabled) return null;
 
@@ -487,8 +569,8 @@ export const PayAndConfirm = ({ orderNumber, orderStatus, email }: Props) => {
       }
     >
       <Typography sx={{ fontSize: 14, color: brand.muted, lineHeight: 1.7, maxWidth: 640 }}>
-        {methods.length ? "Pay to one of these" : "Pay the amount still owed"}, then send us the transaction reference or a photo of the
-        receipt. We deliver once the payment is confirmed.
+        {methods.length ? "Pay to one of these" : "Pay the amount still owed"}, then paste below the message you get back. We deliver once
+        the payment is confirmed.
       </Typography>
       <Box
         sx={{
@@ -509,7 +591,7 @@ export const PayAndConfirm = ({ orderNumber, orderStatus, email }: Props) => {
         ) : null}
         <ProofFormView
           orderNumber={orderNumber}
-          email={key}
+          access={access}
           outstanding={outstanding}
           choices={paymentMethodChoices(methods)}
           queryKey={queryKey}

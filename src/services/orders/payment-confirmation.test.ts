@@ -14,7 +14,7 @@ const input = (overrides: Partial<PaymentProofInput> = {}): PaymentProofInput =>
   amount: 385000,
   note: "",
   proof: null,
-  email: "guest@example.com",
+  access: { email: "guest@example.com" },
   ...overrides,
 });
 
@@ -99,7 +99,7 @@ describe("buildProofFormData", () => {
 
   it("leaves blanks out, so a photo alone is enough", () => {
     const proof = new File([new Uint8Array([1, 2, 3])], "receipt.webp", { type: "image/webp" });
-    const body = buildProofFormData(input({ reference: "  ", note: "", email: null, proof }), guard);
+    const body = buildProofFormData(input({ reference: "  ", note: "", access: {}, proof }), guard);
     expect(body.has("reference")).toBe(false);
     expect(body.has("note")).toBe(false);
     expect(body.has("email")).toBe(false);
@@ -110,6 +110,12 @@ describe("buildProofFormData", () => {
   });
 
   it("sends no email for a signed-in shopper's own order", () => {
-    expect(buildProofFormData(input({ email: "" }), guard).has("email")).toBe(false);
+    expect(buildProofFormData(input({ access: { email: "" } }), guard).has("email")).toBe(false);
+  });
+
+  it("sends the order's key instead of the email when it has one", () => {
+    const body = buildProofFormData(input({ access: { key: " k3y ", email: "guest@example.com" } }), guard);
+    expect(body.get("key")).toBe("k3y");
+    expect(body.has("email")).toBe(false);
   });
 });

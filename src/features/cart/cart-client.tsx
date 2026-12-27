@@ -20,6 +20,7 @@ import { QuantityStepper } from "@/components/ui/quantity-stepper";
 import { TERMS_VERSION } from "@/constants/site";
 import { DELIVERY_AREAS, deliveryAreaById, deliveryAreaHint, deliveryCostText, deliveryNote } from "@/constants/delivery";
 import { saveLastOrder } from "@/features/cart/last-order";
+import { rememberOrderAccess } from "@/features/orders/order-access";
 import { WaysToPay } from "@/features/payments/ways-to-pay";
 import { useShopper } from "@/features/account/use-shopper";
 import { accountService } from "@/services/account/account.service";
@@ -65,17 +66,13 @@ const EMPTY: Form = {
   terms: false,
 };
 
-/** Where the business has shoppers pay first, a guest's email is how they send their payment proof. */
-const EMAIL_FOR_PROOF = "Give your email: you will need it to send your payment proof.";
-
-const validate = (form: Form, { emailRequired }: { emailRequired: boolean }): Errors => {
+const validate = (form: Form): Errors => {
   const errors: Errors = {};
   if (!form.name.trim()) errors.name = "Please tell us your name.";
   if (!form.phone.trim()) errors.phone = "We need a number to confirm your order.";
   else if (!isPhoneNumber(form.phone)) errors.phone = PHONE_HINT;
   if (!form.sameWhatsapp && form.whatsapp.trim() && !isPhoneNumber(form.whatsapp)) errors.whatsapp = PHONE_HINT;
-  if (emailRequired && !form.email.trim()) errors.email = EMAIL_FOR_PROOF;
-  else if (form.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) errors.email = "That email does not look right.";
+  if (form.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) errors.email = "That email does not look right.";
   if (!form.zone) errors.zone = "Choose where we should deliver.";
   if (!form.address.trim()) errors.address = "A street, building or landmark helps our rider.";
   if (!form.terms) errors.terms = "Please accept the terms to place your order.";
@@ -137,7 +134,8 @@ export const CartClient = () => {
   const { unavailable } = useLiveBag(lines, hydrated);
 
   // A signed-in shopper's details fill the form once; anything already typed stays.
-  const shopper = useShopper().data;
+  const shopperQuery = useShopper();
+  const shopper = shopperQuery.data;
   const profile = useQuery({
     queryKey: ["account", "profile"],
     queryFn: () => accountService.profile(),
@@ -161,9 +159,10 @@ export const CartClient = () => {
   }, [shopper, profile.data]);
 
   const { checkout } = useSiteSettings();
-  // Pay first (HawiliERP → Settings → Checkout, off by default): a guest must
-  // give an email, the one they will send their payment proof with.
-  const emailRequired = checkout.payFirst && !shopper;
+  // Where the business takes orders from accounts only (HawiliERP →
+  // Settings → Checkout), say so before the form is filled, not after.
+  // Pay first needs no email any more: the order's own key opens it.
+  const signInFirst = !checkout.guestCheckout && !shopper && !shopperQuery.isPending;
   // Gift wrap is offered only while HawiliERP → Settings → Checkout has it on
   // (an order asking for it otherwise is refused); its price is set there too.
   const giftWrapOffered = checkout.giftWrap.enabled;
@@ -204,6 +203,8 @@ export const CartClient = () => {
         giftMessage: giftWrap ? form.giftMessage.trim().slice(0, GIFT_MESSAGE_MAX) || undefined : undefined,
       }),
     onSuccess: (created) => {
+      // The order's key opens it again on this device, and from the WhatsApp link.
+      rememberOrderAccess(created.orderNumber, { key: created.accessKey, email: created.customerEmail });
       saveLastOrder({
         order: created,
         delivery: {
@@ -259,7 +260,7 @@ export const CartClient = () => {
   };
 
   const submit = () => {
-    const found = validate(form, { emailRequired });
+    const found = validate(form);
     setErrors(found);
     if (Object.keys(found).length) {
       const first = Object.keys(found)[0];
@@ -267,7 +268,7 @@ export const CartClient = () => {
       formRef.current?.querySelector(`[name="${first}"]`)?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
-    if (!blocked) order.mutate();
+    if (!blocked && !signInFirst) order.mutate();
   };
 
   if (!hydrated) {
@@ -400,6 +401,19 @@ export const CartClient = () => {
           <Typography variant="h2" sx={{ mt: 7, fontSize: 28 }}>
             Your details
           </Typography>
+          {signInFirst ? (
+            <Box role="note" sx={{ mt: 3, border: `1px solid ${brand.stone}`, bgcolor: brand.paper, px: 2.5, py: 2.5 }}>
+              <Typography sx={{ fontSize: 14, color: brand.ink }}>Orders are taken from shopper accounts. Sign in, or create one, to place this order.</Typography>
+              <Box sx={{ mt: 2, display: "flex", flexWrap: "wrap", gap: 1.25 }}>
+                <Button component={NextLink} href="/login?next=%2Fcart" variant="contained">
+                  Sign in
+                </Button>
+                <Button component={NextLink} href="/register?next=%2Fcart" variant="outlined">
+                  Create an account
+                </Button>
+              </Box>
+            </Box>
+          ) : null}
           <Box sx={{ mt: 3, display: "grid", gap: 3, gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, ...labelled }}>
             <TextField
               {...field}
@@ -447,7 +461,7 @@ export const CartClient = () => {
             <TextField
               {...field}
               name="email"
-              label={label(emailRequired ? "Email" : "Email (optional)")}
+              label={label("Email (optional)")}
               type="email"
               autoComplete="email"
               placeholder="you@example.com"
@@ -455,10 +469,7 @@ export const CartClient = () => {
               onChange={(e) => set("email", e.target.value)}
               error={Boolean(errors.email)}
               helperText={
-                errors.email ??
-                (emailRequired
-                  ? "Needed: you will use it to send your payment proof after you order, and to look the order up later."
-                  : "For your order confirmation, and to look it up later.")
+                errors.email ?? "For your order confirmation, and to find this order again by email."
               }
               sx={{ gridColumn: { sm: "1 / -1" } }}
             />
@@ -558,8 +569,8 @@ export const CartClient = () => {
                 How to pay
               </Typography>
               <Typography sx={{ mt: 1, fontSize: 14, color: brand.muted }}>
-                Place your order, pay the total{checkout.paymentMethods.length ? " to one of these" : ""}, then send us the
-                reference — your order is delivered once the payment is confirmed.
+                Place your order, pay the total{checkout.paymentMethods.length ? " to one of these" : ""}, then paste the payment message
+                on the next page — your order is delivered once the payment is confirmed.
               </Typography>
               {checkout.paymentMethods.length ? (
                 <Box sx={{ mt: 1.5 }}>
@@ -628,7 +639,7 @@ export const CartClient = () => {
                 {errors.form}
               </Typography>
             ) : null}
-            <Button type="submit" variant="contained" fullWidth disabled={order.isPending || blocked} sx={{ mt: 2.5 }}>
+            <Button type="submit" variant="contained" fullWidth disabled={order.isPending || blocked || signInFirst} sx={{ mt: 2.5 }}>
               {order.isPending ? "Placing your order…" : "Place order"}
             </Button>
             <Typography sx={{ mt: 1.5, fontSize: 12, color: brand.muted, textAlign: "center" }}>Nothing is charged online.</Typography>

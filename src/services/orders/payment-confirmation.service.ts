@@ -1,6 +1,7 @@
 import type { BotGuardPayload } from "@/components/bot-guard";
 import { API_ENDPOINTS } from "@/services/api/endpoints";
 import { apiClient } from "@/services/api/client";
+import { accessQuery, type OrderAccess } from "@/services/orders/order.service";
 
 /**
  * Pay first, then show it (HawiliERP, where the business turned on "Shoppers
@@ -45,8 +46,8 @@ export type PaymentProofInput = {
   amount: number;
   note: string;
   proof: File | null;
-  /** The order's email: a guest's key to their order. */
-  email?: string | null;
+  /** A guest's way into the order: its key from checkout, or its email. */
+  access?: OrderAccess;
 };
 
 type Raw = Record<string, unknown>;
@@ -107,8 +108,7 @@ export const buildProofFormData = (input: PaymentProofInput, guard: BotGuardPayl
   const note = input.note.trim();
   if (note) body.append("note", note);
   if (input.proof) body.append("proof", input.proof, input.proof.name);
-  const email = input.email?.trim();
-  if (email) body.append("email", email);
+  for (const [field, value] of Object.entries(accessQuery(input.access))) if (value) body.append(field, value);
   for (const [field, value] of Object.entries(guard)) body.append(field, String(value));
   return body;
 };
@@ -117,10 +117,10 @@ export const buildProofFormData = (input: PaymentProofInput, guard: BotGuardPayl
 const UPLOAD_TIMEOUT_MS = 120_000;
 
 export const paymentConfirmationService = {
-  /** What was sent for this order and what it still owes. A guest passes the order's email. */
-  async list(orderNumber: string, email?: string | null): Promise<OrderPayments> {
+  /** What was sent for this order and what it still owes. A guest passes the order's key or email. */
+  async list(orderNumber: string, access?: OrderAccess): Promise<OrderPayments> {
     const response = await apiClient.get<{ data: Raw }>(API_ENDPOINTS.orders.paymentConfirmations(orderNumber), {
-      query: { email: email?.trim() || undefined },
+      query: accessQuery(access),
     });
     return normalizeOrderPayments(response?.data, orderNumber);
   },

@@ -75,38 +75,40 @@ export const amountText = (tzs: number): string => {
   return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(2);
 };
 
+/**
+ * The form as the shopper fills it (2026-12-27): one box for the message
+ * their bank or mobile money sent (or just its code), the method — read from
+ * that message, or picked — the amount (what is owed, unless they say
+ * otherwise) and whether a photo goes with it.
+ */
 export type ProofForm = {
-  /** A provider from the list, OTHER_METHOD, or (with no list) what was typed. */
+  message: string;
+  /** The method as it will be sent: read, picked, or typed under Other. */
   method: string;
-  otherMethod: string;
-  reference: string;
   amount: string;
-  note: string;
   hasProof: boolean;
 };
 
-export type ProofField = "method" | "reference" | "amount" | "note" | "proof";
+export type ProofField = "message" | "method" | "amount" | "proof";
 
-export const chosenMethod = (form: Pick<ProofForm, "method" | "otherMethod">): string =>
+/** A picked choice as the method sent: Other is what was typed. */
+export const chosenMethod = (form: { method: string; otherMethod: string }): string =>
   (form.method === OTHER_METHOD ? form.otherMethod : form.method).trim();
 
 /** Limits as the server's SubmitPaymentConfirmationRequest sets them. */
 export const PROOF_LIMITS = { method: 80, reference: 100, note: 500 } as const;
 
-const NEED_REFERENCE_OR_PROOF = "Give the transaction reference, or a photo of the receipt.";
+const NEED_MESSAGE_OR_PROOF = "Paste the payment message or type its code — or add a photo of the receipt.";
 
 /** What still stops the form from being sent, field by field. */
 export const proofFormProblems = (form: ProofForm): Partial<Record<ProofField, string>> => {
   const problems: Partial<Record<ProofField, string>> = {};
-  const method = chosenMethod(form);
-  if (!method) problems.method = "Tell us how you paid.";
+  if (!form.message.trim() && !form.hasProof) problems.message = NEED_MESSAGE_OR_PROOF;
+  const method = form.method.trim();
+  if (!method) problems.method = "Pick what you paid with.";
   else if (method.length > PROOF_LIMITS.method) problems.method = `Keep this under ${PROOF_LIMITS.method} characters.`;
-  const reference = form.reference.trim();
-  if (reference.length > PROOF_LIMITS.reference) problems.reference = `A reference is at most ${PROOF_LIMITS.reference} characters.`;
-  else if (!reference && !form.hasProof) problems.reference = NEED_REFERENCE_OR_PROOF;
   const amount = parseAmount(form.amount);
   if (!(amount > 0)) problems.amount = "Give the amount you paid, in TZS.";
-  if (form.note.trim().length > PROOF_LIMITS.note) problems.note = `Keep the note under ${PROOF_LIMITS.note} characters.`;
   return problems;
 };
 
@@ -125,12 +127,19 @@ export const confirmationStatus = (
   return { label: "Waiting to be checked", tone: "muted", reason: null };
 };
 
-const FORM_FIELDS: ProofField[] = ["method", "reference", "amount", "note", "proof"];
+/** The server's fields, as the form shows them: the reference and the note both come from the one box. */
+const FORM_FIELDS: Record<string, ProofField> = {
+  method: "method",
+  reference: "message",
+  note: "message",
+  amount: "amount",
+  proof: "proof",
+};
 
 /**
  * A failed send in plain words: the server's field messages beside their
- * fields, anything else (a closed or paid order, the wrong email, too many
- * tries) as one line.
+ * fields, anything else (a closed or paid order, a link that no longer
+ * opens it, too many tries) as one line.
  */
 export const proofErrors = (error: unknown): { fields: Partial<Record<ProofField, string>>; form: string | null } => {
   if (!(error instanceof ApiError)) {
@@ -138,7 +147,10 @@ export const proofErrors = (error: unknown): { fields: Partial<Record<ProofField
   }
   switch (error.status) {
     case 404:
-      return { fields: {}, form: "We could not find this order with the email it was placed with. Please message us and we will help." };
+      return {
+        fields: {},
+        form: "We could not find this order. Open it again from your order link, or with the email you gave at checkout — or message us and we will help.",
+      };
     case 403:
       return { fields: {}, form: "This order belongs to another account. Sign in with the account that placed it." };
     case 413:
@@ -151,7 +163,8 @@ export const proofErrors = (error: unknown): { fields: Partial<Record<ProofField
       for (const [field, messages] of Object.entries(error.fieldErrors ?? {})) {
         const message = messages?.[0];
         if (!message) continue;
-        if ((FORM_FIELDS as string[]).includes(field)) fields[field as ProofField] = message;
+        const shown = FORM_FIELDS[field];
+        if (shown) fields[shown] ??= message;
         else other.push(message);
       }
       const form = other.length ? other.join(" ") : Object.keys(fields).length ? null : error.message;

@@ -55,6 +55,12 @@ type OrderWords = {
   orderNumber: string;
   items: Array<{ name: string; quantity: number; variant?: string | null }>;
   total: string;
+  /**
+   * The order's own page with its key (2026-12-27): kept in the shopper's
+   * chat, it opens the order again — to pay, or to see where it stands —
+   * with no email or account.
+   */
+  url?: string | null;
 };
 
 /**
@@ -94,9 +100,9 @@ export const WHATSAPP_WORDS = {
         .join(", ");
       return `Hello ${shopName}, I'm interested in the ${productName} (${details}): ${url}. Is it available?`;
     },
-    order: ({ shopName, orderNumber, items, total }: OrderWords) => {
+    order: ({ shopName, orderNumber, items, total, url }: OrderWords) => {
       const lines = orderLines(items);
-      return `Hello ${shopName}, I've just placed order ${orderNumber}${lines ? ` (${lines})` : ""}, total ${total}. Could you confirm it?`;
+      return `Hello ${shopName}, I've just placed order ${orderNumber}${lines ? ` (${lines})` : ""}, total ${total}. Could you confirm it?${url ? ` My order: ${url}` : ""}`;
     },
     sendReceipt: "Send your receipt on WhatsApp",
     receiptHint: "Attach the photo of your receipt in the chat, so we can check it sooner.",
@@ -112,9 +118,9 @@ export const WHATSAPP_WORDS = {
       `Habari ${shopName}, nina swali kuhusu ${topic}.`,
     product: ({ shopName, productName, variant, price, quantity, url }: ProductWords) =>
       `Habari ${shopName}, ninapenda ${productName}${variant ? ` (${variant})` : ""} — ${price}. Idadi: ${Math.max(1, quantity)}. ${url}`,
-    order: ({ shopName, orderNumber, items, total }: OrderWords) => {
+    order: ({ shopName, orderNumber, items, total, url }: OrderWords) => {
       const lines = orderLines(items);
-      return `Habari ${shopName}, nimeweka oda ${orderNumber}${lines ? ` — ${lines}` : ""} — jumla ${total}.`;
+      return `Habari ${shopName}, nimeweka oda ${orderNumber}${lines ? ` — ${lines}` : ""} — jumla ${total}.${url ? ` Oda yangu: ${url}` : ""}`;
     },
     sendReceipt: "Tuma risiti kwa WhatsApp",
     receiptHint: "Ambatisha picha ya risiti kwenye chat ili tuikague mapema.",
