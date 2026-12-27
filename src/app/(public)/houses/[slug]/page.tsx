@@ -11,7 +11,7 @@ import { buildMetadata } from "@/lib/metadata";
 import { getRequestOrigin } from "@/lib/site-origin";
 import { breadcrumbLd } from "@/lib/structured-data";
 import { getCatalog, getHouse } from "@/services/catalog/catalog.service";
-import { alpha, brand } from "@/theme/tokens";
+import { brand } from "@/theme/tokens";
 
 export const dynamic = "force-dynamic";
 
@@ -58,21 +58,52 @@ export default async function HousePage({ params, searchParams }: Props) {
   return (
     <>
       <JsonLd data={breadcrumbLd(crumbs, origin)} />
-      <Box sx={{ position: "relative", height: { xs: 320, md: 488 }, overflow: "hidden", bgcolor: brand.ink }}>
-        {house.imageUrl ? <Image src={house.imageUrl} alt={house.name} fill priority sizes="100vw" style={{ objectFit: "cover", opacity: 0.72 }} /> : null}
-        <Box sx={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", color: brand.ivory, px: 2.5, background: "linear-gradient(to bottom, rgba(20,17,15,0.1), rgba(20,17,15,0.35))" }}>
-          <Eyebrow small sx={{ color: alpha.ivory80 }}>
-            The house
-          </Eyebrow>
-          <Typography variant="h1" sx={{ mt: 2, fontSize: { xs: 44, md: 64 }, lineHeight: 1 }}>
-            {house.name}
-          </Typography>
-          {house.country || house.founded ? (
-            <Eyebrow small sx={{ mt: 2, color: alpha.ivory80 }}>
-              {[house.country, house.founded ? `Founded ${house.founded}` : null].filter(Boolean).join(" · ")}
-            </Eyebrow>
-          ) : null}
-        </Box>
+      {/*
+        The house's own photo is a 4:5 portrait of a bottle: shown whole
+        (contain) beside the title on ivory, never stretched under it — a
+        full-width cover cropped it and laid the name over the label
+        (2026-12-27). Phones: the bottle, then the title.
+      */}
+      <Box component="section" aria-labelledby="house-title" sx={{ bgcolor: brand.ivory, borderBottom: `1px solid ${brand.stone}` }}>
+        <Frame>
+          <Box
+            sx={{
+              display: "grid",
+              gridTemplateColumns: { xs: "1fr", md: house.imageUrl ? "1fr 1fr" : "1fr" },
+              alignItems: "center",
+              gap: { xs: 3, md: 8 },
+              py: { xs: 4, md: 6 },
+              minHeight: { md: 488 },
+            }}
+          >
+            {house.imageUrl ? (
+              <Box sx={{ position: "relative", order: { xs: 0, md: 1 }, height: { xs: 320, md: 440 } }}>
+                <Image
+                  src={house.imageUrl}
+                  alt={house.name}
+                  fill
+                  priority
+                  sizes="(min-width: 900px) 50vw, 100vw"
+                  // A studio shot's white melts into the ivory instead of boxing the bottle.
+                  style={{ objectFit: "contain", mixBlendMode: "multiply" }}
+                />
+              </Box>
+            ) : null}
+            <Box sx={{ order: { xs: 1, md: 0 }, textAlign: { xs: "center", md: "left" } }}>
+              <Eyebrow small sx={{ color: brand.muted }}>
+                The house
+              </Eyebrow>
+              <Typography id="house-title" variant="h1" sx={{ mt: 2, fontSize: { xs: 44, md: 64 }, lineHeight: 1, color: brand.ink }}>
+                {house.name}
+              </Typography>
+              {house.country || house.founded ? (
+                <Eyebrow small sx={{ mt: 2, color: brand.muted }}>
+                  {[house.country, house.founded ? `Founded ${house.founded}` : null].filter(Boolean).join(" · ")}
+                </Eyebrow>
+              ) : null}
+            </Box>
+          </Box>
+        </Frame>
       </Box>
 
       <Frame>
