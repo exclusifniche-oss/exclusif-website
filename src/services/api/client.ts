@@ -31,6 +31,8 @@ export class ApiError extends Error {
   status?: number;
   code?: string;
   details?: Record<string, unknown>;
+  /** Seconds to wait before asking again, from a 429's Retry-After. */
+  retryAfter?: number;
 
   constructor(
     message: string,
@@ -38,6 +40,7 @@ export class ApiError extends Error {
     status?: number,
     code?: string,
     details?: Record<string, unknown>,
+    retryAfter?: number,
   ) {
     super(message);
     this.name = "ApiError";
@@ -45,6 +48,7 @@ export class ApiError extends Error {
     this.status = status;
     this.code = code;
     this.details = details;
+    this.retryAfter = retryAfter;
   }
 }
 
@@ -137,12 +141,14 @@ export const apiClient = {
         axiosError.response?.data?.error ||
         axiosError.message ||
         "Request failed";
+      const retryAfter = Number(axiosError.response?.headers?.["retry-after"]);
       throw new ApiError(
         message,
         validationErrors,
         axiosError.response?.status,
         axiosError.response?.data?.code,
         axiosError.response?.data as Record<string, unknown> | undefined,
+        Number.isFinite(retryAfter) && retryAfter >= 0 ? retryAfter : undefined,
       );
     }
   },

@@ -3,6 +3,7 @@ import { cache } from "react";
 import { apiClient } from "@/services/api/client";
 import { API_ENDPOINTS } from "@/services/api/endpoints";
 import { cachedPublicRead, expirePublicRead } from "@/services/api/ssr-cache";
+import { freshDetails, withKeptDetails } from "@/services/catalog/product-details";
 import {
   buildCatalog,
   withDetail,
@@ -44,43 +45,8 @@ const fetchAllProducts = async (): Promise<RawProduct[]> => {
   return all;
 };
 
-/**
- * HawiliERP's list resource does not carry `specifications`, `sizes`, the
- * New/Bestseller flags or the whole gallery yet (backend item B5). Until it
- * does, each product's detail is read too — fine for a boutique catalogue,
- * cached with it, and skipped automatically once the list carries them.
- */
-const MAX_DETAIL_ENRICHMENT = 300;
-const DETAIL_CONCURRENCY = 8;
-
-const enrichFromDetail = async (rows: RawProduct[]): Promise<RawProduct[]> => {
-  const needsDetail = rows.some((row) => row.specifications === undefined);
-  if (!needsDetail) return rows;
-  if (rows.length > MAX_DETAIL_ENRICHMENT) {
-    console.warn(
-      `[catalog] ${rows.length} products and the list has no specifications: skipping per-product detail. Ship backend item B5.`,
-    );
-    return rows;
-  }
-  const out = [...rows];
-  let next = 0;
-  const worker = async () => {
-    while (next < rows.length) {
-      const index = next++;
-      const row = rows[index];
-      try {
-        const detail = await apiClient.get<{ data?: RawProduct }>(
-          API_ENDPOINTS.products.bySlug(String(row.slug ?? row.id)),
-        );
-        if (detail?.data) out[index] = { ...row, ...detail.data, stockStatus: row.stockStatus ?? detail.data.stockStatus };
-      } catch {
-        // Keep the list row; the fragrance just shows less.
-      }
-    }
-  };
-  await Promise.all(Array.from({ length: Math.min(DETAIL_CONCURRENCY, rows.length) }, worker));
-  return out;
-};
+/** While some product still has no detail, the catalogue is read again this soon. */
+const INCOMPLETE_TTL_MS = 15_000;
 
 const fetchCategories = async (): Promise<RawCategory[]> => {
   const response = await apiClient.get<ListResponse<RawCategory>>(API_ENDPOINTS.categories.list);
@@ -91,13 +57,23 @@ const EMPTY: Catalog = { houses: [], fragrances: [] };
 
 const loadCatalog = async (): Promise<Catalog> => {
   try {
-    return await cachedPublicRead("catalog", "all", async () => {
-      const [categories, products] = await Promise.all([
-        fetchCategories(),
-        fetchAllProducts().then(enrichFromDetail),
-      ]);
-      return buildCatalog(categories, products);
-    });
+    // Each product's detail is kept apart (product-details.ts) and read a
+    // few a minute — never all of them at every refresh, which used up
+    // HawiliERP's allowance for this server and cached half-empty pages.
+    const { catalog } = await cachedPublicRead(
+      "catalog",
+      "all",
+      async () => {
+        const [categories, listed] = await Promise.all([
+          fetchCategories(),
+          fetchAllProducts().then(withKeptDetails),
+        ]);
+        return { catalog: buildCatalog(categories, listed.rows), complete: listed.complete };
+      },
+      undefined,
+      (loaded) => (loaded.complete ? Number.POSITIVE_INFINITY : INCOMPLETE_TTL_MS),
+    );
+    return catalog;
   } catch (error) {
     console.error("[catalog] could not load the catalogue", error);
     return EMPTY;
@@ -110,7 +86,7 @@ export const getCatalog = cache(loadCatalog);
 let lastSearchCheck = 0;
 let lastSearchReload = 0;
 const SEARCH_CHECK_EVERY_MS = 3_000;
-const SEARCH_RELOAD_EVERY_MS = 15_000;
+const SEARCH_RELOAD_EVERY_MS = 30_000;
 
 /**
  * The catalogue for a search (2026-12-27: "Halwa Kiss" was on sale, yet the
@@ -163,28 +139,17 @@ export const findFragrance = async (slug: string): Promise<Fragrance | null> => 
   );
 };
 
-/** The fragrance with its story and full gallery (one detail call per size). */
+/**
+ * The fragrance with its story, full gallery and sizes: each size's detail
+ * read fresh (a 429, 5xx or timeout is tried again), or its last complete
+ * copy. A size with neither shows what the list knows — kept nowhere, so
+ * the next visit tries again.
+ */
 export const getFragrance = cache(async (slug: string): Promise<Fragrance | null> => {
   const fragrance = await findFragrance(slug);
   if (!fragrance) return null;
-  try {
-    const details = await cachedPublicRead("fragrance-detail", fragrance.slug, () =>
-      Promise.all(
-        fragrance.sizes.map((size) =>
-          apiClient
-            .get<{ data?: RawProduct }>(API_ENDPOINTS.products.bySlug(size.productSlug))
-            .then((response) => response?.data ?? null)
-            .catch(() => null),
-        ),
-      ),
-    );
-    return withDetail(
-      fragrance,
-      details.filter((d): d is RawProduct => d !== null),
-    );
-  } catch {
-    return fragrance;
-  }
+  const { details } = await freshDetails(fragrance.sizes.map((size) => size.productSlug));
+  return withDetail(fragrance, details);
 });
 
 type RawReview = {
@@ -198,6 +163,8 @@ type RawReview = {
 /** Approved reviews across every size of the fragrance, newest first. */
 export const getReviews = cache(async (fragrance: Fragrance): Promise<ReviewSummary> => {
   try {
+    // A failed read throws: the last answer is shown, or none — but "no
+    // reviews" is never kept because HawiliERP was busy.
     const lists = await cachedPublicRead("fragrance-reviews", fragrance.slug, () =>
       Promise.all(
         fragrance.sizes.map((size) =>
@@ -205,8 +172,7 @@ export const getReviews = cache(async (fragrance: Fragrance): Promise<ReviewSumm
             .get<ListResponse<RawReview>>(API_ENDPOINTS.products.reviews(size.productId), {
               query: { pageSize: 50 },
             })
-            .then((response) => (Array.isArray(response?.data) ? response.data : []))
-            .catch(() => [] as RawReview[]),
+            .then((response) => (Array.isArray(response?.data) ? response.data : [])),
         ),
       ),
     );

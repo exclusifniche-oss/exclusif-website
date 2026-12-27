@@ -125,8 +125,14 @@ const SETTINGS_CACHE_TTL_MS = 30 * 1000;
 const SETTINGS_CACHE_MAX_ENTRIES = 200;
 const settingsCache = new Map<string, { data: SiteSettingsBundle; expiresAt: number }>();
 
-/** Hawili said the settings changed (POST /api/revalidate). */
-export const resetSettingsCache = () => settingsCache.clear();
+/**
+ * Hawili said the settings changed (POST /api/revalidate): read them again
+ * on the next page — but keep the last ones, so a read that fails (a 429)
+ * still shows the shop's contacts and ways to pay, not nothing.
+ */
+export const resetSettingsCache = () => {
+  for (const entry of settingsCache.values()) entry.expiresAt = 0;
+};
 
 const settingsCacheKey = async (): Promise<string> => {
   if (typeof window !== "undefined") return window.location.host;

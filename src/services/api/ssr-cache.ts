@@ -15,7 +15,12 @@ export const storefrontTtlMs = (): number => {
 
 const BUILD_KEY = "\u0000build";
 
-const cacheScope = async (): Promise<string | null> => {
+/**
+ * Whose reads these are: the shop host the request came for (so two shops
+ * served from one process never share), a fixed key at build time, or null
+ * in the browser (nothing is cached there).
+ */
+export const cacheScope = async (): Promise<string | null> => {
   if (typeof window !== "undefined") return null;
   try {
     const { headers } = await import("next/headers");
@@ -40,6 +45,11 @@ export const cachedPublicRead = async <T>(
   key: string,
   load: () => Promise<T>,
   ttlMs: number = storefrontTtlMs(),
+  /**
+   * How long THIS answer may be kept, when it depends on what came back —
+   * a catalogue still missing details is kept briefly, so it fills in soon.
+   */
+  ttlFor?: (data: T) => number,
 ): Promise<T> => {
   const scope = await cacheScope();
   if (scope === null || ttlMs <= 0) return load();
@@ -64,7 +74,7 @@ export const cachedPublicRead = async <T>(
     if (oldest === undefined) break;
     store.delete(oldest);
   }
-  store.set(cacheKey, { data, expiresAt: now + ttlMs });
+  store.set(cacheKey, { data, expiresAt: now + (ttlFor ? Math.min(ttlMs, ttlFor(data)) : ttlMs) });
 
   return data;
 };
@@ -85,4 +95,13 @@ export const resetPublicReadCache = () => stores.clear();
  */
 export const expirePublicRead = (namespace: string) => {
   for (const entry of stores.get(namespace)?.values() ?? []) entry.expiresAt = 0;
+};
+
+/**
+ * Every namespace's reads stale at once (Hawili said something changed):
+ * the next page reads again, and a read that fails — a 429 — still answers
+ * with what was there, instead of with nothing.
+ */
+export const expireAllPublicReads = () => {
+  for (const namespace of stores.keys()) expirePublicRead(namespace);
 };

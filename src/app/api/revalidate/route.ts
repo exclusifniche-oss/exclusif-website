@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { revalidatePath } from "next/cache";
-import { resetPublicReadCache } from "@/services/api/ssr-cache";
+import { expireAllPublicReads } from "@/services/api/ssr-cache";
+import { markDetailsStale } from "@/services/catalog/product-details";
 import { resetSettingsCache } from "@/services/content/content.service";
 import { verifyRevalidation } from "@/lib/server/revalidate-signature";
 
@@ -10,8 +11,11 @@ export const dynamic = "force-dynamic";
 /**
  * Hawili says a product, price, stock level, category, delivery zone or
  * setting changed (Zurie's route, brought here 2026-12-25: a new way to pay
- * took up to 5 minutes to show): drop every cached shop read so the next
- * page shows it — within seconds, no redeploy. Signed with
+ * took up to 5 minutes to show): every cached shop read is due again, so
+ * the next page shows the change — within seconds, no redeploy. Due, not
+ * dropped (2026-12-27): Hawili sends this on every stock movement, and a
+ * re-read that fails must still answer with the last copy, never with a
+ * half-empty page. Signed with
  * STOREFRONT_REVALIDATE_SECRET (the same value as the backend's); anything
  * unsigned or stale is a 401.
  */
@@ -28,7 +32,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: false }, { status: 401 });
   }
 
-  resetPublicReadCache();
+  expireAllPublicReads();
+  markDetailsStale();
   resetSettingsCache();
   revalidatePath("/", "layout");
 
