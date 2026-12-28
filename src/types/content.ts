@@ -28,12 +28,22 @@ export type ContactSettings = {
   socialLinks: SettingsSocialLink[];
 };
 
+/** HawiliERP → Settings → Homepage → Product in the picture, sent while it is published. */
+export type HeroProduct = {
+  id: number | string;
+  name: string;
+  slug: string;
+  category: { id: number | string; name: string; slug: string } | null;
+};
+
 export type HomepageSettings = {
   heroHeading: string;
   heroSubheading: string;
   heroCtaText: string;
   heroCtaUrl: string;
   heroImageUrl?: string;
+  /** The perfume the hero picture shows; null when none is chosen (or it is not published). */
+  heroProduct?: HeroProduct | null;
 };
 
 export type PoliciesSettings = {

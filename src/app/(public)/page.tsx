@@ -11,6 +11,7 @@ import {
   ProductRow,
   PromiseBand,
 } from "@/features/home/home-sections";
+import { heroSpotlight } from "@/features/home/hero-spotlight";
 import { JsonLd } from "@/components/json-ld";
 import { buildMetadata } from "@/lib/metadata";
 import { getRequestOrigin } from "@/lib/site-origin";
@@ -35,7 +36,12 @@ export default async function HomePage() {
   const newArrivals = (fragrances.filter((f) => f.isNew).length ? fragrances.filter((f) => f.isNew) : fragrances).slice(0, 4);
   const bestsellers = fragrances.filter((f) => f.isBestseller);
   const carousel = (bestsellers.length ? bestsellers : fragrances.filter((f) => f.isFeatured)).slice(0, 8);
-  const spotlightFragrance = carousel[0] ?? fragrances[0];
+  const spotlight = heroSpotlight({
+    heroProduct: homepage.heroProduct,
+    customImage: Boolean(homepage.heroImageUrl),
+    fragrances,
+    fallback: carousel[0] ?? fragrances[0],
+  });
 
   const families = SCENT_FAMILIES.map((family) => ({
     ...family,
@@ -67,14 +73,7 @@ export default async function HomePage() {
               ]
             : []
         }
-        spotlight={
-          spotlightFragrance
-            ? {
-                label: [spotlightFragrance.house?.name, spotlightFragrance.name].filter(Boolean).join(" · "),
-                href: `/fragrance/${spotlightFragrance.slug}`,
-              }
-            : null
-        }
+        spotlight={spotlight}
       />
       {stocked.length ? <HousesStrip houses={stocked} /> : null}
       {newArrivals.length ? (

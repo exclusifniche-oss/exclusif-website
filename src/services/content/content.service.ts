@@ -4,6 +4,7 @@ import type {
   BrandSettings,
   CheckoutSettings,
   ContactSettings,
+  HeroProduct,
   HomepageSettings,
   LegalSettings,
   PaymentMethod,
@@ -34,6 +35,20 @@ const normalizeContact = (data: Partial<ContactSettings> | null | undefined): Co
   socialLinks: Array.isArray(data?.socialLinks) ? data.socialLinks : [],
 });
 
+/** Only a product with an id is a choice; anything else (an older backend, none chosen) is null. */
+const normalizeHeroProduct = (data: unknown): HeroProduct | null => {
+  if (!data || typeof data !== "object") return null;
+  const raw = data as Partial<HeroProduct>;
+  if (raw.id === null || raw.id === undefined || raw.id === "") return null;
+  const category = raw.category && typeof raw.category === "object" ? raw.category : null;
+  return {
+    id: raw.id,
+    name: String(raw.name ?? ""),
+    slug: String(raw.slug ?? ""),
+    category: category ? { id: category.id, name: String(category.name ?? ""), slug: String(category.slug ?? "") } : null,
+  };
+};
+
 const normalizeHomepage = (
   data: Partial<HomepageSettings> | null | undefined,
 ): HomepageSettings => ({
@@ -42,6 +57,7 @@ const normalizeHomepage = (
   heroCtaText: data?.heroCtaText ?? "",
   heroCtaUrl: data?.heroCtaUrl ?? "",
   heroImageUrl: data?.heroImageUrl ?? "",
+  heroProduct: normalizeHeroProduct(data?.heroProduct),
 });
 
 const normalizePolicies = (
