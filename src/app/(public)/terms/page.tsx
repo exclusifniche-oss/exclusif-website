@@ -52,8 +52,7 @@ export default async function TermsPage() {
           </LegalParagraph>
           <LegalParagraph>
             Prices are set in Tanzanian shillings. If you choose to see another currency it is converted for
-            display only; the amount you pay is the shilling amount on your order. Where VAT applies it is included
-            in the price.
+            display only; the amount you pay is the shilling amount on your order.
           </LegalParagraph>
           <LegalParagraph>
             <strong>Payment is not taken on this site.</strong> We agree payment with you when we confirm the order,
