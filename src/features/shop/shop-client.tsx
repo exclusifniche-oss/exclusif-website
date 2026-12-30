@@ -23,10 +23,10 @@ import { Eyebrow } from "@/components/ui/primitives";
 import { visuallyHidden } from "@/components/ui/visually-hidden";
 import {
   PAGE_SIZE,
-  SORTS,
   genderKey,
   segmentsTitle,
   shopQueryString,
+  sortOptions,
   type FacetOption,
   type ShopFacets,
   type ShopQuery,
@@ -408,7 +408,7 @@ const SortSelect = ({ query, go }: { query: ShopQuery; go: (next: ShopQuery) => 
     }}
     MenuProps={{ PaperProps: { sx: { borderRadius: 0, mt: 0.5 } } }}
   >
-    {SORTS.map((s) => (
+    {sortOptions(query.q).map((s) => (
       <MenuItem key={s.value} value={s.value} sx={{ fontSize: 13 }}>
         {s.label}
       </MenuItem>

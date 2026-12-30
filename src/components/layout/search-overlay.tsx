@@ -9,9 +9,9 @@ import Dialog from "@mui/material/Dialog";
 import IconButton from "@mui/material/IconButton";
 import InputBase from "@mui/material/InputBase";
 import Typography from "@mui/material/Typography";
-import type { SearchResult } from "@/app/api/search/route";
 import { CloseIcon, ICON, SearchIcon } from "@/components/ui/icons";
 import { ActionLink, Eyebrow } from "@/components/ui/primitives";
+import type { SearchResult, SearchRow } from "@/features/catalog/search";
 import { useMoney } from "@/hooks/use-currency-store";
 import { useUiStore } from "@/hooks/use-ui-store";
 import { brand } from "@/theme/tokens";
@@ -27,12 +27,52 @@ const useDebounced = (value: string, ms: number) => {
 
 const SUGGESTIONS = ["Oud", "Iris", "Amber", "Vanilla", "Citrus", "Leather"];
 
+/** One fragrance found: its picture, house, name and price. */
+const FragranceRow = ({ row, onOpen }: { row: SearchRow; onOpen: () => void }) => {
+  const { format } = useMoney();
+  return (
+    <Box
+      component={NextLink}
+      href={`/fragrance/${row.slug}`}
+      onClick={onOpen}
+      sx={{
+        display: "flex",
+        alignItems: "center",
+        gap: 2,
+        py: 1.5,
+        borderBottom: `1px solid ${brand.stone}`,
+        "&:hover .name": { color: brand.cognac },
+      }}
+    >
+      <Box sx={{ position: "relative", width: 52, height: 64, flexShrink: 0, bgcolor: brand.stone }}>
+        {row.image ? <Image src={row.image} alt={`${row.name}${row.houseName ? ` by ${row.houseName}` : ""}`} fill sizes="52px" style={{ objectFit: "cover" }} /> : null}
+      </Box>
+      <Box sx={{ flex: 1, minWidth: 0 }}>
+        {row.houseName ? (
+          <Eyebrow small tone="muted">
+            {row.houseName}
+          </Eyebrow>
+        ) : null}
+        <Typography className="name" sx={{ fontFamily: "var(--font-cormorant), serif", fontSize: 20, lineHeight: 1.2 }}>
+          {row.name}
+        </Typography>
+        {row.concentration ? (
+          <Typography sx={{ fontSize: 12, color: brand.muted }}>{row.concentration}</Typography>
+        ) : null}
+      </Box>
+      <Typography sx={{ fontSize: 14, flexShrink: 0 }}>
+        {row.multipleSizes ? "From " : ""}
+        {format(row.priceFrom)}
+      </Typography>
+    </Box>
+  );
+};
+
 export const SearchOverlay = () => {
   const open = useUiStore((s) => s.searchOpen);
   const setOpen = useUiStore((s) => s.setSearchOpen);
   const [q, setQ] = useState("");
   const query = useDebounced(q.trim(), 250);
-  const { format } = useMoney();
 
   const { data, isFetching } = useQuery({
     queryKey: ["search", query],
@@ -45,13 +85,26 @@ export const SearchOverlay = () => {
     // A result is kept a minute; "nothing" is asked again every time.
     staleTime: (cached) => {
       const found = cached.state.data;
-      return found && (found.fragrances.length > 0 || found.houses.length > 0) ? 60_000 : 0;
+      return found && (found.total > 0 || found.houses.length > 0) ? 60_000 : 0;
     },
   });
 
   const close = () => setOpen(false);
   const hasQuery = query.length >= 2;
-  const empty = hasQuery && !isFetching && data && !data.fragrances.length && !data.houses.length;
+  const empty = hasQuery && !isFetching && data && !data.total && !data.houses.length;
+  // The fragrances that were typed, then the ones that only smell of it (the
+  // owner, 2026-12-30: "vanilla" showed six with the note, never Vanilla 28).
+  const groups = [
+    { title: "Fragrances", rows: data?.fragrances ?? [] },
+    { title: "With this note", rows: data?.withNote ?? [] },
+  ].filter((group) => group.rows.length > 0);
+  const more =
+    !hasQuery || data?.total === 0
+      ? { href: "/shop", label: "Browse the full collection" }
+      : {
+          href: `/shop?q=${encodeURIComponent(query)}`,
+          label: !data ? "See every result" : data.total === 1 ? "See 1 result" : `See all ${data.total} results`,
+        };
 
   return (
     <Dialog
@@ -133,50 +186,16 @@ export const SearchOverlay = () => {
           </Box>
         ) : null}
 
-        {data?.fragrances.length ? (
-          <Box sx={{ mt: 4 }}>
+        {groups.map((group) => (
+          <Box key={group.title} sx={{ mt: 4 }}>
             <Eyebrow small tone="ink" sx={{ mb: 1 }}>
-              Fragrances
+              {group.title}
             </Eyebrow>
-            {data.fragrances.map((f) => (
-              <Box
-                key={f.slug}
-                component={NextLink}
-                href={`/fragrance/${f.slug}`}
-                onClick={close}
-                sx={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 2,
-                  py: 1.5,
-                  borderBottom: `1px solid ${brand.stone}`,
-                  "&:hover .name": { color: brand.cognac },
-                }}
-              >
-                <Box sx={{ position: "relative", width: 52, height: 64, flexShrink: 0, bgcolor: brand.stone }}>
-                  {f.image ? <Image src={f.image} alt={`${f.name}${f.houseName ? ` by ${f.houseName}` : ""}`} fill sizes="52px" style={{ objectFit: "cover" }} /> : null}
-                </Box>
-                <Box sx={{ flex: 1, minWidth: 0 }}>
-                  {f.houseName ? (
-                    <Eyebrow small tone="muted">
-                      {f.houseName}
-                    </Eyebrow>
-                  ) : null}
-                  <Typography className="name" sx={{ fontFamily: "var(--font-cormorant), serif", fontSize: 20, lineHeight: 1.2 }}>
-                    {f.name}
-                  </Typography>
-                  {f.concentration ? (
-                    <Typography sx={{ fontSize: 12, color: brand.muted }}>{f.concentration}</Typography>
-                  ) : null}
-                </Box>
-                <Typography sx={{ fontSize: 14, flexShrink: 0 }}>
-                  {f.multipleSizes ? "From " : ""}
-                  {format(f.priceFrom)}
-                </Typography>
-              </Box>
+            {group.rows.map((row) => (
+              <FragranceRow key={row.slug} row={row} onOpen={close} />
             ))}
           </Box>
-        ) : null}
+        ))}
 
         {data?.houses.length ? (
           <Box sx={{ mt: 4 }}>
@@ -215,8 +234,8 @@ export const SearchOverlay = () => {
         ) : null}
 
         <Box sx={{ mt: 4 }}>
-          <ActionLink href={hasQuery ? `/shop?q=${encodeURIComponent(query)}` : "/shop"} tone="cognac" onClick={close}>
-            {hasQuery ? "See every result" : "Browse the full collection"}
+          <ActionLink href={more.href} tone="cognac" onClick={close}>
+            {more.label}
           </ActionLink>
         </Box>
       </Box>

@@ -1,5 +1,6 @@
 import { SCENT_FAMILIES } from "@/features/catalog/families";
 import type { Fragrance, House } from "@/features/catalog/types";
+import { beginsWithinOneTypo, withinOneTypo } from "@/utils/typo";
 
 /**
  * The shop's filters, sort and paging, read from and written to the URL so
@@ -9,7 +10,9 @@ import type { Fragrance, House } from "@/features/catalog/types";
  * the design needs work before the API can filter by them itself.
  */
 
-export const SORTS = [
+const RELEVANCE = { value: "relevance", label: "Relevance" } as const;
+
+const SORTS = [
   { value: "newest", label: "Newest" },
   { value: "bestselling", label: "Bestselling" },
   { value: "price-asc", label: "Price: low to high" },
@@ -17,7 +20,14 @@ export const SORTS = [
   { value: "name", label: "Name" },
 ] as const;
 
-export type ShopSort = (typeof SORTS)[number]["value"];
+export type ShopSort = (typeof SORTS)[number]["value"] | (typeof RELEVANCE)["value"];
+
+/** The sorts on offer: Relevance only while there is a search to be relevant to. */
+export const sortOptions = (q: string): ReadonlyArray<{ value: ShopSort; label: string }> =>
+  q ? [RELEVANCE, ...SORTS] : SORTS;
+
+/** Best matches first in a search, newest first otherwise. */
+const defaultSort = (q: string | undefined): ShopSort => (q ? RELEVANCE.value : "newest");
 export type ShopCollection = "new" | "bestsellers";
 
 export const PAGE_SIZE = 8;
@@ -69,7 +79,7 @@ const GENDER_WORDS: Record<string, string> = {
 const canonicalGender = (value: string) => GENDER_WORDS[value.trim().toLowerCase()] ?? value;
 
 export const parseShopQuery = (params: SearchParamsLike): ShopQuery => {
-  const sort = one(params.sort) as ShopSort;
+  const q = one(params.q).trim().slice(0, 80);
   const collection = one(params.collection);
   const limit = num(params.limit);
   return {
@@ -82,9 +92,9 @@ export const parseShopQuery = (params: SearchParamsLike): ShopQuery => {
     min: num(params.min),
     max: num(params.max),
     inStock: one(params.instock) === "1",
-    sort: SORTS.some((s) => s.value === sort) ? sort : "newest",
+    sort: sortOptions(q).find((s) => s.value === one(params.sort))?.value ?? defaultSort(q),
     collection: collection === "new" || collection === "bestsellers" ? collection : null,
-    q: one(params.q).trim().slice(0, 80),
+    q,
     limit: limit && limit > 0 ? Math.min(Math.floor(limit), 500) : PAGE_SIZE,
   };
 };
@@ -106,7 +116,9 @@ export const shopQueryString = (query: Partial<ShopQuery>): string => {
   if (query.min !== null && query.min !== undefined) params.set("min", String(query.min));
   if (query.max !== null && query.max !== undefined) params.set("max", String(query.max));
   if (query.inStock) params.set("instock", "1");
-  if (query.sort && query.sort !== "newest") params.set("sort", query.sort);
+  // Relevance means nothing without a search: it goes when the search does.
+  const sort = query.sort === RELEVANCE.value && !query.q ? undefined : query.sort;
+  if (sort && sort !== defaultSort(query.q)) params.set("sort", sort);
   if (query.limit && query.limit !== PAGE_SIZE) params.set("limit", String(query.limit));
   const s = params.toString();
   return s ? `?${s}` : "";
@@ -114,23 +126,51 @@ export const shopQueryString = (query: Partial<ShopQuery>): string => {
 
 const norm = (value: string | null | undefined) => (value ?? "").trim().toLowerCase();
 
+/** Letters that are not an accent on another one, as they are typed. */
+const LETTERS: Record<string, string> = { œ: "oe", æ: "ae", ø: "o", ß: "ss", ł: "l", đ: "d" };
+
 /**
  * Search words: no case, no accents, no punctuation — "ganymede" finds
- * "Ganymède", "angels share" finds "Angels' Share".
+ * "Ganymède", "angels share" finds "Angels' Share", "coeur" finds "Cœur".
  */
-const searchNorm = (value: string | null | undefined) =>
+export const searchNorm = (value: string | null | undefined) =>
   norm(value)
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[œæøßłđ]/g, (letter) => LETTERS[letter])
     .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
 
-export const matchesSearch = (fragrance: Fragrance, q: string): boolean => {
-  const needle = searchNorm(q);
-  if (!needle) return true;
-  const haystack = [
-    fragrance.name,
-    fragrance.house?.name,
+/**
+ * How well a fragrance answers a search, best first (the owner's order,
+ * 2026-12-30: "vanilla" listed the newest of 68 fragrances with a vanilla
+ * note, and Vanilla 28 never showed). From `inside` up it is the fragrance
+ * that was typed — its name, its house; `note` is only what it smells of.
+ */
+export const SEARCH_SCORE = {
+  /** Its name, exactly. */
+  name: 7,
+  /** Its name starts with it: "vanilla" → Vanilla 28. */
+  nameStart: 6,
+  /** A word of its name does: "mistral" → Vanilla Mistral. */
+  nameWord: 5,
+  /** Every word of it starts a word of its name: "mistral vanilla". */
+  inName: 4,
+  /** … or a word of its house's: "kajal", "kayali vanilla". */
+  house: 3,
+  /** Only inside other words of the two: "man" in Armani, "her" in Leather — after every real word. */
+  inside: 2,
+  /** Every word is there, some only among its notes, its family or its concentration. */
+  note: 1,
+} as const;
+
+/** A fragrance's words, as searchNorm writes them; " | " keeps one note's words from joining the next's. */
+type SearchText = { name: string; house: string; notes: string };
+
+const searchText = (fragrance: Fragrance): SearchText => ({
+  name: searchNorm(fragrance.name),
+  house: searchNorm(fragrance.house?.name),
+  notes: [
     fragrance.familyName,
     fragrance.concentration,
     ...fragrance.keyNotes,
@@ -139,8 +179,82 @@ export const matchesSearch = (fragrance: Fragrance, q: string): boolean => {
     ...fragrance.notes.base,
   ]
     .map(searchNorm)
-    .join(" | ");
-  return needle.split(/\s+/).every((word) => haystack.includes(word));
+    .join(" | "),
+});
+
+/** Whether a word of `text` starts with `words`. */
+const startsAWord = (text: string, words: string) => ` ${text}`.includes(` ${words}`);
+
+const scoreText = ({ name, house, notes }: SearchText, phrase: string): number => {
+  if (name === phrase) return SEARCH_SCORE.name;
+  if (name.startsWith(phrase)) return SEARCH_SCORE.nameStart;
+  if (startsAWord(name, phrase)) return SEARCH_SCORE.nameWord;
+  const words = phrase.split(" ");
+  if (words.every((word) => startsAWord(name, word))) return SEARCH_SCORE.inName;
+  if (words.every((word) => startsAWord(name, word) || startsAWord(house, word))) return SEARCH_SCORE.house;
+  if (words.every((word) => name.includes(word) || house.includes(word))) return SEARCH_SCORE.inside;
+  return words.every((word) => [name, house, notes].some((text) => text.includes(word))) ? SEARCH_SCORE.note : 0;
+};
+
+/** One of SEARCH_SCORE, or 0 when it does not match. Exact words only: typos are searchFragrances' to forgive. */
+export const searchScore = (fragrance: Fragrance, q: string): number => {
+  const phrase = searchNorm(q);
+  return phrase ? scoreText(searchText(fragrance), phrase) : 0;
+};
+
+export const matchesSearch = (fragrance: Fragrance, q: string): boolean =>
+  !searchNorm(q) || searchScore(fragrance, q) > 0;
+
+const TYPO_MIN_LETTERS = 5;
+const MAX_PHRASES = 12;
+
+/**
+ * What the shopper meant, when nothing is written the way they wrote it: each
+ * word the catalogue has nowhere, of five letters or more, becomes the words
+ * one typo away from it — "vanila" → "vanilla". The last word may be one typo
+ * from how a word begins, as it is still being typed, but only when no whole
+ * word is that close. Words of names come first, then houses', then notes'.
+ */
+const correctedPhrases = (texts: SearchText[], phrase: string): string[] => {
+  const fields = (["name", "house", "notes"] as const).flatMap((key) => texts.map((text) => text[key]));
+  const known = [...new Set(fields.flatMap((field) => field.split(/[ |]+/)))].filter(Boolean);
+  const words = phrase.split(" ");
+  return words
+    .map((word, index) => {
+      if (fields.some((field) => field.includes(word))) return [word];
+      if (word.length < TYPO_MIN_LETTERS) return [];
+      const close = known.filter((other) => withinOneTypo(word, other));
+      return close.length || index < words.length - 1 ? close : known.filter((other) => beginsWithinOneTypo(word, other));
+    })
+    .reduce<string[]>(
+      (phrases, choices) =>
+        phrases.flatMap((start) => choices.map((word) => `${start} ${word}`.trim())).slice(0, MAX_PHRASES),
+      [""],
+    );
+};
+
+export type SearchHit = { fragrance: Fragrance; score: number };
+
+/**
+ * Every fragrance that answers a search, best first and equal ones newest
+ * first, with the words it was answered by: the shopper's own, or — only when
+ * those match nothing at all — theirs with small typos put right.
+ */
+export const searchFragrances = (fragrances: Fragrance[], q: string): { phrases: string[]; hits: SearchHit[] } => {
+  const phrase = searchNorm(q);
+  if (!phrase) return { phrases: [], hits: [] };
+  const texts = fragrances.map(searchText);
+  const answer = (phrases: string[]) => ({
+    phrases,
+    hits: fragrances
+      .map((fragrance, index) => ({ fragrance, score: Math.max(0, ...phrases.map((p) => scoreText(texts[index], p))) }))
+      .filter((hit) => hit.score > 0)
+      .sort((a, b) => b.score - a.score || a.fragrance.rank - b.fragrance.rank),
+  });
+  const exact = answer([phrase]);
+  if (exact.hits.length) return exact;
+  const corrected = correctedPhrases(texts, phrase);
+  return corrected.length ? answer(corrected) : exact;
 };
 
 // Every word the catalogue may use for one gender, so "Man" and "Masculine"
@@ -194,6 +308,7 @@ export const matchesGender = (fragrance: Pick<Fragrance, "gender">, genders: str
   );
 };
 
+/** Every filter but the search itself, which runShopQuery answers first. */
 export const filterFragrances = (
   fragrances: Fragrance[],
   query: ShopQuery,
@@ -203,7 +318,6 @@ export const filterFragrances = (
     const skip = (key: keyof ShopQuery) => options.ignore === key;
     if (query.collection === "new" && !f.isNew) return false;
     if (query.collection === "bestsellers" && !f.isBestseller) return false;
-    if (query.q && !matchesSearch(f, query.q)) return false;
     if (!skip("segments") && query.segments.length && !query.segments.includes(f.house?.segment?.slug ?? ""))
       return false;
     if (!skip("houses") && query.houses.length && !query.houses.includes(f.house?.slug ?? "")) return false;
@@ -251,7 +365,12 @@ export type ShopResult = {
 };
 
 export const runShopQuery = (fragrances: Fragrance[], query: ShopQuery): ShopResult => {
-  const matched = sortFragrances(filterFragrances(fragrances, query), query.sort);
+  // The search first, over everything: a typo is judged against the whole
+  // catalogue, not against what the other filters leave of it.
+  const hits = searchNorm(query.q) ? searchFragrances(fragrances, query.q).hits : null;
+  const found = filterFragrances(hits ? hits.map((hit) => hit.fragrance) : fragrances, query);
+  // Hits come best first already.
+  const matched = hits && query.sort === RELEVANCE.value ? found : sortFragrances(found, query.sort);
   return { items: matched.slice(0, query.limit), total: matched.length, limit: query.limit };
 };
 

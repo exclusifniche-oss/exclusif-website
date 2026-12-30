@@ -35,6 +35,13 @@ re-exported from `components/ui/icons.tsx` (the only place to import them).
 - **Filtering/sorting/paging run on the server over the whole catalogue**
   (`features/catalog/query.ts`), driven by URL params. Fine for a boutique
   catalogue; move it to the API if it ever passes a few hundred products.
+- **A search is ranked** (`searchScore` in `features/catalog/query.ts`, 2026-12-30):
+  the name, then the house, then the notes / family / concentration; equal ones
+  newest first. `/shop?q=` sorts by it ("Relevance", offered only in a search)
+  and the header's search shows the two groups (`features/catalog/search.ts`) —
+  one rule, so the counts agree. Small typos are forgiven only when nothing
+  matches as typed (`searchFragrances`); `getCatalogForSearch` keeps the exact
+  check, so a guess never hides that the cached catalogue is behind.
 - **The list resource lacks specifications/sizes/flags today**, so the
   catalogue also reads each product's detail (`enrichFromDetail`, ≤300
   products). Backend item B5 removes that cost.
